@@ -4,13 +4,9 @@ import { ClipLoader } from "react-spinners";
 import type { Details } from "../types/repository";
 import { Card } from "../components/Card";
 
-interface Data {
-  language: number;
-}
-
 export function Languages({ username, repository }: Details) {
   const url = `http://127.0.0.1:8000/${username}/${repository}/languages`;
-  const data = useFetch<Data>(url, false);
+  const data = useFetch<Record<string, number>>(url, false);
 
   let transformedData;
 

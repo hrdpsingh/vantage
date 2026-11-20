@@ -1,41 +1,21 @@
-import { useState, type SetStateAction } from "react";
-import { Input } from "../components/Input";
-import { useNavigate } from "react-router-dom";
+import { Pageview } from "@mui/icons-material";
+import { Header } from "../components/Header";
+import { Sample } from "../components/Sample";
 
 export function Home() {
-  const [username, setUsername] = useState("");
-  const [repository, setRepository] = useState("");
-
-  const navigate = useNavigate();
-
-  const handleClick = () => {
-    navigate("/dashboard", {
-      state: { username: username, repository: repository },
-    });
-  };
 
   return (
-    <main className="p-4 bg-blue-100 min-h-screen">
-      <div className="flex flex-col gap-4 w-80">
-        <Input
-          placeholder="Username"
-          value={username}
-          onChange={(event: { target: { value: SetStateAction<string> } }) =>
-            setUsername(event.target.value)
-          }
-        />
-        <Input
-          placeholder="Repository"
-          value={repository}
-          onChange={(event) => setRepository(event.target.value)}
-        />
-        <button
-          className="cursor-pointer bg-blue-500 hover:bg-blue-600 disabled:cursor-default disabled:bg-blue-400 text-white rounded-full py-1 px-3"
-          onClick={handleClick}
-          disabled={!username || !repository}
-        >
-          Fetch
-        </button>
+    <main className="bg-gray-950 min-h-screen text-gray-300">
+      <Header></Header>
+      <div className="bg-gray-900 m-20 rounded-md border border-gray-800 flex p-8 flex-col items-center text-8xl space-y-3">
+        <span className="text-blue-500"><Pageview fontSize="inherit" color="inherit"></Pageview></span>
+        <h2 className="font-bold text-xl">Search for a repository or try the examples below:</h2>
+        <div className="flex space-x-8 mt-4">
+          <Sample repoId="microsoft/vscode"></Sample>
+          <Sample repoId="astral-sh/uv"></Sample>
+          <Sample repoId="vercel/next.js"></Sample>
+          <Sample repoId="rust-lang/rust"></Sample>
+        </div>
       </div>
     </main>
   );

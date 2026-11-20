@@ -1,18 +1,26 @@
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 import { Overview } from "../sections/Overview";
 import { Profile } from "../sections/Profile";
 import { Languages } from "../sections/Languages";
 import { Contributors } from "../sections/Contributors";
 import { CommitActivity } from "../sections/CommitActivity";
 import { PunchCard } from "../sections/PunchCard";
+import { Header } from "../components/Header";
+
+interface State {
+  username: string,
+  repository: string
+}
 
 export function Dashboard() {
   const location = useLocation();
-  const username = location.state?.username;
-  const repository = location.state?.repository;
+  const state = location.state as State
+  const username = state.username;
+  const repository = state.repository;
 
   return (
     <main className="bg-gray-950 min-h-screen text-white">
+      <Header></Header>
       <Overview username={username} repository={repository}></Overview>
       <div className="p-8 space-y-8">
         <Profile username={username} repository={repository}></Profile>

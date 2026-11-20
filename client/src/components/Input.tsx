@@ -10,7 +10,7 @@ export function Input({ placeholder, value, onChange }: Properties) {
   return (
     <input
       placeholder={placeholder}
-      className="border focus:outline-blue-400 border-gray-400 bg-blue-50 rounded-full py-1 px-3"
+      className="border border-gray-800 bg-gray-950 rounded-l-md py-1 px-3 w-56 outline-none text-gray-300"
       value={value}
       onChange={onChange}
     />

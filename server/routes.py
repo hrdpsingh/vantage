@@ -3,8 +3,6 @@ import os
 import httpx2
 from dotenv import load_dotenv
 from fastapi import APIRouter, Request
-from pydantic import HttpUrl
-
 from models import (
     CommitActivity,
     Contributors,
@@ -13,6 +11,7 @@ from models import (
     Profile,
     PunchCard,
 )
+from pydantic import HttpUrl
 from services import compute_percentages, format_date, html_url
 
 router = APIRouter()

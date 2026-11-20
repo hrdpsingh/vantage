@@ -21,7 +21,7 @@ interface PunchCardItem {
   commits: number;
 }
 
-const days = {
+const days: Record<number, string> = {
   0: "Sunday",
   1: "Monday",
   2: "Tuesday",
@@ -98,11 +98,12 @@ export function PunchCard({ username, repository }: Details) {
               cursor={{ fill: "#030712" }}
               content={({ active, payload }) => {
                 if (!active || !payload) return null;
+                const item = (payload?.[0].name ?? "");
                 return (
                   <div className="bg-gray-800 border border-gray-700 rounded-lg p-2">
                     <span>
-                      {payload[0].name.toString().charAt(0).toUpperCase() +
-                        payload[0].name.toString().slice(1)}
+                      {item.toString().charAt(0).toUpperCase() +
+                        item.toString().slice(1)}
                       :{" "}
                     </span>
                     {payload[0].value}
