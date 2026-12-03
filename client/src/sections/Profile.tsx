@@ -2,6 +2,7 @@ import { useFetch } from "../hooks/useFetch";
 import type { Details } from "../types/repository";
 import { ProfileCard } from "../components/ProfileCard";
 import { Loader } from "../components/Loader";
+import { backendUrl } from "./Url";
 
 interface Data {
   documentation: string;
@@ -13,7 +14,7 @@ interface Data {
 }
 
 export function Profile({ username, repository }: Details) {
-  const url = `http://127.0.0.1:8000/${username}/${repository}/profile`;
+  const url = `${backendUrl}/${username}/${repository}/commit-activity`;
   const data = useFetch<Data>(url, true);
 
   return (

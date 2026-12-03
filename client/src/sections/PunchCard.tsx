@@ -14,6 +14,7 @@ import { Listbox, ListboxButton, ListboxOptions } from "@headlessui/react";
 import { MenuOption } from "../components/MenuOption";
 import { ArrowDropDown } from "@mui/icons-material";
 import { Loader } from "../components/Loader";
+import { backendUrl } from "./Url";
 
 interface PunchCardItem {
   day: number;
@@ -33,7 +34,7 @@ const days: Record<number, string> = {
 
 export function PunchCard({ username, repository }: Details) {
   const [day, setDay] = useState(0);
-  const url = `http://127.0.0.1:8000/${username}/${repository}/punch-card`;
+  const url = `${backendUrl}/${username}/${repository}/commit-activity`;
   const data = useFetch<PunchCardItem[]>(url, true);
   let filteredData;
 

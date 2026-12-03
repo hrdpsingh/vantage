@@ -10,6 +10,7 @@ import { useFetch } from "../hooks/useFetch";
 import type { Details } from "../types/repository";
 import { Card } from "../components/Card";
 import { Loader } from "../components/Loader";
+import { backendUrl } from "./Url"
 
 interface WeeklyCommits {
   index: number;
@@ -17,7 +18,7 @@ interface WeeklyCommits {
 }
 
 export function CommitActivity({ username, repository }: Details) {
-  const url = `http://127.0.0.1:8000/${username}/${repository}/commit-activity`;
+  const url = `${backendUrl}/${username}/${repository}/commit-activity`;
   const data = useFetch<WeeklyCommits[]>(url, true);
 
   return (

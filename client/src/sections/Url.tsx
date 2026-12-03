@@ -1,0 +1,1 @@
+export const backendUrl = "https://vantage-ivory-omega.vercel.app"

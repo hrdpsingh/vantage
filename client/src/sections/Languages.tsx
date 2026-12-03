@@ -3,9 +3,10 @@ import { useFetch } from "../hooks/useFetch";
 import type { Details } from "../types/repository";
 import { Card } from "../components/Card";
 import { Loader } from "../components/Loader";
+import { backendUrl } from "./Url";
 
 export function Languages({ username, repository }: Details) {
-  const url = `http://127.0.0.1:8000/${username}/${repository}/languages`;
+  const url = `${backendUrl}/${username}/${repository}/commit-activity`;
   const data = useFetch<Record<string, number>>(url, false);
 
   let transformedData;

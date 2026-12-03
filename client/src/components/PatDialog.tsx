@@ -15,7 +15,7 @@ export function PatDialog({ open, onClose }: { open: boolean; onClose: () => voi
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    void fetch("http://127.0.0.1:8000/rate-limit")
+    void fetch("https://vantage-ivory-omega.vercel.app/rate-limit")
       .then(async (response) => {
         if (response.ok) {
           setRateLimit((await response.json()) as RateLimit);
@@ -30,7 +30,7 @@ export function PatDialog({ open, onClose }: { open: boolean; onClose: () => voi
     setSaving(true);
     setError("");
     try {
-      const response = await fetch("http://127.0.0.1:8000/pat", {
+      const response = await fetch("https://vantage-ivory-omega.vercel.app/pat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
