@@ -1,4 +1,3 @@
-import { ClipLoader } from "react-spinners";
 import {
   Area,
   AreaChart,
@@ -10,6 +9,7 @@ import {
 import { useFetch } from "../hooks/useFetch";
 import type { Details } from "../types/repository";
 import { Card } from "../components/Card";
+import { Loader } from "../components/Loader";
 
 interface WeeklyCommits {
   index: number;
@@ -82,7 +82,7 @@ export function CommitActivity({ username, repository }: Details) {
           </AreaChart>
         </ResponsiveContainer>
       ) : (
-        <ClipLoader></ClipLoader>
+        <Loader elevated={true}></Loader>
       )}
     </Card>
   );

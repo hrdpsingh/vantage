@@ -1,7 +1,7 @@
 import { useFetch } from "../hooks/useFetch";
 import type { Details } from "../types/repository";
-import { ClipLoader } from "react-spinners";
 import { ProfileCard } from "../components/ProfileCard";
+import { Loader } from "../components/Loader";
 
 interface Data {
   documentation: string;
@@ -40,7 +40,7 @@ export function Profile({ username, repository }: Details) {
           ></ProfileCard>
         </div>
       ) : (
-        <ClipLoader></ClipLoader>
+        <Loader elevated={false}></Loader>
       )}
     </div>
   );

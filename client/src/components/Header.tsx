@@ -3,6 +3,7 @@ import logo from "../assets/logo.svg"
 import { Input } from "./Input";
 import { useNavigate } from "react-router";
 import { Search } from "@mui/icons-material";
+import { Link } from "react-router"
 
 export function Header() {
   const [repoId, setRepoId] = useState("");
@@ -19,10 +20,12 @@ export function Header() {
 
   return (
     <header className="bg-gray-900 border-b border-gray-800 h-14 sticky top-0 z-50 px-4 flex items-center">
-      <div className="space-x-2 flex items-center mr-auto">
-        <img src={logo} width={24}></img>
-        <h1 className="font-bold text-gray-300">Vantage</h1>
-      </div>
+      <Link to="/" className="mr-auto">
+        <div className="space-x-2 flex items-center">
+          <img src={logo} width={24}></img>
+          <h1 className="font-bold text-gray-300">Vantage</h1>
+        </div>
+      </Link>
       <div className="flex items-center">
         <Input placeholder="Example: microsoft/vscode" value={repoId} onChange={(event) => setRepoId(event.target.value)}></Input>
         <button

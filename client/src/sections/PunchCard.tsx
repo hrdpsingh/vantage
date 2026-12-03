@@ -1,4 +1,3 @@
-import { ClipLoader } from "react-spinners";
 import { useFetch } from "../hooks/useFetch";
 import type { Details } from "../types/repository";
 import { Card } from "../components/Card";
@@ -14,6 +13,7 @@ import { useState } from "react";
 import { Listbox, ListboxButton, ListboxOptions } from "@headlessui/react";
 import { MenuOption } from "../components/MenuOption";
 import { ArrowDropDown } from "@mui/icons-material";
+import { Loader } from "../components/Loader";
 
 interface PunchCardItem {
   day: number;
@@ -114,7 +114,7 @@ export function PunchCard({ username, repository }: Details) {
           </BarChart>
         </ResponsiveContainer>
       ) : (
-        <ClipLoader></ClipLoader>
+        <Loader elevated={true}></Loader>
       )}
     </Card>
   );

@@ -2,8 +2,8 @@ import { useFetch } from "../hooks/useFetch";
 import type { Details } from "../types/repository";
 import { Card } from "../components/Card";
 import { Info } from "../components/Info";
-import { ClipLoader } from "react-spinners";
 import { Link, Storage } from "@mui/icons-material";
+import { Loader } from "../components/Loader";
 
 interface Data {
   avatarUrl: string;
@@ -65,7 +65,7 @@ export function Overview({ username, repository }: Details) {
           </div>
         </div>
       ) : (
-        <ClipLoader></ClipLoader>
+        <Loader elevated={true}></Loader>
       )}
     </div>
   );

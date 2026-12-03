@@ -1,8 +1,8 @@
-import { ClipLoader } from "react-spinners";
 import { useFetch } from "../hooks/useFetch";
 import type { Details } from "../types/repository";
 import { Card } from "../components/Card";
 import { OpenInNew } from "@mui/icons-material";
+import { Loader } from "../components/Loader";
 
 export interface Author {
   username: string;
@@ -62,7 +62,7 @@ export function Contributors({ username, repository }: Details) {
           ))}
         </div>
       ) : (
-        <ClipLoader></ClipLoader>
+        <Loader elevated={true}></Loader>
       )}
     </Card>
   );

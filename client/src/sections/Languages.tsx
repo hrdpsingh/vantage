@@ -1,8 +1,8 @@
 import { Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { useFetch } from "../hooks/useFetch";
-import { ClipLoader } from "react-spinners";
 import type { Details } from "../types/repository";
 import { Card } from "../components/Card";
+import { Loader } from "../components/Loader";
 
 export function Languages({ username, repository }: Details) {
   const url = `http://127.0.0.1:8000/${username}/${repository}/languages`;
@@ -59,7 +59,7 @@ export function Languages({ username, repository }: Details) {
           </PieChart>
         </ResponsiveContainer>
       ) : (
-        <ClipLoader></ClipLoader>
+        <Loader elevated={true}></Loader>
       )}
     </Card>
   );
