@@ -2,7 +2,7 @@ import os
 
 import httpx2
 from dotenv import load_dotenv
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from models import (
     CommitActivity,
     Contributors,
@@ -11,14 +11,20 @@ from models import (
     Profile,
     PunchCard,
 )
-from pydantic import HttpUrl
+from pydantic import BaseModel, HttpUrl
 from services import compute_percentages, format_date, html_url
 
 router = APIRouter()
 
 load_dotenv()
-GITHUB_PAT = os.environ["GITHUB_PAT"]
-headers = {"Authorization": f"Bearer {GITHUB_PAT}"}
+token = {"value": os.environ.get("GITHUB_PAT", "")}
+
+
+def github_headers() -> dict[str, str]:
+    headers: dict[str, str] = {}
+    if token["value"]:
+        headers["Authorization"] = f"Bearer {token['value']}"
+    return headers
 
 timeout = 20
 
@@ -28,7 +34,7 @@ async def get_overview(request: Request, username: str, repository: str):
     client: httpx2.AsyncClient = request.app.state.client
     response = await client.get(
         f"https://api.github.com/repos/{username}/{repository}",
-        headers=headers,
+        headers=github_headers(),
         timeout=timeout,
     )
     data = response.json()
@@ -44,7 +50,7 @@ async def get_commit_activity(request: Request, username: str, repository: str):
     client: httpx2.AsyncClient = request.app.state.client
     response = await client.get(
         f"https://api.github.com/repos/{username}/{repository}/stats/commit_activity",
-        headers=headers,
+        headers=github_headers(),
         timeout=timeout,
     )
     data = response.json()
@@ -59,7 +65,7 @@ async def get_contributors(request: Request, username: str, repository: str):
     client: httpx2.AsyncClient = request.app.state.client
     response = await client.get(
         f"https://api.github.com/repos/{username}/{repository}/stats/contributors",
-        headers=headers,
+        headers=github_headers(),
         timeout=timeout,
     )
     data = response.json()
@@ -73,7 +79,7 @@ async def get_languages(request: Request, username: str, repository: str):
     client: httpx2.AsyncClient = request.app.state.client
     response = await client.get(
         f"https://api.github.com/repos/{username}/{repository}/languages",
-        headers=headers,
+        headers=github_headers(),
         timeout=timeout,
     )
     data = compute_percentages(response.json())
@@ -86,7 +92,7 @@ async def get_punch_card(request: Request, username: str, repository: str):
     client: httpx2.AsyncClient = request.app.state.client
     response = await client.get(
         f"https://api.github.com/repos/{username}/{repository}/stats/punch_card",
-        headers=headers,
+        headers=github_headers(),
         timeout=timeout,
     )
     data = response.json()
@@ -101,7 +107,7 @@ async def get_profile(request: Request, username: str, repository: str):
     client: httpx2.AsyncClient = request.app.state.client
     response = await client.get(
         f"https://api.github.com/repos/{username}/{repository}/community/profile",
-        headers=headers,
+        headers=github_headers(),
         timeout=timeout,
     )
     data = response.json()
@@ -115,4 +121,55 @@ async def get_profile(request: Request, username: str, repository: str):
         readme=html_url(files, "readme"),
         issue_template=html_url(files, "issue_template"),
         pull_request_template=html_url(files, "pull_request_template"),
+    )
+
+
+class PatInput(BaseModel):
+    token: str
+
+
+class RateLimit(BaseModel):
+    limit: int
+    remaining: int
+    reset: int
+
+
+@router.post("/pat", response_model=RateLimit)
+async def set_pat(request: Request, input: PatInput):
+    client: httpx2.AsyncClient = request.app.state.client
+    response = await client.get(
+        "https://api.github.com/rate_limit",
+        headers={"Authorization": f"Bearer {input.token}"},
+        timeout=timeout,
+    )
+    if response.status_code != 200:
+        raise HTTPException(status_code=400, detail="Invalid GitHub token")
+
+    token["value"] = input.token
+    core = response.json()["resources"]["core"]
+
+    return RateLimit(
+        limit=core["limit"],
+        remaining=core["remaining"],
+        reset=core["reset"],
+    )
+
+
+@router.get("/rate-limit", response_model=RateLimit)
+async def get_rate_limit(request: Request):
+    client: httpx2.AsyncClient = request.app.state.client
+    response = await client.get(
+        "https://api.github.com/rate_limit",
+        headers=github_headers(),
+        timeout=timeout,
+    )
+    if response.status_code != 200:
+        raise HTTPException(status_code=400, detail="GitHub rejected the request")
+
+    core = response.json()["resources"]["core"]
+
+    return RateLimit(
+        limit=core["limit"],
+        remaining=core["remaining"],
+        reset=core["reset"],
     )

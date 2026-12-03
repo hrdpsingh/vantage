@@ -1,12 +1,14 @@
 import { useState } from "react";
 import logo from "../assets/logo.svg"
 import { Input } from "./Input";
+import { PatDialog } from "./PatDialog";
 import { useNavigate } from "react-router";
-import { Search } from "@mui/icons-material";
+import { Key, Search } from "@mui/icons-material";
 import { Link } from "react-router"
 
 export function Header() {
   const [repoId, setRepoId] = useState("");
+  const [patOpen, setPatOpen] = useState(false);
   const [username, repository] = repoId.split("/")
 
   const navigate = useNavigate();
@@ -26,7 +28,14 @@ export function Header() {
           <h1 className="font-bold text-gray-300">Vantage</h1>
         </div>
       </Link>
-      <div className="flex items-center">
+      <div className="flex items-center space-x-2">
+        <button
+          className="cursor-pointer text-gray-300 bg-gray-800 rounded-md border border-gray-700 p-1 hover:text-blue-400 flex justify-center"
+          onClick={() => setPatOpen(true)}
+          title="GitHub token and rate limit"
+        >
+          <Key fontSize="small"></Key>
+        </button>
         <Input placeholder="Example: microsoft/vscode" value={repoId} onChange={(event) => setRepoId(event.target.value)}></Input>
         <button
           className="cursor-pointer text-gray-300 bg-gray-800 disabled:text-gray-500 disabled:cursor-default rounded-r-md py-1 px-2"
@@ -36,6 +45,7 @@ export function Header() {
           <Search></Search>
         </button>
       </div>
+      {patOpen && <PatDialog open={patOpen} onClose={() => setPatOpen(false)}></PatDialog>}
     </header>
   );
 }
