@@ -25,7 +25,7 @@ export function Overview({ username, repository }: Details) {
     <div className="p-4 bg-gray-900 border-b border-gray-800">
       {data ? (
         <div className="space-y-4">
-          <div className="flex space-x-4 items-center">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <img src={data.avatarUrl} className="w-12 h-12 rounded-md"></img>
             <div className="flex flex-col">
               <h1 className="text-lg">{data.name}</h1>
@@ -44,17 +44,17 @@ export function Overview({ username, repository }: Details) {
               <span>GitHub</span>
             </a>
           </div>
-          <div className="flex gap-4">
-            <Card elevated={false}>
+          <div className="grid grid-cols-2 md:flex md:flex-wrap gap-8">
+            <Card elevated={false} className="md:grow">
               <Info header="Stars" value={String(data.starsCount)} />
             </Card>
-            <Card elevated={false}>
+            <Card elevated={false} className="md:grow">
               <Info header="Forks" value={String(data.forksCount)} />
             </Card>
-            <Card elevated={false}>
+            <Card elevated={false} className="md:grow">
               <Info header="Issues" value={String(data.issuesCount)} />
             </Card>
-            <Card elevated={false}>
+            <Card elevated={false} className="md:grow min-w-0">
               <Info header="Last Update" value={data.lastUpdate} />
             </Card>
           </div>

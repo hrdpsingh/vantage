@@ -65,54 +65,58 @@ export function PunchCard({ username, repository }: Details) {
         </Listbox>
       </div>
       {filteredData ? (
-        <ResponsiveContainer width="100%" height={250}>
-          <BarChart
-            data={filteredData}
-            margin={{ bottom: 20, left: 20, top: 20, right: 20 }}
-          >
-            <XAxis
-              dataKey="hour"
-              label={{ value: "Hours", position: "bottom", fill: "#94a3b8" }}
-              tick={{ fill: "#94a3b8" }}
-              tickLine={{ stroke: "#94a3b8" }}
-              interval={1}
-            ></XAxis>
-            <YAxis
-              tick={{ fill: "#94a3b8" }}
-              tickLine={{ stroke: "#94a3b8" }}
-              label={{
-                value: "Commits",
-                angle: -90,
-                position: "left",
-                textAnchor: "middle",
-                fill: "#94a3b8",
-              }}
-            ></YAxis>
-            <Bar
-              radius={2}
-              dataKey="commits"
-              stroke="#3340d4"
-              fill="#4c58e6"
-            ></Bar>
-            <Tooltip
-              cursor={{ fill: "#030712" }}
-              content={({ active, payload }) => {
-                if (!active || !payload) return null;
-                const item = (payload?.[0].name ?? "");
-                return (
-                  <div className="bg-gray-800 border border-gray-700 rounded-lg p-2">
-                    <span>
-                      {item.toString().charAt(0).toUpperCase() +
-                        item.toString().slice(1)}
-                      :{" "}
-                    </span>
-                    {payload[0].value}
-                  </div>
-                );
-              }}
-            ></Tooltip>
-          </BarChart>
-        </ResponsiveContainer>
+        <div className="overflow-x-auto">
+          <div className="min-w-160">
+            <ResponsiveContainer width="100%" height={250}>
+              <BarChart
+                data={filteredData}
+                margin={{ bottom: 20, left: 20, top: 20, right: 20 }}
+              >
+                <XAxis
+                  dataKey="hour"
+                  label={{ value: "Hours", position: "bottom", fill: "#94a3b8" }}
+                  tick={{ fill: "#94a3b8" }}
+                  tickLine={{ stroke: "#94a3b8" }}
+                  interval={1}
+                ></XAxis>
+                <YAxis
+                  tick={{ fill: "#94a3b8" }}
+                  tickLine={{ stroke: "#94a3b8" }}
+                  label={{
+                    value: "Commits",
+                    angle: -90,
+                    position: "left",
+                    textAnchor: "middle",
+                    fill: "#94a3b8",
+                  }}
+                ></YAxis>
+                <Bar
+                  radius={2}
+                  dataKey="commits"
+                  stroke="#3340d4"
+                  fill="#4c58e6"
+                ></Bar>
+                <Tooltip
+                  cursor={{ fill: "#030712" }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload) return null;
+                    const item = (payload?.[0].name ?? "");
+                    return (
+                      <div className="bg-gray-800 border border-gray-700 rounded-lg p-2">
+                        <span>
+                          {item.toString().charAt(0).toUpperCase() +
+                            item.toString().slice(1)}
+                          :{" "}
+                        </span>
+                        {payload[0].value}
+                      </div>
+                    );
+                  }}
+                ></Tooltip>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       ) : (
         <Loader elevated={true}></Loader>
       )}

@@ -25,7 +25,7 @@ export function Contributors({ username, repository }: Details) {
         <h2 className="text-2xl font-bold">Top Contributors</h2>
       </div>
       {data ? (
-        <div className="flex flex-wrap space-x-4 space-y-4">
+        <div className="flex flex-wrap gap-4">
           {data.map((item) => (
             <Card elevated={false}>
               {item.author ? (
