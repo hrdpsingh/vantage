@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { Close, Key } from "@mui/icons-material";
+import { backendUrl } from "../sections/Url";
 
 interface RateLimit {
   limit: number;
@@ -15,7 +16,7 @@ export function PatDialog({ open, onClose }: { open: boolean; onClose: () => voi
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    void fetch("https://vantage-ivory-omega.vercel.app/rate-limit")
+    void fetch(`${backendUrl}/rate-limit`)
       .then(async (response) => {
         if (response.ok) {
           setRateLimit((await response.json()) as RateLimit);
@@ -30,7 +31,7 @@ export function PatDialog({ open, onClose }: { open: boolean; onClose: () => voi
     setSaving(true);
     setError("");
     try {
-      const response = await fetch("https://vantage-ivory-omega.vercel.app/pat", {
+      const response = await fetch(`${backendUrl}/pat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),

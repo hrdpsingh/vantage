@@ -34,7 +34,7 @@ const days: Record<number, string> = {
 
 export function PunchCard({ username, repository }: Details) {
   const [day, setDay] = useState(0);
-  const url = `${backendUrl}/${username}/${repository}/commit-activity`;
+  const url = `${backendUrl}/${username}/${repository}/punch-card`;
   const data = useFetch<PunchCardItem[]>(url, true);
   let filteredData;
 

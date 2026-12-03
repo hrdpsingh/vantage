@@ -19,7 +19,7 @@ interface Data {
 }
 
 export function Overview({ username, repository }: Details) {
-  const url = `${backendUrl}/${username}/${repository}/commit-activity`;
+  const url = `${backendUrl}/${username}/${repository}/overview`;
   const data = useFetch<Data>(url, true);
 
   return (
@@ -60,8 +60,8 @@ export function Overview({ username, repository }: Details) {
             </Card>
           </div>
           <div className="flex flex-row flex-wrap items-center gap-4">
-            {data.topics.map((topic) => (
-              <p className="text-white">#{topic}</p>
+            {data.topics?.map((topic) => (
+              <p className="text-white" key={topic}>#{topic}</p>
             ))}
           </div>
         </div>

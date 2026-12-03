@@ -14,7 +14,7 @@ interface Data {
 }
 
 export function Profile({ username, repository }: Details) {
-  const url = `${backendUrl}/${username}/${repository}/commit-activity`;
+  const url = `${backendUrl}/${username}/${repository}/profile`;
   const data = useFetch<Data>(url, true);
 
   return (

@@ -6,7 +6,7 @@ import { Loader } from "../components/Loader";
 import { backendUrl } from "./Url";
 
 export function Languages({ username, repository }: Details) {
-  const url = `${backendUrl}/${username}/${repository}/commit-activity`;
+  const url = `${backendUrl}/${username}/${repository}/languages`;
   const data = useFetch<Record<string, number>>(url, false);
 
   let transformedData;

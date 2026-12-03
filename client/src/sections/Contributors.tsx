@@ -17,7 +17,7 @@ export interface Contributor {
 }
 
 export function Contributors({ username, repository }: Details) {
-  const url = `${backendUrl}/${username}/${repository}/commit-activity`;
+  const url = `${backendUrl}/${username}/${repository}/contributors`;
   const data = useFetch<Contributor[]>(url, true);
 
   return (
