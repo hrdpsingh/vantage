@@ -54,7 +54,7 @@ Red > Green > Refactor
 ```
 
 ## Do's
-- Mock rate limited API requests.
+- Mock rate limited API requests during tests.
 - Follow Conventional Commits style.
 
 ## Don'ts
