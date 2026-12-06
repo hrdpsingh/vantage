@@ -61,6 +61,7 @@ Red > Green > Refactor
 - Add global Tailwind properties to index.css.
 - Ask when you need a package.
 - Explain command you want to run.
+- Try to reduce line count during refactors.
 
 ## Don'ts
 - Chain commands.
@@ -68,3 +69,6 @@ Red > Green > Refactor
 - Read `.env` files.
 - Explore outside scoped directory.
 - Run inline Python commands.
+
+## Notes
+- `httpx2` is valid replacement of `httpx` and behaves identically.
