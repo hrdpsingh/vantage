@@ -1,6 +1,6 @@
-def main():
-    print("Hello from server!")
+from fastapi import FastAPI
 
+from api.repos import router as repos_router
 
-if __name__ == "__main__":
-    main()
+app = FastAPI(title="Vantage")
+app.include_router(repos_router)

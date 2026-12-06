@@ -60,6 +60,7 @@ Red > Green > Refactor
 - Follow Conventional Commits style.
 - Add global Tailwind properties to index.css.
 - Ask when you need a package.
+- Explain command you want to run.
 
 ## Don'ts
 - Chain commands.
