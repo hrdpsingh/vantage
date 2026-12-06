@@ -49,15 +49,21 @@ Red > Green > Refactor
 │       └── utils
 └── server
     ├── api
+    ├── mocks
     ├── tests
     └── utils
 ```
 
 ## Do's
 - Mock rate limited API requests during tests.
+- Call rate limited endpoints once and save response to the mocks directory for tests.
 - Follow Conventional Commits style.
+- Add global Tailwind properties to index.css.
+- Ask when you need a package.
 
 ## Don'ts
-- Command chaining.
-- Package installation.
+- Chain commands.
+- Install packages.
 - Read `.env` files.
+- Explore outside scoped directory.
+- Run inline Python commands.

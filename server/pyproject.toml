@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi>=0.165.2",
+    "httpx2>=2.18.0",
     "uvicorn>=0.55.0",
 ]
 
@@ -13,3 +14,6 @@ dev = [
     "ruff>=0.17.6",
     "ty>=1.2.0",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
