@@ -11,9 +11,19 @@ from main import app
 
 MOCKS_DIRECTORY = Path(__file__).resolve().parents[1] / "mocks"
 GITHUB_REPOSITORIES_URL = "https://api.github.com/repos"
+DAYS_OF_WEEK = (
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+)
+HOURS_PER_DAY = 24
 
 
-def _load_mock_response(filename: str) -> dict[str, Any]:
+def _load_mock_response(filename: str) -> Any:
     return json.loads((MOCKS_DIRECTORY / filename).read_text("utf-8"))
 
 
@@ -21,7 +31,7 @@ def _mock_github_get_response(
     monkeypatch: pytest.MonkeyPatch,
     expected_url: str,
     status_code: int,
-    payload: dict[str, Any],
+    payload: dict[str, Any] | list[Any],
 ) -> None:
     async def handle_async_request(
         self: httpx2.AsyncHTTPTransport, request: httpx2.Request
@@ -90,3 +100,27 @@ def test_get_repository_returns_not_found_for_invalid_username_or_repository(
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
     assert response.json() == {"detail": mock_not_found_response["message"]}
+
+
+def test_get_hourly_commit_frequency_returns_past_week_grouped_by_day_and_hour(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mock_punch_card_response: list[list[int]] = _load_mock_response(
+        "github_punch_card_response.json"
+    )
+    _mock_github_get_response(
+        monkeypatch,
+        expected_url=f"{GITHUB_REPOSITORIES_URL}/octocat/Hello-World/stats/punch_card",
+        status_code=status.HTTP_200_OK,
+        payload=mock_punch_card_response,
+    )
+
+    expected_hourly_commits = {day: [0] * HOURS_PER_DAY for day in DAYS_OF_WEEK}
+    for day_index, hour, commit_count in mock_punch_card_response:
+        expected_hourly_commits[DAYS_OF_WEEK[day_index]][hour] = commit_count
+
+    response = client.get("/repos/octocat/Hello-World/commits/hourly")
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == expected_hourly_commits
