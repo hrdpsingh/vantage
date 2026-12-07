@@ -11,6 +11,8 @@ from api.services import DAYS_OF_WEEK, GITHUB_REPOSITORIES_URL, HOURS_PER_DAY
 from main import app
 
 MOCKS_DIRECTORY = Path(__file__).resolve().parents[1] / "mocks"
+PERCENTAGE_SCALE = 100
+PERCENTAGE_DECIMAL_PLACES = 2
 
 
 def _load_mock_response(filename: str) -> dict[str, Any] | list[Any]:
@@ -115,3 +117,31 @@ def test_get_hourly_commit_frequency_returns_past_week_grouped_by_day_and_hour(
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == expected_hourly_commits
+
+
+def test_get_repository_languages_returns_languages_and_percentages(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mock_languages_response = _load_mock_response("github_languages_response.json")
+    assert isinstance(mock_languages_response, dict)
+    _mock_github_get_response(
+        monkeypatch,
+        expected_url=f"{GITHUB_REPOSITORIES_URL}/octocat/Spoon-Knife/languages",
+        status_code=status.HTTP_200_OK,
+        payload=mock_languages_response,
+    )
+
+    total_bytes = sum(mock_languages_response.values())
+    expected_languages = {
+        language: round(
+            (byte_count / total_bytes) * PERCENTAGE_SCALE,
+            PERCENTAGE_DECIMAL_PLACES,
+        )
+        for language, byte_count in mock_languages_response.items()
+    }
+
+    response = client.get("/repos/octocat/Spoon-Knife/languages")
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == expected_languages
