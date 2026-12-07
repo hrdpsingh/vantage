@@ -16,6 +16,8 @@ DAYS_OF_WEEK = (
     "saturday",
 )
 HOURS_PER_DAY = 24
+PERCENTAGE_SCALE = 100
+PERCENTAGE_DECIMAL_PLACES = 2
 
 
 def _extract_error_detail(response: httpx2.Response) -> str:
@@ -77,3 +79,21 @@ async def fetch_hourly_commit_frequency(
         hourly_commits[DAYS_OF_WEEK[day_index]][hour] = commit_count
 
     return HourlyCommitFrequencyResponse.model_validate(hourly_commits)
+
+
+async def fetch_repository_languages(owner: str, repository: str) -> dict[str, float]:
+    response = await _fetch_github_response(
+        f"{GITHUB_REPOSITORIES_URL}/{owner}/{repository}/languages"
+    )
+    languages_bytes: dict[str, int] = response.json()
+    total_bytes = sum(languages_bytes.values())
+    if total_bytes == 0:
+        return {}
+
+    return {
+        language: round(
+            (byte_count / total_bytes) * PERCENTAGE_SCALE,
+            PERCENTAGE_DECIMAL_PLACES,
+        )
+        for language, byte_count in languages_bytes.items()
+    }
