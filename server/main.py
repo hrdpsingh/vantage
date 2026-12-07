@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from api.repos import router as repos_router
+from api.routes import router
 
 app = FastAPI(title="Vantage")
-app.include_router(repos_router)
+app.include_router(router)
