@@ -68,6 +68,7 @@ Ubuntu 26.04 LTS (WSL2)
 ## Testing
 - Mock rate limited API requests.
 - Call rate limited endpoints once and save response to the mocks directory.
+- Do not edit tests during green phase.
 
 ## Version Control
 - Follow Conventional Commits style.
