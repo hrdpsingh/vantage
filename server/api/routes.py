@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
-from .models import RepositoryResponse
-from .services import fetch_repository
+from .models import HourlyCommitFrequencyResponse, RepositoryResponse
+from .services import fetch_hourly_commit_frequency, fetch_repository
 
 repository_router = APIRouter(prefix="/repos", tags=["repos"])
 
@@ -9,3 +9,10 @@ repository_router = APIRouter(prefix="/repos", tags=["repos"])
 @repository_router.get("/{owner}/{repository}")
 async def get_repository(owner: str, repository: str) -> RepositoryResponse:
     return await fetch_repository(owner, repository)
+
+
+@repository_router.get("/{owner}/{repository}/commits/hourly")
+async def get_hourly_commit_frequency(
+    owner: str, repository: str
+) -> HourlyCommitFrequencyResponse:
+    return await fetch_hourly_commit_frequency(owner, repository)
