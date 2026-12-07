@@ -72,6 +72,7 @@ Ubuntu 26.04 LTS (WSL2)
 ## Version Control
 - Follow Conventional Commits style.
 - Do not read old commits.
+- Add Git trailers to attribute Gemini.
 
 ## Conventions
 - Descriptive names over abbreviations.
