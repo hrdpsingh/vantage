@@ -27,8 +27,7 @@ Ubuntu 26.04 LTS (WSL2)
 └── server
     ├── api
     ├── mocks
-    ├── tests
-    └── utils
+    └── tests
 ```
 
 ## Client
