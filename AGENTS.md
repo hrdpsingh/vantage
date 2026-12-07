@@ -41,10 +41,10 @@ Ubuntu 26.04 LTS (WSL2)
 - React Testing Library
 
 ### Commands
-- `npm run lint`
-- `npm run test`
-- `npm run typecheck`
-- `npm run format`
+- `npm --directory client run lint`
+- `npm --directory client run test`
+- `npm --directory client run typecheck`
+- `npm --directory client run format`
 
 ### User Interface
 - Add global Tailwind properties to index.css.
@@ -58,10 +58,10 @@ Ubuntu 26.04 LTS (WSL2)
 - SQLModel
 
 ### Commands
-- `uv run ruff check .`
-- `uv run ruff format .`
-- `uv run ty check`
-- `uv run pytest`
+- `uv --directory server run ruff check .`
+- `uv --directory server run ruff format .`
+- `uv --directory server run ty check`
+- `uv --directory server run pytest`
 
 **Note:** `httpx2` is valid replacement of `httpx` and behaves identically.
 
