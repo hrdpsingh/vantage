@@ -34,7 +34,10 @@ def _extract_error_detail(response: httpx2.Response) -> str:
     return DEFAULT_GITHUB_ERROR_DETAIL
 
 
-async def _fetch_github_response(url: str) -> httpx2.Response:
+async def _fetch_repository_response(
+    owner: str, repository: str, path: str = ""
+) -> httpx2.Response:
+    url = f"{GITHUB_REPOSITORIES_URL}/{owner}/{repository}{path}"
     try:
         async with httpx2.AsyncClient() as http_client:
             response = await http_client.get(url)
@@ -50,9 +53,7 @@ async def _fetch_github_response(url: str) -> httpx2.Response:
 
 
 async def fetch_repository(owner: str, repository: str) -> RepositoryResponse:
-    response = await _fetch_github_response(
-        f"{GITHUB_REPOSITORIES_URL}/{owner}/{repository}"
-    )
+    response = await _fetch_repository_response(owner, repository)
     repository_data = response.json()
     return RepositoryResponse(
         logo=repository_data["owner"]["avatar_url"],
@@ -68,9 +69,7 @@ async def fetch_repository(owner: str, repository: str) -> RepositoryResponse:
 async def fetch_hourly_commit_frequency(
     owner: str, repository: str
 ) -> HourlyCommitFrequencyResponse:
-    response = await _fetch_github_response(
-        f"{GITHUB_REPOSITORIES_URL}/{owner}/{repository}/stats/punch_card"
-    )
+    response = await _fetch_repository_response(owner, repository, "/stats/punch_card")
     punch_card_entries: list[list[int]] = response.json()
     hourly_commits: dict[str, list[int]] = {
         day: [0] * HOURS_PER_DAY for day in DAYS_OF_WEEK
@@ -82,9 +81,7 @@ async def fetch_hourly_commit_frequency(
 
 
 async def fetch_repository_languages(owner: str, repository: str) -> dict[str, float]:
-    response = await _fetch_github_response(
-        f"{GITHUB_REPOSITORIES_URL}/{owner}/{repository}/languages"
-    )
+    response = await _fetch_repository_response(owner, repository, "/languages")
     languages_bytes: dict[str, int] = response.json()
     total_bytes = sum(languages_bytes.values())
     if total_bytes == 0:

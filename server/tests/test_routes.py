@@ -7,12 +7,16 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from api.services import DAYS_OF_WEEK, GITHUB_REPOSITORIES_URL, HOURS_PER_DAY
+from api.services import (
+    DAYS_OF_WEEK,
+    GITHUB_REPOSITORIES_URL,
+    HOURS_PER_DAY,
+    PERCENTAGE_DECIMAL_PLACES,
+    PERCENTAGE_SCALE,
+)
 from main import app
 
 MOCKS_DIRECTORY = Path(__file__).resolve().parents[1] / "mocks"
-PERCENTAGE_SCALE = 100
-PERCENTAGE_DECIMAL_PLACES = 2
 
 
 def _load_mock_response(filename: str) -> dict[str, Any] | list[Any]:
