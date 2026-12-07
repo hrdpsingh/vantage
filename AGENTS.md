@@ -75,9 +75,12 @@ A website for generating informative dashboards about repositories using the Git
 - Simple code over clever code.
 - Avoid magic numbers.
 
+## Command Guidelines
+- Explain what it does.
+- No chaining.
+- No inline terminal scripts.
+
 ## Forbidden
-- Command chaining.
 - Package installation.
 - Reading environment files.
 - Exploration outside scoped directories.
-- Inline terminal scripts.
