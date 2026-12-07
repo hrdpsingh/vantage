@@ -1,6 +1,6 @@
 from sqlmodel import SQLModel
 
 
-class RepoResponse(SQLModel):
+class RepositoryResponse(SQLModel):
     logo: str
     name: str

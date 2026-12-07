@@ -1,11 +1,11 @@
 from fastapi import APIRouter
 
-from .models import RepoResponse
-from .services import fetch_repo
+from .models import RepositoryResponse
+from .services import fetch_repository
 
-router = APIRouter(prefix="/repos", tags=["repos"])
+repository_router = APIRouter(prefix="/repos", tags=["repos"])
 
 
-@router.get("/{owner}/{repo}")
-async def get_repo(owner: str, repo: str) -> RepoResponse:
-    return await fetch_repo(owner, repo)
+@repository_router.get("/{owner}/{repository}")
+async def get_repository(owner: str, repository: str) -> RepositoryResponse:
+    return await fetch_repository(owner, repository)
