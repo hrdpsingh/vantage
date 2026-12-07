@@ -39,7 +39,7 @@ def client() -> TestClient:
     return TestClient(app)
 
 
-def test_get_repository_returns_logo_and_name(
+def test_get_repository_returns_repository_details(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -57,6 +57,11 @@ def test_get_repository_returns_logo_and_name(
     assert response.json() == {
         "logo": mock_repository_response["owner"]["avatar_url"],
         "name": mock_repository_response["name"],
+        "stars": mock_repository_response["stargazers_count"],
+        "issue_count": mock_repository_response["open_issues_count"],
+        "fork_count": mock_repository_response["forks_count"],
+        "repository_link": mock_repository_response["html_url"],
+        "repository_size": mock_repository_response["size"],
     }
 
 
