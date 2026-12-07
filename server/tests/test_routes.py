@@ -13,7 +13,7 @@ from main import app
 MOCKS_DIRECTORY = Path(__file__).resolve().parents[1] / "mocks"
 
 
-def _load_mock_response(filename: str) -> Any:
+def _load_mock_response(filename: str) -> dict[str, Any] | list[Any]:
     return json.loads((MOCKS_DIRECTORY / filename).read_text("utf-8"))
 
 
@@ -44,6 +44,7 @@ def test_get_repository_returns_repository_details(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     mock_repository_response = _load_mock_response("github_repo_response.json")
+    assert isinstance(mock_repository_response, dict)
     _mock_github_get_response(
         monkeypatch,
         expected_url=f"{GITHUB_REPOSITORIES_URL}/octocat/Hello-World",
@@ -79,6 +80,7 @@ def test_get_repository_returns_not_found_for_invalid_username_or_repository(
     repository: str,
 ) -> None:
     mock_not_found_response = _load_mock_response("github_repo_not_found_response.json")
+    assert isinstance(mock_not_found_response, dict)
     _mock_github_get_response(
         monkeypatch,
         expected_url=f"{GITHUB_REPOSITORIES_URL}/{username}/{repository}",
@@ -96,9 +98,8 @@ def test_get_hourly_commit_frequency_returns_past_week_grouped_by_day_and_hour(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    mock_punch_card_response: list[list[int]] = _load_mock_response(
-        "github_punch_card_response.json"
-    )
+    mock_punch_card_response = _load_mock_response("github_punch_card_response.json")
+    assert isinstance(mock_punch_card_response, list)
     _mock_github_get_response(
         monkeypatch,
         expected_url=f"{GITHUB_REPOSITORIES_URL}/octocat/Hello-World/stats/punch_card",

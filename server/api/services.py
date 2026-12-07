@@ -1,5 +1,3 @@
-from typing import Any
-
 import httpx2
 from fastapi import HTTPException, status
 
@@ -34,7 +32,7 @@ def _extract_error_detail(response: httpx2.Response) -> str:
     return DEFAULT_GITHUB_ERROR_DETAIL
 
 
-async def _fetch_github_json(url: str) -> Any:
+async def _fetch_github_response(url: str) -> httpx2.Response:
     try:
         async with httpx2.AsyncClient() as http_client:
             response = await http_client.get(url)
@@ -46,13 +44,14 @@ async def _fetch_github_json(url: str) -> Any:
     if response.status_code != status.HTTP_200_OK:
         raise HTTPException(response.status_code, _extract_error_detail(response))
 
-    return response.json()
+    return response
 
 
 async def fetch_repository(owner: str, repository: str) -> RepositoryResponse:
-    repository_data = await _fetch_github_json(
+    response = await _fetch_github_response(
         f"{GITHUB_REPOSITORIES_URL}/{owner}/{repository}"
     )
+    repository_data = response.json()
     return RepositoryResponse(
         logo=repository_data["owner"]["avatar_url"],
         name=repository_data["name"],
@@ -67,9 +66,10 @@ async def fetch_repository(owner: str, repository: str) -> RepositoryResponse:
 async def fetch_hourly_commit_frequency(
     owner: str, repository: str
 ) -> HourlyCommitFrequencyResponse:
-    punch_card_entries: list[list[int]] = await _fetch_github_json(
+    response = await _fetch_github_response(
         f"{GITHUB_REPOSITORIES_URL}/{owner}/{repository}/stats/punch_card"
     )
+    punch_card_entries: list[list[int]] = response.json()
     hourly_commits: dict[str, list[int]] = {
         day: [0] * HOURS_PER_DAY for day in DAYS_OF_WEEK
     }
