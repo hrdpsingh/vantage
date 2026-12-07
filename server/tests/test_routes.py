@@ -7,20 +7,10 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
+from api.services import DAYS_OF_WEEK, GITHUB_REPOSITORIES_URL, HOURS_PER_DAY
 from main import app
 
 MOCKS_DIRECTORY = Path(__file__).resolve().parents[1] / "mocks"
-GITHUB_REPOSITORIES_URL = "https://api.github.com/repos"
-DAYS_OF_WEEK = (
-    "sunday",
-    "monday",
-    "tuesday",
-    "wednesday",
-    "thursday",
-    "friday",
-    "saturday",
-)
-HOURS_PER_DAY = 24
 
 
 def _load_mock_response(filename: str) -> Any:
