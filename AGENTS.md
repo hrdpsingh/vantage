@@ -2,9 +2,16 @@
 
 A website for generating informative dashboards about repositories using the GitHub API.
 
-## Overview
-- **Environment:** Ubuntu 26.04 LTS (WSL2)
-- **Development Approach:** Red > Green > Refactor
+## Environment
+Ubuntu 26.04 LTS (WSL2)
+
+## Development Approach
+- **Red Phase:** Write failing tests
+- **Green Phase:** Pass failing tests
+- **Refactor Phase:**
+    - Remove redundancy
+    - Improve readability
+    - Simplify confusing code
 
 ## Structure
 ```
@@ -65,10 +72,6 @@ A website for generating informative dashboards about repositories using the Git
 ## Version Control
 - Follow Conventional Commits style.
 - Do not read old commits.
-
-## Refactoring Goals
-- Remove redundancy.
-- Improve readability.
 
 ## Conventions
 - Descriptive names over abbreviations.
