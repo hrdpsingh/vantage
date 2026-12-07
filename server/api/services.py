@@ -38,4 +38,9 @@ async def fetch_repository(owner: str, repository: str) -> RepositoryResponse:
     return RepositoryResponse(
         logo=repository_data["owner"]["avatar_url"],
         name=repository_data["name"],
+        stars=repository_data["stargazers_count"],
+        issue_count=repository_data["open_issues_count"],
+        fork_count=repository_data["forks_count"],
+        repository_link=repository_data["html_url"],
+        repository_size=repository_data["size"],
     )
