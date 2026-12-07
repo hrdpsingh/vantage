@@ -11,7 +11,7 @@ Ubuntu 26.04 LTS (WSL2)
 - **Refactor Phase:**
     - Remove redundancy
     - Improve readability
-    - Simplify confusing code
+    - Simplify confusing logic
 
 ## Structure
 ```
