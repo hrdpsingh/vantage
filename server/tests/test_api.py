@@ -202,3 +202,30 @@ def test_get_weekly_commit_frequency_returns_previous_year_by_week(
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == expected_weekly_commits
+
+
+def test_get_repository_contributors_returns_contributor_details_and_commit_counts(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mock_contributors_response = _mock_github_endpoint(
+        monkeypatch,
+        repository_path="octocat/Hello-World/contributors",
+        mock_filename="contributors.json",
+    )
+    assert isinstance(mock_contributors_response, list)
+
+    expected_contributors = [
+        {
+            "username": contributor["login"],
+            "avatar_url": contributor["avatar_url"],
+            "profile_url": contributor["html_url"],
+            "commits": contributor["contributions"],
+        }
+        for contributor in mock_contributors_response
+    ]
+
+    response = client.get("/repos/octocat/Hello-World/contributors")
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == expected_contributors
