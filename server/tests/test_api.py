@@ -1,4 +1,5 @@
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -176,3 +177,28 @@ def test_get_community_files_returns_essential_community_file_statuses(
         "issue_template": False,
         "pull_request_template": False,
     }
+
+
+def test_get_weekly_commit_frequency_returns_previous_year_by_week(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mock_commit_activity_response = _mock_github_endpoint(
+        monkeypatch,
+        repository_path="octocat/Hello-World/stats/commit_activity",
+        mock_filename="commit_activity.json",
+    )
+    assert isinstance(mock_commit_activity_response, list)
+
+    expected_weekly_commits = [
+        {
+            "week": datetime.fromtimestamp(entry["week"], tz=UTC).date().isoformat(),
+            "commits": entry["total"],
+        }
+        for entry in mock_commit_activity_response
+    ]
+
+    response = client.get("/repos/octocat/Hello-World/commits/weekly")
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == expected_weekly_commits
