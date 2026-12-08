@@ -13,6 +13,7 @@ Ubuntu 26.04 LTS (WSL2)
     - Improve readability
     - Reduce complexity
     - Reduce coupling
+    - Remove performance bottlenecks
 
 ## Structure
 ```
@@ -38,6 +39,7 @@ Ubuntu 26.04 LTS (WSL2)
 - Node.js
 - React
 - Tailwind
+- Recharts
 - Vitest
 - React Testing Library
 
