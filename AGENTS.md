@@ -11,7 +11,8 @@ Ubuntu 26.04 LTS (WSL2)
 - **Refactor Phase:**
     - Remove redundancy
     - Improve readability
-    - Simplify confusing logic
+    - Reduce complexity
+    - Reduce coupling
 
 ## Structure
 ```
@@ -26,8 +27,8 @@ Ubuntu 26.04 LTS (WSL2)
 │       └── utils
 └── server
     ├── api
-    ├── mocks
     └── tests
+        └── mocks
 ```
 
 ## Client
@@ -72,7 +73,8 @@ Ubuntu 26.04 LTS (WSL2)
 ## Version Control
 - Follow Conventional Commits style.
 - Do not read old commits.
-- Add Git trailers to attribute Gemini.
+- Add `--trailer` to attribute Gemini.
+- Group changes by type while staging.
 
 ## Conventions
 - Descriptive names over abbreviations.
