@@ -1,4 +1,4 @@
-from .github_client import fetch_repository_response
+from .client import fetch_repository_response
 from .models import (
     CommunityFilesResponse,
     HourlyCommitFrequencyResponse,

@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from api.github_client import GitHubAPIError
+from api.client import GitHubAPIError
 from api.routes import repository_router
 
 app = FastAPI(title="Vantage")
