@@ -28,3 +28,8 @@ class CommunityFilesResponse(SQLModel):
     code_of_conduct: bool
     issue_template: bool
     pull_request_template: bool
+
+
+class WeeklyCommitFrequencyEntry(SQLModel):
+    week: str
+    commits: int

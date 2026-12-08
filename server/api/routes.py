@@ -4,12 +4,14 @@ from .models import (
     CommunityFilesResponse,
     HourlyCommitFrequencyResponse,
     RepositoryResponse,
+    WeeklyCommitFrequencyEntry,
 )
 from .services import (
     fetch_community_files,
     fetch_hourly_commit_frequency,
     fetch_repository,
     fetch_repository_languages,
+    fetch_weekly_commit_frequency,
 )
 
 repository_router = APIRouter(prefix="/repos/{owner}/{repository}", tags=["repos"])
@@ -35,3 +37,10 @@ async def get_repository_languages(owner: str, repository: str) -> dict[str, flo
 @repository_router.get("/community/files")
 async def get_community_files(owner: str, repository: str) -> CommunityFilesResponse:
     return await fetch_community_files(owner, repository)
+
+
+@repository_router.get("/commits/weekly")
+async def get_weekly_commit_frequency(
+    owner: str, repository: str
+) -> list[WeeklyCommitFrequencyEntry]:
+    return await fetch_weekly_commit_frequency(owner, repository)

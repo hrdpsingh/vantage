@@ -1,8 +1,12 @@
+from datetime import UTC, datetime
+from typing import Any
+
 from .client import fetch_repository_response
 from .models import (
     CommunityFilesResponse,
     HourlyCommitFrequencyResponse,
     RepositoryResponse,
+    WeeklyCommitFrequencyEntry,
 )
 
 DAYS_OF_WEEK = (
@@ -47,6 +51,18 @@ def _calculate_language_percentages(
     }
 
 
+def _build_weekly_commit_frequency(
+    commit_activity_entries: list[dict[str, Any]],
+) -> list[WeeklyCommitFrequencyEntry]:
+    return [
+        WeeklyCommitFrequencyEntry(
+            week=datetime.fromtimestamp(entry["week"], tz=UTC).date().isoformat(),
+            commits=entry["total"],
+        )
+        for entry in commit_activity_entries
+    ]
+
+
 async def fetch_repository(owner: str, repository: str) -> RepositoryResponse:
     response = await fetch_repository_response(owner, repository)
     repository_data = response.json()
@@ -84,3 +100,13 @@ async def fetch_community_files(owner: str, repository: str) -> CommunityFilesRe
         for field_name in CommunityFilesResponse.model_fields
     }
     return CommunityFilesResponse.model_validate(community_file_statuses)
+
+
+async def fetch_weekly_commit_frequency(
+    owner: str, repository: str
+) -> list[WeeklyCommitFrequencyEntry]:
+    response = await fetch_repository_response(
+        owner, repository, "/stats/commit_activity"
+    )
+    commit_activity_entries: list[dict[str, Any]] = response.json()
+    return _build_weekly_commit_frequency(commit_activity_entries)
