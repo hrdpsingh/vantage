@@ -5,6 +5,7 @@ from .client import fetch_repository_list, fetch_repository_object
 from .models import (
     CommunityFilesResponse,
     HourlyCommitFrequencyResponse,
+    RepositoryContributor,
     RepositoryResponse,
     WeeklyCommitFrequencyEntry,
 )
@@ -86,6 +87,20 @@ def _build_weekly_commit_frequency(
     ]
 
 
+def _build_repository_contributors(
+    contributor_entries: list[dict[str, Any]],
+) -> list[RepositoryContributor]:
+    return [
+        RepositoryContributor(
+            username=contributor["login"],
+            avatar_url=contributor["avatar_url"],
+            profile_url=contributor["html_url"],
+            commits=contributor["contributions"],
+        )
+        for contributor in contributor_entries
+    ]
+
+
 async def fetch_repository(owner: str, repository: str) -> RepositoryResponse:
     repository_data = await fetch_repository_object(owner, repository)
     return _build_repository(repository_data)
@@ -121,3 +136,12 @@ async def fetch_weekly_commit_frequency(
         owner, repository, "/stats/commit_activity"
     )
     return _build_weekly_commit_frequency(commit_activity_entries)
+
+
+async def fetch_repository_contributors(
+    owner: str, repository: str
+) -> list[RepositoryContributor]:
+    contributor_entries: list[dict[str, Any]] = await fetch_repository_list(
+        owner, repository, "/contributors"
+    )
+    return _build_repository_contributors(contributor_entries)

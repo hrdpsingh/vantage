@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from .models import (
     CommunityFilesResponse,
     HourlyCommitFrequencyResponse,
+    RepositoryContributor,
     RepositoryResponse,
     WeeklyCommitFrequencyEntry,
 )
@@ -10,6 +11,7 @@ from .services import (
     fetch_community_files,
     fetch_hourly_commit_frequency,
     fetch_repository,
+    fetch_repository_contributors,
     fetch_repository_languages,
     fetch_weekly_commit_frequency,
 )
@@ -44,3 +46,10 @@ async def get_weekly_commit_frequency(
     owner: str, repository: str
 ) -> list[WeeklyCommitFrequencyEntry]:
     return await fetch_weekly_commit_frequency(owner, repository)
+
+
+@repository_router.get("/contributors")
+async def get_repository_contributors(
+    owner: str, repository: str
+) -> list[RepositoryContributor]:
+    return await fetch_repository_contributors(owner, repository)

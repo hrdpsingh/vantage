@@ -33,3 +33,10 @@ class CommunityFilesResponse(SQLModel):
 class WeeklyCommitFrequencyEntry(SQLModel):
     week: str
     commits: int
+
+
+class RepositoryContributor(SQLModel):
+    username: str
+    avatar_url: str
+    profile_url: str
+    commits: int
