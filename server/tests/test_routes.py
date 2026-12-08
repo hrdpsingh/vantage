@@ -16,7 +16,7 @@ from api.services import (
 )
 from main import app
 
-MOCKS_DIRECTORY = Path(__file__).resolve().parents[1] / "mocks"
+MOCKS_DIRECTORY = Path(__file__).resolve().parent / "mocks"
 
 
 def _load_mock_response(filename: str) -> dict[str, Any] | list[Any]:
