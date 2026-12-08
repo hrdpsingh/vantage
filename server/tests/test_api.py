@@ -7,7 +7,7 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from api.github_client import (
+from api.client import (
     GITHUB_REPOSITORIES_URL,
     GITHUB_UNREACHABLE_ERROR_DETAIL,
 )
@@ -54,7 +54,7 @@ def test_get_repository_returns_repository_details(
     mock_repository_response = _mock_github_endpoint(
         monkeypatch,
         repository_path="octocat/Hello-World",
-        mock_filename="github_repo_response.json",
+        mock_filename="repository.json",
     )
     assert isinstance(mock_repository_response, dict)
 
@@ -88,7 +88,7 @@ def test_get_repository_returns_not_found_for_invalid_username_or_repository(
     mock_not_found_response = _mock_github_endpoint(
         monkeypatch,
         repository_path=f"{username}/{repository}",
-        mock_filename="github_repo_not_found_response.json",
+        mock_filename="repository_not_found.json",
         status_code=status.HTTP_404_NOT_FOUND,
     )
     assert isinstance(mock_not_found_response, dict)
@@ -125,7 +125,7 @@ def test_get_hourly_commit_frequency_returns_past_week_grouped_by_day_and_hour(
     mock_punch_card_response = _mock_github_endpoint(
         monkeypatch,
         repository_path="octocat/Hello-World/stats/punch_card",
-        mock_filename="github_punch_card_response.json",
+        mock_filename="punch_card.json",
     )
     assert isinstance(mock_punch_card_response, list)
 
@@ -146,7 +146,7 @@ def test_get_repository_languages_returns_languages_and_percentages(
     _mock_github_endpoint(
         monkeypatch,
         repository_path="octocat/Spoon-Knife/languages",
-        mock_filename="github_languages_response.json",
+        mock_filename="languages.json",
     )
 
     response = client.get("/repos/octocat/Spoon-Knife/languages")
@@ -162,7 +162,7 @@ def test_get_community_files_returns_essential_community_file_statuses(
     _mock_github_endpoint(
         monkeypatch,
         repository_path="octocat/Hello-World/community/profile",
-        mock_filename="github_community_profile_response.json",
+        mock_filename="community_profile.json",
     )
 
     response = client.get("/repos/octocat/Hello-World/community/files")
