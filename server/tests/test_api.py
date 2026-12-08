@@ -1,4 +1,5 @@
 import json
+from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,8 @@ from api.services import DAYS_OF_WEEK, HOURS_PER_DAY
 from main import app
 
 MOCKS_DIRECTORY = Path(__file__).resolve().parent / "mocks"
+HELLO_WORLD_REPOSITORY = "octocat/Hello-World"
+SPOON_KNIFE_REPOSITORY = "octocat/Spoon-Knife"
 
 
 def _load_mock_response(filename: str) -> dict[str, Any] | list[Any]:
@@ -44,8 +47,9 @@ def _mock_github_endpoint(
 
 
 @pytest.fixture
-def client() -> TestClient:
-    return TestClient(app)
+def client() -> Iterator[TestClient]:
+    with TestClient(app) as test_client:
+        yield test_client
 
 
 def test_get_repository_returns_repository_details(
@@ -54,12 +58,12 @@ def test_get_repository_returns_repository_details(
 ) -> None:
     mock_repository_response = _mock_github_endpoint(
         monkeypatch,
-        repository_path="octocat/Hello-World",
+        repository_path=HELLO_WORLD_REPOSITORY,
         mock_filename="repository.json",
     )
     assert isinstance(mock_repository_response, dict)
 
-    response = client.get("/repos/octocat/Hello-World")
+    response = client.get(f"/repos/{HELLO_WORLD_REPOSITORY}")
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == {
@@ -113,7 +117,7 @@ def test_get_repository_returns_bad_gateway_when_github_is_unreachable(
         httpx2.AsyncHTTPTransport, "handle_async_request", handle_async_request
     )
 
-    response = client.get("/repos/octocat/Hello-World")
+    response = client.get(f"/repos/{HELLO_WORLD_REPOSITORY}")
 
     assert response.status_code == status.HTTP_502_BAD_GATEWAY
     assert response.json() == {"detail": GITHUB_UNREACHABLE_ERROR_DETAIL}
@@ -125,7 +129,7 @@ def test_get_hourly_commit_frequency_returns_past_week_grouped_by_day_and_hour(
 ) -> None:
     mock_punch_card_response = _mock_github_endpoint(
         monkeypatch,
-        repository_path="octocat/Hello-World/stats/punch_card",
+        repository_path=f"{HELLO_WORLD_REPOSITORY}/stats/punch_card",
         mock_filename="punch_card.json",
     )
     assert isinstance(mock_punch_card_response, list)
@@ -134,7 +138,7 @@ def test_get_hourly_commit_frequency_returns_past_week_grouped_by_day_and_hour(
     for day_index, hour, commit_count in mock_punch_card_response:
         expected_hourly_commits[DAYS_OF_WEEK[day_index]][hour] = commit_count
 
-    response = client.get("/repos/octocat/Hello-World/commits/hourly")
+    response = client.get(f"/repos/{HELLO_WORLD_REPOSITORY}/commits/hourly")
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == expected_hourly_commits
@@ -146,11 +150,11 @@ def test_get_repository_languages_returns_languages_and_percentages(
 ) -> None:
     _mock_github_endpoint(
         monkeypatch,
-        repository_path="octocat/Spoon-Knife/languages",
+        repository_path=f"{SPOON_KNIFE_REPOSITORY}/languages",
         mock_filename="languages.json",
     )
 
-    response = client.get("/repos/octocat/Spoon-Knife/languages")
+    response = client.get(f"/repos/{SPOON_KNIFE_REPOSITORY}/languages")
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == {"HTML": 58.1, "CSS": 41.9}
@@ -162,11 +166,11 @@ def test_get_community_files_returns_essential_community_file_statuses(
 ) -> None:
     _mock_github_endpoint(
         monkeypatch,
-        repository_path="octocat/Hello-World/community/profile",
+        repository_path=f"{HELLO_WORLD_REPOSITORY}/community/profile",
         mock_filename="community_profile.json",
     )
 
-    response = client.get("/repos/octocat/Hello-World/community/files")
+    response = client.get(f"/repos/{HELLO_WORLD_REPOSITORY}/community/files")
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == {
@@ -185,7 +189,7 @@ def test_get_weekly_commit_frequency_returns_previous_year_by_week(
 ) -> None:
     mock_commit_activity_response = _mock_github_endpoint(
         monkeypatch,
-        repository_path="octocat/Hello-World/stats/commit_activity",
+        repository_path=f"{HELLO_WORLD_REPOSITORY}/stats/commit_activity",
         mock_filename="commit_activity.json",
     )
     assert isinstance(mock_commit_activity_response, list)
@@ -198,7 +202,7 @@ def test_get_weekly_commit_frequency_returns_previous_year_by_week(
         for entry in mock_commit_activity_response
     ]
 
-    response = client.get("/repos/octocat/Hello-World/commits/weekly")
+    response = client.get(f"/repos/{HELLO_WORLD_REPOSITORY}/commits/weekly")
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == expected_weekly_commits
@@ -210,7 +214,7 @@ def test_get_repository_contributors_returns_contributor_details_and_commit_coun
 ) -> None:
     mock_contributors_response = _mock_github_endpoint(
         monkeypatch,
-        repository_path="octocat/Hello-World/contributors",
+        repository_path=f"{HELLO_WORLD_REPOSITORY}/contributors",
         mock_filename="contributors.json",
     )
     assert isinstance(mock_contributors_response, list)
@@ -225,7 +229,7 @@ def test_get_repository_contributors_returns_contributor_details_and_commit_coun
         for contributor in mock_contributors_response
     ]
 
-    response = client.get("/repos/octocat/Hello-World/contributors")
+    response = client.get(f"/repos/{HELLO_WORLD_REPOSITORY}/contributors")
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == expected_contributors
