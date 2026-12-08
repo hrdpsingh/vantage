@@ -1,10 +1,22 @@
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
+import httpx2
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from api.client import GitHubAPIError
 from api.routes import repository_router
 
-app = FastAPI(title="Vantage")
+
+@asynccontextmanager
+async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
+    async with httpx2.AsyncClient() as http_client:
+        application.state.http_client = http_client
+        yield
+
+
+app = FastAPI(title="Vantage", lifespan=lifespan)
 
 
 @app.exception_handler(GitHubAPIError)
