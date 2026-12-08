@@ -149,3 +149,34 @@ def test_get_repository_languages_returns_languages_and_percentages(
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == expected_languages
+
+
+def test_get_community_files_returns_essential_community_file_statuses(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mock_community_profile_response = _load_mock_response(
+        "github_community_profile_response.json"
+    )
+    assert isinstance(mock_community_profile_response, dict)
+    _mock_github_get_response(
+        monkeypatch,
+        expected_url=f"{GITHUB_REPOSITORIES_URL}/octocat/Hello-World/community/profile",
+        status_code=status.HTTP_200_OK,
+        payload=mock_community_profile_response,
+    )
+
+    community_files = mock_community_profile_response["files"]
+    expected_community_file_statuses = {
+        "readme": community_files["readme"] is not None,
+        "license": community_files["license"] is not None,
+        "contributing": community_files["contributing"] is not None,
+        "code_of_conduct": community_files["code_of_conduct"] is not None,
+        "issue_template": community_files["issue_template"] is not None,
+        "pull_request_template": community_files["pull_request_template"] is not None,
+    }
+
+    response = client.get("/repos/octocat/Hello-World/community/files")
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == expected_community_file_statuses
