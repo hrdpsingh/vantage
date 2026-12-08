@@ -19,3 +19,12 @@ class HourlyCommitFrequencyResponse(SQLModel):
     thursday: list[int]
     friday: list[int]
     saturday: list[int]
+
+
+class CommunityFilesResponse(SQLModel):
+    readme: bool
+    license: bool
+    contributing: bool
+    code_of_conduct: bool
+    issue_template: bool
+    pull_request_template: bool

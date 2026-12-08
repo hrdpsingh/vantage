@@ -1,7 +1,11 @@
 import httpx2
 from fastapi import HTTPException, status
 
-from .models import HourlyCommitFrequencyResponse, RepositoryResponse
+from .models import (
+    CommunityFilesResponse,
+    HourlyCommitFrequencyResponse,
+    RepositoryResponse,
+)
 
 GITHUB_REPOSITORIES_URL = "https://api.github.com/repos"
 DEFAULT_GITHUB_ERROR_DETAIL = "Failed to fetch data from GitHub"
@@ -94,3 +98,17 @@ async def fetch_repository_languages(owner: str, repository: str) -> dict[str, f
         )
         for language, byte_count in languages_bytes.items()
     }
+
+
+async def fetch_community_files(owner: str, repository: str) -> CommunityFilesResponse:
+    response = await _fetch_repository_response(owner, repository, "/community/profile")
+    community_profile = response.json()
+    community_files = community_profile.get("files", {})
+    return CommunityFilesResponse(
+        readme=community_files.get("readme") is not None,
+        license=community_files.get("license") is not None,
+        contributing=community_files.get("contributing") is not None,
+        code_of_conduct=community_files.get("code_of_conduct") is not None,
+        issue_template=community_files.get("issue_template") is not None,
+        pull_request_template=community_files.get("pull_request_template") is not None,
+    )
