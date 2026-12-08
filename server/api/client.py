@@ -1,4 +1,5 @@
 from http import HTTPStatus
+from typing import Any
 
 import httpx2
 
@@ -28,9 +29,9 @@ def _extract_error_detail(response: httpx2.Response) -> str:
     return DEFAULT_GITHUB_ERROR_DETAIL
 
 
-async def fetch_repository_response(
+async def _fetch_repository_json(
     owner: str, repository: str, endpoint: str = ""
-) -> httpx2.Response:
+) -> object:
     url = f"{GITHUB_REPOSITORIES_URL}/{owner}/{repository}{endpoint}"
     try:
         async with httpx2.AsyncClient() as http_client:
@@ -43,4 +44,27 @@ async def fetch_repository_response(
     if response.status_code != HTTPStatus.OK:
         raise GitHubAPIError(response.status_code, _extract_error_detail(response))
 
-    return response
+    try:
+        return response.json()
+    except ValueError as error:
+        raise GitHubAPIError(
+            HTTPStatus.BAD_GATEWAY, DEFAULT_GITHUB_ERROR_DETAIL
+        ) from error
+
+
+async def fetch_repository_object(
+    owner: str, repository: str, endpoint: str = ""
+) -> dict[str, Any]:
+    payload = await _fetch_repository_json(owner, repository, endpoint)
+    if not isinstance(payload, dict):
+        raise GitHubAPIError(HTTPStatus.BAD_GATEWAY, DEFAULT_GITHUB_ERROR_DETAIL)
+    return payload
+
+
+async def fetch_repository_list(
+    owner: str, repository: str, endpoint: str = ""
+) -> list[Any]:
+    payload = await _fetch_repository_json(owner, repository, endpoint)
+    if not isinstance(payload, list):
+        raise GitHubAPIError(HTTPStatus.BAD_GATEWAY, DEFAULT_GITHUB_ERROR_DETAIL)
+    return payload

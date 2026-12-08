@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from typing import Any
 
-from .client import fetch_repository_response
+from .client import fetch_repository_list, fetch_repository_object
 from .models import (
     CommunityFilesResponse,
     HourlyCommitFrequencyResponse,
@@ -21,6 +21,18 @@ DAYS_OF_WEEK = (
 HOURS_PER_DAY = 24
 PERCENTAGE_SCALE = 100
 PERCENTAGE_DECIMAL_PLACES = 2
+
+
+def _build_repository(repository_data: dict[str, Any]) -> RepositoryResponse:
+    return RepositoryResponse(
+        logo=repository_data["owner"]["avatar_url"],
+        name=repository_data["name"],
+        stars=repository_data["stargazers_count"],
+        issue_count=repository_data["open_issues_count"],
+        fork_count=repository_data["forks_count"],
+        repository_link=repository_data["html_url"],
+        repository_size=repository_data["size"],
+    )
 
 
 def _build_hourly_commit_frequency(
@@ -51,6 +63,17 @@ def _calculate_language_percentages(
     }
 
 
+def _build_community_files(
+    community_profile: dict[str, Any],
+) -> CommunityFilesResponse:
+    community_files = community_profile.get("files") or {}
+    community_file_statuses = {
+        field_name: community_files.get(field_name) is not None
+        for field_name in CommunityFilesResponse.model_fields
+    }
+    return CommunityFilesResponse.model_validate(community_file_statuses)
+
+
 def _build_weekly_commit_frequency(
     commit_activity_entries: list[dict[str, Any]],
 ) -> list[WeeklyCommitFrequencyEntry]:
@@ -64,49 +87,37 @@ def _build_weekly_commit_frequency(
 
 
 async def fetch_repository(owner: str, repository: str) -> RepositoryResponse:
-    response = await fetch_repository_response(owner, repository)
-    repository_data = response.json()
-    return RepositoryResponse(
-        logo=repository_data["owner"]["avatar_url"],
-        name=repository_data["name"],
-        stars=repository_data["stargazers_count"],
-        issue_count=repository_data["open_issues_count"],
-        fork_count=repository_data["forks_count"],
-        repository_link=repository_data["html_url"],
-        repository_size=repository_data["size"],
-    )
+    repository_data = await fetch_repository_object(owner, repository)
+    return _build_repository(repository_data)
 
 
 async def fetch_hourly_commit_frequency(
     owner: str, repository: str
 ) -> HourlyCommitFrequencyResponse:
-    response = await fetch_repository_response(owner, repository, "/stats/punch_card")
-    punch_card_entries: list[list[int]] = response.json()
+    punch_card_entries: list[list[int]] = await fetch_repository_list(
+        owner, repository, "/stats/punch_card"
+    )
     return _build_hourly_commit_frequency(punch_card_entries)
 
 
 async def fetch_repository_languages(owner: str, repository: str) -> dict[str, float]:
-    response = await fetch_repository_response(owner, repository, "/languages")
-    languages_bytes: dict[str, int] = response.json()
+    languages_bytes: dict[str, int] = await fetch_repository_object(
+        owner, repository, "/languages"
+    )
     return _calculate_language_percentages(languages_bytes)
 
 
 async def fetch_community_files(owner: str, repository: str) -> CommunityFilesResponse:
-    response = await fetch_repository_response(owner, repository, "/community/profile")
-    community_profile = response.json()
-    community_files = community_profile.get("files", {})
-    community_file_statuses = {
-        field_name: community_files.get(field_name) is not None
-        for field_name in CommunityFilesResponse.model_fields
-    }
-    return CommunityFilesResponse.model_validate(community_file_statuses)
+    community_profile = await fetch_repository_object(
+        owner, repository, "/community/profile"
+    )
+    return _build_community_files(community_profile)
 
 
 async def fetch_weekly_commit_frequency(
     owner: str, repository: str
 ) -> list[WeeklyCommitFrequencyEntry]:
-    response = await fetch_repository_response(
+    commit_activity_entries: list[dict[str, Any]] = await fetch_repository_list(
         owner, repository, "/stats/commit_activity"
     )
-    commit_activity_entries: list[dict[str, Any]] = response.json()
     return _build_weekly_commit_frequency(commit_activity_entries)
