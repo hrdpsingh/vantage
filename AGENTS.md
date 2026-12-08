@@ -24,6 +24,7 @@ Ubuntu 26.04 LTS (WSL2)
 │       ├── components
 │       ├── pages
 │       ├── tests
+│       │   └── mocks
 │       └── utils
 └── server
     ├── api
@@ -79,7 +80,7 @@ Ubuntu 26.04 LTS (WSL2)
 ## Conventions
 - Descriptive names over abbreviations.
 - Simple code over clever code.
-- Avoid magic numbers.
+- Avoid hardcoding literals.
 
 ## Command Guidelines
 - Explain what it does.

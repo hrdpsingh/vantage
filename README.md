@@ -40,13 +40,13 @@ npm run dev
 
 ## Development Commands
 
-### Client (`client/`)
+### Client
 - **Tests:** `npm run test`
 - **Lint:** `npm run lint`
 - **Typecheck:** `npm run typecheck`
 - **Build:** `npm run build`
 
-### Server (`server/`)
+### Server
 - **Tests:** `uv --directory server run pytest`
 - **Lint:** `uv --directory server run ruff check .`
 - **Format:** `uv --directory server run ruff format .`
