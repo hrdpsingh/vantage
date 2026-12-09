@@ -1,6 +1,6 @@
 # Vantage
 
-A web application for generating informative dashboards about GitHub repositories using the GitHub API.
+A web application for generating informative dashboards about repositories using the GitHub API.
 
 ## Tech Stack
 

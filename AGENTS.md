@@ -54,7 +54,7 @@ A website for generating informative dashboards about repositories using the Git
 ### Stack
 - FastAPI
 - PostgreSQL
-- SQLModel
+- SQLAlchemy
 
 ### Commands
 - `uv --directory server run ruff check .`
