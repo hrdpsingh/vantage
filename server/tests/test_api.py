@@ -1,5 +1,5 @@
 import json
-from collections.abc import Iterator
+from collections.abc import Awaitable, Callable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -25,6 +25,15 @@ def _load_mock_response(filename: str) -> dict[str, Any] | list[Any]:
     return json.loads((MOCKS_DIRECTORY / filename).read_text("utf-8"))
 
 
+def _patch_http_transport(
+    monkeypatch: pytest.MonkeyPatch,
+    handler: Callable[
+        [httpx2.AsyncHTTPTransport, httpx2.Request], Awaitable[httpx2.Response]
+    ],
+) -> None:
+    monkeypatch.setattr(httpx2.AsyncHTTPTransport, "handle_async_request", handler)
+
+
 def _mock_github_endpoint(
     monkeypatch: pytest.MonkeyPatch,
     repository_path: str,
@@ -40,9 +49,7 @@ def _mock_github_endpoint(
         assert (request.method, str(request.url)) == ("GET", expected_url)
         return httpx2.Response(status_code, json=payload, request=request)
 
-    monkeypatch.setattr(
-        httpx2.AsyncHTTPTransport, "handle_async_request", handle_async_request
-    )
+    _patch_http_transport(monkeypatch, handle_async_request)
     return payload
 
 
@@ -113,9 +120,7 @@ def test_get_repository_returns_bad_gateway_when_github_is_unreachable(
     ) -> httpx2.Response:
         raise httpx2.ConnectError("connection failed", request=request)
 
-    monkeypatch.setattr(
-        httpx2.AsyncHTTPTransport, "handle_async_request", handle_async_request
-    )
+    _patch_http_transport(monkeypatch, handle_async_request)
 
     response = client.get(f"/repos/{HELLO_WORLD_REPOSITORY}")
 
