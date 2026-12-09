@@ -2,15 +2,11 @@
 
 A website for generating informative dashboards about repositories using the GitHub API.
 
-## Environment
-Ubuntu 26.04 LTS (WSL2)
-
 ## Development Approach
 - **Red Phase:** Write failing tests
 - **Green Phase:** Pass failing tests
 - **Refactor Phase:**
     - Remove redundancy
-    - Improve readability
     - Reduce complexity
     - Reduce coupling
     - Remove performance bottlenecks
