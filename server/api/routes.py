@@ -1,10 +1,7 @@
-from collections.abc import AsyncIterator
-from typing import Annotated
+from fastapi import APIRouter
 
-import httpx2
-from fastapi import APIRouter, Depends, Request
+from dependencies import RepositoryServiceDependency
 
-from .client import GitHubClient
 from .models import (
     CommunityFilesResponse,
     HourlyCommitFrequencyResponse,
@@ -12,28 +9,8 @@ from .models import (
     RepositoryResponse,
     WeeklyCommitFrequencyEntry,
 )
-from .services import RepositoryService
 
 repository_router = APIRouter(prefix="/repos/{owner}/{repository}", tags=["repos"])
-
-
-async def get_repository_service(
-    request: Request,
-) -> AsyncIterator[RepositoryService]:
-    http_client: httpx2.AsyncClient | None = getattr(
-        request.app.state, "http_client", None
-    )
-    if http_client is not None:
-        yield RepositoryService(GitHubClient(http_client))
-        return
-
-    async with httpx2.AsyncClient() as fallback_http_client:
-        yield RepositoryService(GitHubClient(fallback_http_client))
-
-
-RepositoryServiceDependency = Annotated[
-    RepositoryService, Depends(get_repository_service)
-]
 
 
 @repository_router.get("")

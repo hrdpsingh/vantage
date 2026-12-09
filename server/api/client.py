@@ -1,3 +1,4 @@
+from enum import StrEnum
 from http import HTTPStatus
 from typing import Any
 
@@ -6,6 +7,15 @@ import httpx2
 GITHUB_REPOSITORIES_URL = "https://api.github.com/repos"
 DEFAULT_GITHUB_ERROR_DETAIL = "Failed to fetch data from GitHub"
 GITHUB_UNREACHABLE_ERROR_DETAIL = "Failed to reach GitHub API"
+
+
+class GitHubEndpoint(StrEnum):
+    REPOSITORY = ""
+    PUNCH_CARD = "/stats/punch_card"
+    LANGUAGES = "/languages"
+    COMMUNITY_PROFILE = "/community/profile"
+    COMMIT_ACTIVITY = "/stats/commit_activity"
+    CONTRIBUTORS = "/contributors"
 
 
 class GitHubAPIError(Exception):
@@ -23,7 +33,7 @@ def _extract_error_detail(response: httpx2.Response) -> str:
 
     if isinstance(error_payload, dict):
         message = error_payload.get("message")
-        if isinstance(message, str):
+        if isinstance(message, str) and message:
             return message
 
     return DEFAULT_GITHUB_ERROR_DETAIL
@@ -34,7 +44,10 @@ class GitHubClient:
         self._http_client = http_client
 
     async def _fetch_repository_json(
-        self, owner: str, repository: str, endpoint: str = ""
+        self,
+        owner: str,
+        repository: str,
+        endpoint: GitHubEndpoint = GitHubEndpoint.REPOSITORY,
     ) -> object:
         url = f"{GITHUB_REPOSITORIES_URL}/{owner}/{repository}{endpoint}"
         try:
@@ -55,7 +68,10 @@ class GitHubClient:
             ) from error
 
     async def fetch_repository_object(
-        self, owner: str, repository: str, endpoint: str = ""
+        self,
+        owner: str,
+        repository: str,
+        endpoint: GitHubEndpoint = GitHubEndpoint.REPOSITORY,
     ) -> dict[str, Any]:
         payload = await self._fetch_repository_json(owner, repository, endpoint)
         if not isinstance(payload, dict):
@@ -63,7 +79,10 @@ class GitHubClient:
         return payload
 
     async def fetch_repository_list(
-        self, owner: str, repository: str, endpoint: str = ""
+        self,
+        owner: str,
+        repository: str,
+        endpoint: GitHubEndpoint = GitHubEndpoint.REPOSITORY,
     ) -> list[Any]:
         payload = await self._fetch_repository_json(owner, repository, endpoint)
         if not isinstance(payload, list):

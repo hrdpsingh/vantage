@@ -8,6 +8,8 @@ from fastapi.responses import JSONResponse
 from api.client import GitHubAPIError
 from api.routes import repository_router
 
+APP_TITLE = "Vantage"
+
 
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
@@ -16,7 +18,7 @@ async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
         yield
 
 
-app = FastAPI(title="Vantage", lifespan=lifespan)
+app = FastAPI(title=APP_TITLE, lifespan=lifespan)
 
 
 @app.exception_handler(GitHubAPIError)
