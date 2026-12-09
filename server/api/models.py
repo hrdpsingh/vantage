@@ -1,7 +1,7 @@
-from sqlmodel import SQLModel
+from pydantic import BaseModel
 
 
-class RepositoryResponse(SQLModel):
+class RepositoryResponse(BaseModel):
     logo: str
     name: str
     stars: int
@@ -11,7 +11,7 @@ class RepositoryResponse(SQLModel):
     repository_size: int
 
 
-class HourlyCommitFrequencyResponse(SQLModel):
+class HourlyCommitFrequencyResponse(BaseModel):
     sunday: list[int]
     monday: list[int]
     tuesday: list[int]
@@ -21,7 +21,7 @@ class HourlyCommitFrequencyResponse(SQLModel):
     saturday: list[int]
 
 
-class CommunityFilesResponse(SQLModel):
+class CommunityFilesResponse(BaseModel):
     readme: bool
     license: bool
     contributing: bool
@@ -30,12 +30,12 @@ class CommunityFilesResponse(SQLModel):
     pull_request_template: bool
 
 
-class WeeklyCommitFrequencyEntry(SQLModel):
+class WeeklyCommitFrequencyEntry(BaseModel):
     week: str
     commits: int
 
 
-class RepositoryContributor(SQLModel):
+class RepositoryContributor(BaseModel):
     username: str
     avatar_url: str
     profile_url: str
