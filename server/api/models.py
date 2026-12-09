@@ -1,7 +1,11 @@
+"""Pydantic response models for repository dashboard endpoints."""
+
 from pydantic import BaseModel
 
 
 class RepositoryResponse(BaseModel):
+    """Summary metadata for a GitHub repository."""
+
     logo: str
     name: str
     stars: int
@@ -12,6 +16,8 @@ class RepositoryResponse(BaseModel):
 
 
 class HourlyCommitFrequencyResponse(BaseModel):
+    """Hourly commit counts grouped by day of the week (24 hours per day)."""
+
     sunday: list[int]
     monday: list[int]
     tuesday: list[int]
@@ -22,6 +28,8 @@ class HourlyCommitFrequencyResponse(BaseModel):
 
 
 class CommunityFilesResponse(BaseModel):
+    """Presence flags for standard GitHub community health files."""
+
     readme: bool
     license: bool
     contributing: bool
@@ -31,11 +39,15 @@ class CommunityFilesResponse(BaseModel):
 
 
 class WeeklyCommitFrequencyEntry(BaseModel):
+    """Total commit count for a single week."""
+
     week: str
     commits: int
 
 
 class RepositoryContributor(BaseModel):
+    """Profile details and commit count for a repository contributor."""
+
     username: str
     avatar_url: str
     profile_url: str

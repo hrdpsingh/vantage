@@ -11,7 +11,7 @@ A web application for generating informative dashboards about repositories using
 
 ### Server
 - **Framework:** FastAPI + Uvicorn
-- **Data Modeling:** SQLModel
+- **ORM:** SQLAlchemy
 - **HTTP Client:** `httpx2`
 - **Tooling:** `uv`, pytest, Ruff, ty
 
