@@ -1,8 +1,7 @@
 # Vantage
+Creates informative repository dashboards with GitHub API
 
-A website for generating informative dashboards about repositories using the GitHub API.
-
-## Development Approach
+## Workflow
 - **Red Phase:** Write failing tests
 - **Green Phase:** Pass failing tests
 - **Refactor Phase:**
@@ -10,82 +9,76 @@ A website for generating informative dashboards about repositories using the Git
     - Reduce complexity
     - Reduce coupling
     - Remove performance bottlenecks
+    - Improve documentation
 
 ## Structure
 ```
-.
-├── client
-│   ├── public
-│   └── src
-│       ├── assets
-│       ├── components
-│       ├── pages
-│       ├── tests
-│       │   └── mocks
-│       └── utils
-└── server
-    ├── api
-    └── tests
-        └── mocks
+./client
+./client/public
+./client/src
+./client/src/assets
+./client/src/components
+./client/src/pages
+./client/src/tests
+./client/src/tests/mocks
+./client/src/types
+./client/src/utils
+./server
+./server/api
+./server/tests
+./server/tests/mocks
 ```
 
-## Client
+## Commands
 
-### Stack
-- Node.js
-- React
-- Tailwind
-- Recharts
-- Vitest
-- React Testing Library
+### Client
+- `npm --prefix client run format`
+- `npm --prefix client run lint`
+- `npm --prefix client run typecheck`
+- `npm --prefix client run test`
 
-### Commands
-- `npm --directory client run lint`
-- `npm --directory client run test`
-- `npm --directory client run typecheck`
-- `npm --directory client run format`
-
-### User Interface
-- Add global Tailwind properties to index.css.
-- Follow Material 3 style.
-
-## Server
-
-### Stack
-- FastAPI
-- PostgreSQL
-- SQLAlchemy
-
-### Commands
-- `uv --directory server run ruff check .`
-- `uv --directory server run ruff format .`
+### Server
+- `uv --directory server run ruff format`
+- `uv --directory server run ruff check`
 - `uv --directory server run ty check`
 - `uv --directory server run pytest`
 
-**Note:** `httpx2` is valid replacement of `httpx` and behaves identically.
+## Stack
+- **Client:** Node.js, React, Tailwind, Recharts, Vitest, React Testing Library
+- **Server:** FastAPI, PostgreSQL, SQLAlchemy
+
+## User Interface
+- Define theme variables inside index.css
+- Follow Material Design 3
 
 ## Testing
-- Mock rate limited API requests.
-- Call rate limited endpoints once and save response to the mocks directory.
-- Do not edit tests during green phase.
+- Mock rate limited endpoints with real stored response
+- No test editing during green phase
 
 ## Version Control
-- Follow Conventional Commits style.
-- Do not read old commits.
-- Add `--trailer` to attribute yourself.
-- Group changes by type while staging.
+- Follow Conventional Commits
+- Do not read old commits
+- Add `--trailer` to attribute yourself
+- Group by type while staging
 
 ## Conventions
-- Descriptive names over abbreviations.
-- Simple code over clever code.
-- Avoid hardcoding literals.
+- Descriptive names over abbreviations
+- Simple code over clever code
+- Avoid magic literals
 
 ## Command Guidelines
-- Explain what it does.
-- No chaining.
-- No inline terminal scripts.
+- Explain what it does
+- No chaining
+- No inline terminal scripts
+
+## Documentation
+- TSDoc for client
+- Google style docstrings for server
+- "why" over "what"
 
 ## Forbidden
-- Package installation.
-- Reading environment files.
-- Exploration outside scoped directories.
+- Package installation
+- Reading environment files
+- Exploration outside scoped directories
+
+**Note:** httpx2 is drop-in replacement of httpx
