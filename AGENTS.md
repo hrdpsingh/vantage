@@ -61,9 +61,9 @@ Creates informative repository dashboards with GitHub API
 - Add `--trailer` to attribute yourself
 - Group by type while staging
 
-## Conventions
-- Descriptive names over abbreviations
-- Simple code over clever code
+## Coding Guidelines
+- Descriptive identifier names
+- Simple code
 - Avoid magic literals
 
 ## Command Guidelines
@@ -74,7 +74,7 @@ Creates informative repository dashboards with GitHub API
 ## Documentation
 - TSDoc for client
 - Google style docstrings for server
-- "why" over "what"
+- Explain "why" over "what"
 
 ## Forbidden
 - Package installation
