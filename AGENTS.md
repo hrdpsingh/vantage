@@ -1,12 +1,7 @@
 # Vantage
 Creates informative repository dashboards with GitHub API
 
-## Workflow
-- **Red Phase:** Write failing tests
-- **Green Phase:** Pass failing tests
-- **Refactor Phase:** Remove redundancy → Reduce complexity → Reduce coupling → Remove performance bottlenecks → Improve documentation
-
-## Structure
+## Organization
 ```
 ./client
 ./client/public
@@ -24,57 +19,70 @@ Creates informative repository dashboards with GitHub API
 ./server/tests/mocks
 ```
 
-## Commands
+## Client
 
-### Client
+### Commands
 - `npm --prefix client run format`
 - `npm --prefix client run lint`
 - `npm --prefix client run typecheck`
 - `npm --prefix client run test -- --run`
 
-### Server
+### Stack
+- **Framework:** React
+- **Testing:** Vitest, React Testing Library
+- **Routing:** React Router
+- **Styling:** Tailwind
+- **Graphs:** Recharts
+
+### Interface
+- Define theme variables inside index.css
+- Follow Material Design 3
+- Create light and dark theme
+
+**Note:** Infer server contract from `api.d.ts`
+
+## Server
+
+### Commands
 - `uv --directory server run ruff format`
 - `uv --directory server run ruff check`
 - `uv --directory server run ty check`
 - `uv --directory server run pytest`
 
-## Stack
-- **Client:** Node.js, React, React Router, Tailwind, Recharts, Vitest, React Testing Library
-- **Server:** FastAPI, PostgreSQL, SQLAlchemy
+### Stack
+- **Framework:** FastAPI
+- **Testing:** pytest
+- **ORM:** SQLAlchemy
+- **Driver:** Psycopg
 
-## Interface
-- Define theme variables inside index.css
-- Follow Material Design 3
+**Note:** Treat `httpx2` as drop-in replacement of `httpx`
+
+## Phases
+- **Red:** Write failing tests
+- **Green:** Pass failing tests
+- **Refactor:** Follow Martin Fowler’s catalog
+- **Style:** Modify appearance
 
 ## Testing
 - Mock rate limited endpoints
-- Call rate limited endpoint once and redirect output to mocks directory
+- Call rate limited endpoints once and redirect output to mocks directory
 - Backend dev server is active during client-side red phase
 - No test editing during green phase
 
 ## Version Control
 - Follow Conventional Commits
-- Do not read old commits
-- Add `--trailer` to attribute yourself
+- Attribute yourself with `--trailer`
 - Group by type while staging
 
-## Coding Guidelines
-- Descriptive identifier names
-- Simple code
-- Avoid magic literals
-
-## Command Guidelines
-- Explain what it does
-- No chaining
-- No inline terminal scripts
-
-## Documentation
-- TSDoc for client
-- Google style docstrings for server
-
 ## Forbidden
+- Command chaining
+- Inline terminal scripts
 - Package installation
 - Reading environment files
-- Exploration outside specified directories
+- Checking Git history
 
-**Note:** httpx2 is drop-in replacement of httpx
+## Escalation
+Stop and inform in following scenarios:
+- Package needed
+- Contradictory information
+- Unrelated issue spotted
