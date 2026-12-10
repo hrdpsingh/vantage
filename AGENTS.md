@@ -35,7 +35,7 @@ Creates informative repository dashboards with GitHub API
 - `npm --prefix client run format`
 - `npm --prefix client run lint`
 - `npm --prefix client run typecheck`
-- `npm --prefix client run test`
+- `npm --prefix client run test -- --run`
 
 ### Server
 - `uv --directory server run ruff format`
@@ -44,7 +44,7 @@ Creates informative repository dashboards with GitHub API
 - `uv --directory server run pytest`
 
 ## Stack
-- **Client:** Node.js, React, Tailwind, Recharts, Vitest, React Testing Library
+- **Client:** Node.js, React, React Router, Tailwind, Recharts, Vitest, React Testing Library
 - **Server:** FastAPI, PostgreSQL, SQLAlchemy
 
 ## Interface
@@ -76,7 +76,6 @@ Creates informative repository dashboards with GitHub API
 ## Documentation
 - TSDoc for client
 - Google style docstrings for server
-- Explain "why" over "what"
 
 ## Forbidden
 - Package installation
