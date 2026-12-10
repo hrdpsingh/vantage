@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest"
+    "test": "vitest",
+    "generate:types": "npx --yes openapi-typescript ../server/openapi.json -o ./src/types/api.d.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
