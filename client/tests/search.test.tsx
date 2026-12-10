@@ -22,6 +22,10 @@ const USERNAME_LABEL_PATTERN = /username/i;
 const REPOSITORY_LABEL_PATTERN = /repository/i;
 const SUBMIT_BUTTON_PATTERN = /dashboard/i;
 const DASHBOARD_HEADING_PATTERN = /dashboard/i;
+const STARS_LABEL_PATTERN = /stars/i;
+const ISSUES_LABEL_PATTERN = /issues/i;
+const FORKS_LABEL_PATTERN = /forks/i;
+const SIZE_LABEL_PATTERN = /size/i;
 
 const MOCK_REPOSITORY: RepositoryResponse = repositoryMock;
 
@@ -90,8 +94,42 @@ function createRepositoryFetchMock() {
   });
 }
 
+type RepositoryFetchMock = ReturnType<typeof createRepositoryFetchMock>;
+
+/**
+ * Renders the application on the home page, fills the search form, and submits it.
+ *
+ * @param username - GitHub username or organization name to enter.
+ * @param repository - Repository name to enter.
+ */
+function renderAndSubmitSearch(username: string, repository: string) {
+  render(<App />);
+
+  const usernameInput = screen.getByLabelText(USERNAME_LABEL_PATTERN);
+  const repositoryInput = screen.getByLabelText(REPOSITORY_LABEL_PATTERN);
+  const submitButton = screen.getByRole("button", {
+    name: SUBMIT_BUTTON_PATTERN,
+  });
+
+  fireEvent.change(usernameInput, { target: { value: username } });
+  fireEvent.change(repositoryInput, { target: { value: repository } });
+  fireEvent.click(submitButton);
+}
+
+/**
+ * Asserts that at least one fetch call targeted the backend repository endpoint.
+ *
+ * @param fetchMock - Mocked fetch spy to inspect.
+ */
+function expectBackendRepositoryRequested(fetchMock: RepositoryFetchMock) {
+  const calledUrls = fetchMock.mock.calls.map(([input]) =>
+    extractRequestUrl(input),
+  );
+  expect(calledUrls.some(isBackendRepositoryRequest)).toBe(true);
+}
+
 describe("Home to Dashboard navigation", () => {
-  let fetchMock: ReturnType<typeof createRepositoryFetchMock>;
+  let fetchMock: RepositoryFetchMock;
 
   beforeEach(() => {
     // Reset browser location so each test begins on the home route.
@@ -105,17 +143,7 @@ describe("Home to Dashboard navigation", () => {
   });
 
   it("navigates to the dashboard page when a valid username and repository are entered", async () => {
-    render(<App />);
-
-    const usernameInput = screen.getByLabelText(USERNAME_LABEL_PATTERN);
-    const repositoryInput = screen.getByLabelText(REPOSITORY_LABEL_PATTERN);
-    const submitButton = screen.getByRole("button", {
-      name: SUBMIT_BUTTON_PATTERN,
-    });
-
-    fireEvent.change(usernameInput, { target: { value: VALID_USERNAME } });
-    fireEvent.change(repositoryInput, { target: { value: VALID_REPOSITORY } });
-    fireEvent.click(submitButton);
+    renderAndSubmitSearch(VALID_USERNAME, VALID_REPOSITORY);
 
     const dashboardHeading = await screen.findByRole("heading", {
       name: DASHBOARD_HEADING_PATTERN,
@@ -130,9 +158,47 @@ describe("Home to Dashboard navigation", () => {
       screen.queryByLabelText(REPOSITORY_LABEL_PATTERN),
     ).not.toBeInTheDocument();
 
-    const calledUrls = fetchMock.mock.calls.map(([input]) =>
-      extractRequestUrl(input),
-    );
-    expect(calledUrls.some(isBackendRepositoryRequest)).toBe(true);
+    expectBackendRepositoryRequested(fetchMock);
+  });
+
+  it("displays basic repository details when a valid username and repository are entered on the home page", async () => {
+    renderAndSubmitSearch(VALID_USERNAME, VALID_REPOSITORY);
+
+    const logo = await screen.findByRole("img");
+    expect(logo).toHaveAttribute("src", MOCK_REPOSITORY.logo);
+
+    expect(screen.getByText(MOCK_REPOSITORY.name)).toBeInTheDocument();
+
+    expect(screen.getByText(STARS_LABEL_PATTERN)).toBeInTheDocument();
+    expect(screen.getByText(String(MOCK_REPOSITORY.stars))).toBeInTheDocument();
+
+    expect(screen.getByText(ISSUES_LABEL_PATTERN)).toBeInTheDocument();
+    expect(
+      screen.getByText(String(MOCK_REPOSITORY.issue_count)),
+    ).toBeInTheDocument();
+
+    expect(screen.getByText(FORKS_LABEL_PATTERN)).toBeInTheDocument();
+    expect(
+      screen.getByText(String(MOCK_REPOSITORY.fork_count)),
+    ).toBeInTheDocument();
+
+    expect(screen.getByText(SIZE_LABEL_PATTERN)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        new RegExp(
+          `^${String(MOCK_REPOSITORY.repository_size)}(\\s*kb)?$`,
+          "i",
+        ),
+      ),
+    ).toBeInTheDocument();
+
+    const matchingRepositoryLinks = screen
+      .getAllByRole("link")
+      .filter(
+        (link) => link.getAttribute("href") === MOCK_REPOSITORY.repository_link,
+      );
+    expect(matchingRepositoryLinks).toHaveLength(1);
+
+    expectBackendRepositoryRequested(fetchMock);
   });
 });
