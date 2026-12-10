@@ -4,12 +4,6 @@ import { fetchRepository, type RepositoryResponse } from "./api";
 const MISSING_PARAMS_ERROR = "Repository owner and name are required.";
 const GENERIC_FETCH_ERROR = "Unable to load repository metadata.";
 
-interface FetchResult {
-  key: string;
-  data: RepositoryResponse | null;
-  errorMessage: string | null;
-}
-
 /**
  * Discriminated union representing the loading lifecycle of repository metadata.
  */
@@ -18,6 +12,40 @@ export type RepositoryLoadState =
   | { status: "loading" }
   | { status: "error"; errorMessage: string }
   | { status: "success"; data: RepositoryResponse };
+
+type SettledRepositoryState = Extract<
+  RepositoryLoadState,
+  { status: "success" | "error" }
+>;
+
+interface RepositoryFetchEntry {
+  key: string;
+  state: SettledRepositoryState;
+}
+
+/**
+ * Builds a stable cache key for a repository route pair.
+ *
+ * @param owner - GitHub username or organization name.
+ * @param repository - Repository name.
+ * @returns Combined repository key, or null when either segment is missing.
+ */
+function buildRepositoryKey(
+  owner?: string,
+  repository?: string,
+): string | null {
+  return owner && repository ? `${owner}/${repository}` : null;
+}
+
+/**
+ * Extracts a user-facing error message from an unknown rejection value.
+ *
+ * @param error - Unknown error caught from a failed fetch.
+ * @returns Error message string.
+ */
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : GENERIC_FETCH_ERROR;
+}
 
 /**
  * Fetches summary metadata for a GitHub repository and tracks its loading,
@@ -32,59 +60,48 @@ export function useRepository(
   owner?: string,
   repository?: string,
 ): RepositoryLoadState {
-  const repositoryKey = owner && repository ? `${owner}/${repository}` : null;
-  const [fetchResult, setFetchResult] = useState<FetchResult | null>(null);
+  const repositoryKey = buildRepositoryKey(owner, repository);
+  const [fetchEntry, setFetchEntry] = useState<RepositoryFetchEntry | null>(
+    null,
+  );
 
   useEffect(() => {
-    if (!owner || !repository) {
+    if (!owner || !repository || !repositoryKey) {
       return;
     }
 
     const abortController = new AbortController();
-    const activeKey = `${owner}/${repository}`;
 
     void fetchRepository(owner, repository, abortController.signal)
       .then((data) => {
         if (!abortController.signal.aborted) {
-          setFetchResult({
-            key: activeKey,
-            data,
-            errorMessage: null,
+          setFetchEntry({
+            key: repositoryKey,
+            state: { status: "success", data },
           });
         }
       })
       .catch((error: unknown) => {
-        if (abortController.signal.aborted) {
-          return;
+        if (!abortController.signal.aborted) {
+          setFetchEntry({
+            key: repositoryKey,
+            state: { status: "error", errorMessage: getErrorMessage(error) },
+          });
         }
-        const message =
-          error instanceof Error ? error.message : GENERIC_FETCH_ERROR;
-        setFetchResult({
-          key: activeKey,
-          data: null,
-          errorMessage: message,
-        });
       });
 
     return () => {
       abortController.abort();
     };
-  }, [owner, repository]);
+  }, [owner, repository, repositoryKey]);
 
   if (!repositoryKey) {
     return { status: "missing-params", errorMessage: MISSING_PARAMS_ERROR };
   }
 
-  if (fetchResult?.key !== repositoryKey) {
+  if (fetchEntry?.key !== repositoryKey) {
     return { status: "loading" };
   }
 
-  if (fetchResult.errorMessage || !fetchResult.data) {
-    return {
-      status: "error",
-      errorMessage: fetchResult.errorMessage ?? GENERIC_FETCH_ERROR,
-    };
-  }
-
-  return { status: "success", data: fetchResult.data };
+  return fetchEntry.state;
 }

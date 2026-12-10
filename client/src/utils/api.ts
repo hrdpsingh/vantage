@@ -4,16 +4,25 @@ import type { components } from "../types/api";
 export type RepositoryResponse = components["schemas"]["RepositoryResponse"];
 
 const DEFAULT_API_BASE_URL = "http://localhost:8000";
-const RAW_API_BASE_URL: unknown = import.meta.env.VITE_API_BASE_URL;
-const NORMALIZED_ENV_API_BASE_URL =
-  typeof RAW_API_BASE_URL === "string"
-    ? RAW_API_BASE_URL.trim().replace(/\/+$/, "")
-    : "";
-const API_BASE_URL =
-  NORMALIZED_ENV_API_BASE_URL.length > 0
-    ? NORMALIZED_ENV_API_BASE_URL
-    : DEFAULT_API_BASE_URL;
 const REPOSITORIES_ENDPOINT_PREFIX = "/repos";
+
+/**
+ * Resolves and normalizes the backend API base URL from environment configuration,
+ * falling back to the local development default when unset or blank.
+ *
+ * @param rawBaseUrl - Raw environment variable value.
+ * @returns Normalized base URL without trailing slashes.
+ */
+function resolveApiBaseUrl(rawBaseUrl: unknown): string {
+  if (typeof rawBaseUrl !== "string") {
+    return DEFAULT_API_BASE_URL;
+  }
+
+  const normalized = rawBaseUrl.trim().replace(/\/+$/, "");
+  return normalized.length > 0 ? normalized : DEFAULT_API_BASE_URL;
+}
+
+const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 /**
  * Builds the repository metadata endpoint path with URL-encoded segments

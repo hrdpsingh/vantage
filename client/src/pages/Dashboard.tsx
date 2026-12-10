@@ -27,6 +27,21 @@ function buildSummaryMetrics(
 }
 
 /**
+ * Centered loading indicator displayed while repository metadata is fetched.
+ *
+ * @returns Accessible loading status view.
+ */
+function DashboardLoadingState() {
+  return (
+    <main className="min-h-screen bg-surface text-on-surface flex items-center justify-center p-6">
+      <p role="status" className="text-base text-on-surface-variant">
+        Loading repository metadata...
+      </p>
+    </main>
+  );
+}
+
+/**
  * Centered error card displayed when repository parameters are missing or
  * metadata fetching fails.
  *
@@ -52,6 +67,49 @@ function DashboardErrorState({ message }: { message: string }) {
 }
 
 /**
+ * Header section displaying the repository identity and primary navigation links.
+ *
+ * @param props - Normalized repository metadata for the header.
+ * @returns Repository dashboard header element.
+ */
+function DashboardHeader({ repository }: { repository: RepositoryResponse }) {
+  return (
+    <header className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex items-center gap-4">
+        <img
+          src={repository.logo}
+          alt={`${repository.name} avatar`}
+          className="h-14 w-14 rounded-2xl border border-outline-variant object-cover"
+        />
+        <div>
+          <h1 className="text-3xl font-medium tracking-tight text-on-surface">
+            Repository Dashboard
+          </h1>
+          <p className="text-lg text-on-surface-variant">{repository.name}</p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <a
+          href={repository.repository_link}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-on-primary"
+        >
+          Open on GitHub
+        </a>
+        <Link
+          to={HOME_ROUTE}
+          className="rounded-full bg-surface-container-high px-5 py-2.5 text-sm font-medium text-on-surface"
+        >
+          New Search
+        </Link>
+      </div>
+    </header>
+  );
+}
+
+/**
  * Displays summary metadata for the selected GitHub repository after fetching
  * it from the backend API.
  *
@@ -65,13 +123,7 @@ export default function Dashboard() {
   const repositoryState = useRepository(owner, repository);
 
   if (repositoryState.status === "loading") {
-    return (
-      <main className="min-h-screen bg-surface text-on-surface flex items-center justify-center p-6">
-        <p role="status" className="text-base text-on-surface-variant">
-          Loading repository metadata...
-        </p>
-      </main>
-    );
+    return <DashboardLoadingState />;
   }
 
   if (repositoryState.status !== "success") {
@@ -84,40 +136,7 @@ export default function Dashboard() {
   return (
     <main className="min-h-screen bg-surface text-on-surface p-6 md:p-10">
       <div className="mx-auto max-w-5xl space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <img
-              src={repositoryData.logo}
-              alt={`${repositoryData.name} avatar`}
-              className="h-14 w-14 rounded-2xl border border-outline-variant object-cover"
-            />
-            <div>
-              <h1 className="text-3xl font-medium tracking-tight text-on-surface">
-                Repository Dashboard
-              </h1>
-              <p className="text-lg text-on-surface-variant">
-                {repositoryData.name}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <a
-              href={repositoryData.repository_link}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-on-primary"
-            >
-              Open on GitHub
-            </a>
-            <Link
-              to={HOME_ROUTE}
-              className="rounded-full bg-surface-container-high px-5 py-2.5 text-sm font-medium text-on-surface"
-            >
-              New Search
-            </Link>
-          </div>
-        </header>
+        <DashboardHeader repository={repositoryData} />
 
         <section
           aria-label="Summary metrics"
