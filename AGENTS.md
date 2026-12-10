@@ -52,7 +52,9 @@ Creates informative repository dashboards with GitHub API
 - Follow Material Design 3
 
 ## Testing
-- Mock rate limited endpoints with real stored response
+- Mock rate limited endpoints
+- Call rate limited endpoint once and redirect output to mocks directory
+- Backend dev server is active during client-side red phase
 - No test editing during green phase
 
 ## Version Control
