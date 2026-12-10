@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   server:
-    name: Lint, Type Check, and Test
+    name: Format, Lint, Type Check, and Test
     runs-on: ubuntu-latest
 
     steps:
@@ -37,11 +37,11 @@ jobs:
       - name: Install dependencies
         run: uv --directory server sync
 
-      - name: Run Ruff linter
-        run: uv --directory server run ruff check .
-
       - name: Check Ruff formatting
         run: uv --directory server run ruff format --check .
+
+      - name: Run Ruff linter
+        run: uv --directory server run ruff check .
 
       - name: Run ty type checker
         run: uv --directory server run ty check
