@@ -14,10 +14,10 @@ Creates informative repository dashboards with GitHub API
 ./client/src/assets
 ./client/src/components
 ./client/src/pages
-./client/src/tests
-./client/src/tests/mocks
 ./client/src/types
 ./client/src/utils
+./client/tests
+./client/tests/mocks
 ./server
 ./server/api
 ./server/tests
