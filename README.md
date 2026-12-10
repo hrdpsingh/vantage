@@ -5,15 +5,15 @@ A web application for generating informative dashboards about repositories using
 ## Tech Stack
 
 ### Client
-- **Framework:** React 19 + TypeScript + Vite
-- **Styling:** Tailwind CSS v4 (Material 3 style)
+- **Framework:** React + TypeScript + Vite
+- **Styling:** Tailwind CSS
 - **Testing:** Vitest + React Testing Library
 
 ### Server
 - **Framework:** FastAPI + Uvicorn
 - **ORM:** SQLAlchemy
 - **HTTP Client:** `httpx2`
-- **Tooling:** `uv`, pytest, Ruff, ty
+- **Tooling:** uv, pytest, Ruff, ty
 
 ## Getting Started
 
@@ -24,8 +24,9 @@ A web application for generating informative dashboards about repositories using
 ### Running the Server
 
 ```bash
-uv --directory server sync
-uv --directory server run uvicorn main:app --reload
+cd server
+uv sync
+uv run uvicorn main:app --reload
 ```
 
 The API will be available at `http://127.0.0.1:8000` (interactive docs at `http://127.0.0.1:8000/docs`).
@@ -47,7 +48,7 @@ npm run dev
 - **Build:** `npm run build`
 
 ### Server
-- **Tests:** `uv --directory server run pytest`
-- **Lint:** `uv --directory server run ruff check .`
-- **Format:** `uv --directory server run ruff format .`
-- **Typecheck:** `uv --directory server run ty check`
+- **Tests:** `uv run pytest`
+- **Lint:** `uv run ruff check .`
+- **Format:** `uv run ruff format .`
+- **Typecheck:** `uv run ty check`

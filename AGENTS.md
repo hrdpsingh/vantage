@@ -47,7 +47,7 @@ Creates informative repository dashboards with GitHub API
 - **Client:** Node.js, React, Tailwind, Recharts, Vitest, React Testing Library
 - **Server:** FastAPI, PostgreSQL, SQLAlchemy
 
-## User Interface
+## Interface
 - Define theme variables inside index.css
 - Follow Material Design 3
 
@@ -79,6 +79,6 @@ Creates informative repository dashboards with GitHub API
 ## Forbidden
 - Package installation
 - Reading environment files
-- Exploration outside scoped directories
+- Exploration outside specified directories
 
 **Note:** httpx2 is drop-in replacement of httpx
