@@ -4,12 +4,7 @@ Creates informative repository dashboards with GitHub API
 ## Workflow
 - **Red Phase:** Write failing tests
 - **Green Phase:** Pass failing tests
-- **Refactor Phase:**
-    - Remove redundancy
-    - Reduce complexity
-    - Reduce coupling
-    - Remove performance bottlenecks
-    - Improve documentation
+- **Refactor Phase:** Remove redundancy → Reduce complexity → Reduce coupling → Remove performance bottlenecks → Improve documentation
 
 ## Structure
 ```
