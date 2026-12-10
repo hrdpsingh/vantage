@@ -3,11 +3,16 @@ import type { components } from "../types/api";
 /** Summary metadata for a GitHub repository returned by the backend API. */
 export type RepositoryResponse = components["schemas"]["RepositoryResponse"];
 
+const DEFAULT_API_BASE_URL = "http://localhost:8000";
 const RAW_API_BASE_URL: unknown = import.meta.env.VITE_API_BASE_URL;
-const API_BASE_URL =
+const NORMALIZED_ENV_API_BASE_URL =
   typeof RAW_API_BASE_URL === "string"
-    ? RAW_API_BASE_URL.replace(/\/+$/, "")
+    ? RAW_API_BASE_URL.trim().replace(/\/+$/, "")
     : "";
+const API_BASE_URL =
+  NORMALIZED_ENV_API_BASE_URL.length > 0
+    ? NORMALIZED_ENV_API_BASE_URL
+    : DEFAULT_API_BASE_URL;
 const REPOSITORIES_ENDPOINT_PREFIX = "/repos";
 
 /**
