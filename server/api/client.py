@@ -9,6 +9,7 @@ import httpx2
 GITHUB_REPOSITORIES_URL = "https://api.github.com/repos"
 DEFAULT_GITHUB_ERROR_DETAIL = "Failed to fetch data from GitHub"
 GITHUB_UNREACHABLE_ERROR_DETAIL = "Failed to reach GitHub API"
+GITHUB_ERROR_MESSAGE_KEY = "message"
 
 
 class GitHubEndpoint(StrEnum):
@@ -58,7 +59,7 @@ def _extract_error_detail(response: httpx2.Response) -> str:
         return DEFAULT_GITHUB_ERROR_DETAIL
 
     if isinstance(error_payload, dict):
-        message = error_payload.get("message")
+        message = error_payload.get(GITHUB_ERROR_MESSAGE_KEY)
         if isinstance(message, str) and message:
             return message
 
