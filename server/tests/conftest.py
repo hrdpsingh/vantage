@@ -16,9 +16,10 @@ from fastapi import status
 from fastapi.testclient import TestClient
 
 from api.client import GITHUB_REPOSITORIES_URL
-from main import app
+from app import CORS_ORIGINS_ENV_VAR, create_app
 
 MOCKS_DIRECTORY = Path(__file__).resolve().parent / "mocks"
+DEFAULT_TEST_CORS_ORIGINS = "http://localhost:5173"
 
 type AsyncTransportHandler = Callable[
     [httpx2.AsyncHTTPTransport, httpx2.Request],
@@ -61,17 +62,22 @@ def _load_mock_response(filename: str) -> JsonPayload:
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
+def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     """Provide a FastAPI ``TestClient`` with application lifespan enabled.
 
-    Using the context manager ensures startup and shutdown hooks run per test so
-    app-managed resources (such as the shared HTTP client) are initialized and
-    cleaned up cleanly.
+    Configures a valid default ``CORS_ORIGINS`` value and uses the context
+    manager so startup and shutdown hooks run per test and app-managed
+    resources (such as the shared HTTP client) are initialized and cleaned up
+    cleanly.
+
+    Args:
+        monkeypatch: Pytest monkeypatch fixture scoped to the current test.
 
     Yields:
         Active ``TestClient`` bound to the Vantage FastAPI app.
     """
-    with TestClient(app) as test_client:
+    monkeypatch.setenv(CORS_ORIGINS_ENV_VAR, DEFAULT_TEST_CORS_ORIGINS)
+    with TestClient(create_app()) as test_client:
         yield test_client
 
 

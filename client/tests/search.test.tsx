@@ -8,10 +8,15 @@ import repositoryMock from "./mocks/repository.json";
 const VALID_USERNAME = "octocat";
 const VALID_REPOSITORY = "Hello-World";
 const EXPECTED_REPOSITORY_ENDPOINT = `/repos/${VALID_USERNAME}/${VALID_REPOSITORY}`;
+const BACKEND_API_ORIGINS = new Set([
+  "http://localhost:8000",
+  "http://127.0.0.1:8000",
+]);
 const HTTP_STATUS_OK = 200;
-const HTTP_STATUS_NOT_FOUND = 404;
 const CONTENT_TYPE_HEADER = "Content-Type";
 const JSON_CONTENT_TYPE = "application/json";
+const HTML_CONTENT_TYPE = "text/html";
+const SPA_FALLBACK_HTML = "<!doctype html><html><body></body></html>";
 
 const USERNAME_LABEL_PATTERN = /username/i;
 const REPOSITORY_LABEL_PATTERN = /repository/i;
@@ -38,8 +43,28 @@ function extractRequestUrl(input: RequestInfo | URL): string {
 }
 
 /**
+ * Checks whether a fetch URL targets the backend repository endpoint rather
+ * than a relative frontend route that resolves to the SPA HTML fallback.
+ *
+ * @param requestUrl - Normalized request URL string.
+ * @returns True when the URL targets the backend repository endpoint.
+ */
+function isBackendRepositoryRequest(requestUrl: string): boolean {
+  try {
+    const parsedUrl = new URL(requestUrl);
+    return (
+      BACKEND_API_ORIGINS.has(parsedUrl.origin) &&
+      parsedUrl.pathname === EXPECTED_REPOSITORY_ENDPOINT
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Creates a mocked fetch implementation backed by captured repository fixture
- * data to avoid hitting rate-limited GitHub endpoints during test runs.
+ * data for backend API requests and an HTML SPA fallback for relative or
+ * frontend-origin requests.
  *
  * @returns Vitest mock function implementing the Fetch API.
  */
@@ -47,7 +72,7 @@ function createRepositoryFetchMock() {
   return vi.fn<typeof fetch>((input: RequestInfo | URL): Promise<Response> => {
     const requestUrl = extractRequestUrl(input);
 
-    if (requestUrl.includes(EXPECTED_REPOSITORY_ENDPOINT)) {
+    if (isBackendRepositoryRequest(requestUrl)) {
       return Promise.resolve(
         new Response(JSON.stringify(MOCK_REPOSITORY), {
           status: HTTP_STATUS_OK,
@@ -57,7 +82,10 @@ function createRepositoryFetchMock() {
     }
 
     return Promise.resolve(
-      new Response(null, { status: HTTP_STATUS_NOT_FOUND }),
+      new Response(SPA_FALLBACK_HTML, {
+        status: HTTP_STATUS_OK,
+        headers: { [CONTENT_TYPE_HEADER]: HTML_CONTENT_TYPE },
+      }),
     );
   });
 }
@@ -105,8 +133,6 @@ describe("Home to Dashboard navigation", () => {
     const calledUrls = fetchMock.mock.calls.map(([input]) =>
       extractRequestUrl(input),
     );
-    expect(
-      calledUrls.some((url) => url.includes(EXPECTED_REPOSITORY_ENDPOINT)),
-    ).toBe(true);
+    expect(calledUrls.some(isBackendRepositoryRequest)).toBe(true);
   });
 });
