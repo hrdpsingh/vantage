@@ -4,479 +4,479 @@
  */
 
 export interface paths {
-    "/repos/{owner}/{repository}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Repository
-         * @description Return summary metadata for a GitHub repository.
-         *
-         *     Args:
-         *         owner: GitHub username or organization name.
-         *         repository: Repository name.
-         *         repository_service: Service dependency for fetching repository data.
-         *
-         *     Returns:
-         *         Normalized repository metadata.
-         */
-        get: operations["get_repository_repos__owner___repository__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+  "/repos/{owner}/{repository}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/repos/{owner}/{repository}/commits/hourly": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Hourly Commit Frequency
-         * @description Return hourly commit counts grouped by day of the week.
-         *
-         *     Args:
-         *         owner: GitHub username or organization name.
-         *         repository: Repository name.
-         *         repository_service: Service dependency for fetching repository data.
-         *
-         *     Returns:
-         *         Hourly commit counts for each day from Sunday through Saturday.
-         */
-        get: operations["get_hourly_commit_frequency_repos__owner___repository__commits_hourly_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Repository
+     * @description Return summary metadata for a GitHub repository.
+     *
+     *     Args:
+     *         owner: GitHub username or organization name.
+     *         repository: Repository name.
+     *         repository_service: Service dependency for fetching repository data.
+     *
+     *     Returns:
+     *         Normalized repository metadata.
+     */
+    get: operations["get_repository_repos__owner___repository__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/repos/{owner}/{repository}/commits/hourly": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/repos/{owner}/{repository}/languages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Repository Languages
-         * @description Return programming language usage percentages for a repository.
-         *
-         *     Args:
-         *         owner: GitHub username or organization name.
-         *         repository: Repository name.
-         *         repository_service: Service dependency for fetching repository data.
-         *
-         *     Returns:
-         *         Mapping of language names to percentage shares rounded to two decimals.
-         */
-        get: operations["get_repository_languages_repos__owner___repository__languages_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Hourly Commit Frequency
+     * @description Return hourly commit counts grouped by day of the week.
+     *
+     *     Args:
+     *         owner: GitHub username or organization name.
+     *         repository: Repository name.
+     *         repository_service: Service dependency for fetching repository data.
+     *
+     *     Returns:
+     *         Hourly commit counts for each day from Sunday through Saturday.
+     */
+    get: operations["get_hourly_commit_frequency_repos__owner___repository__commits_hourly_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/repos/{owner}/{repository}/languages": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/repos/{owner}/{repository}/community/files": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Community Files
-         * @description Return presence flags for standard community health files.
-         *
-         *     Args:
-         *         owner: GitHub username or organization name.
-         *         repository: Repository name.
-         *         repository_service: Service dependency for fetching repository data.
-         *
-         *     Returns:
-         *         Boolean flags indicating which community files exist in the repository.
-         */
-        get: operations["get_community_files_repos__owner___repository__community_files_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Repository Languages
+     * @description Return programming language usage percentages for a repository.
+     *
+     *     Args:
+     *         owner: GitHub username or organization name.
+     *         repository: Repository name.
+     *         repository_service: Service dependency for fetching repository data.
+     *
+     *     Returns:
+     *         Mapping of language names to percentage shares rounded to two decimals.
+     */
+    get: operations["get_repository_languages_repos__owner___repository__languages_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/repos/{owner}/{repository}/community/files": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/repos/{owner}/{repository}/commits/weekly": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Weekly Commit Frequency
-         * @description Return weekly commit totals for the repository over the past year.
-         *
-         *     Args:
-         *         owner: GitHub username or organization name.
-         *         repository: Repository name.
-         *         repository_service: Service dependency for fetching repository data.
-         *
-         *     Returns:
-         *         List of weekly commit frequency entries keyed by ISO date.
-         */
-        get: operations["get_weekly_commit_frequency_repos__owner___repository__commits_weekly_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Community Files
+     * @description Return presence flags for standard community health files.
+     *
+     *     Args:
+     *         owner: GitHub username or organization name.
+     *         repository: Repository name.
+     *         repository_service: Service dependency for fetching repository data.
+     *
+     *     Returns:
+     *         Boolean flags indicating which community files exist in the repository.
+     */
+    get: operations["get_community_files_repos__owner___repository__community_files_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/repos/{owner}/{repository}/commits/weekly": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/repos/{owner}/{repository}/contributors": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Repository Contributors
-         * @description Return contributors and their commit counts for a repository.
-         *
-         *     Args:
-         *         owner: GitHub username or organization name.
-         *         repository: Repository name.
-         *         repository_service: Service dependency for fetching repository data.
-         *
-         *     Returns:
-         *         List of contributor profiles with contribution counts.
-         */
-        get: operations["get_repository_contributors_repos__owner___repository__contributors_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Weekly Commit Frequency
+     * @description Return weekly commit totals for the repository over the past year.
+     *
+     *     Args:
+     *         owner: GitHub username or organization name.
+     *         repository: Repository name.
+     *         repository_service: Service dependency for fetching repository data.
+     *
+     *     Returns:
+     *         List of weekly commit frequency entries keyed by ISO date.
+     */
+    get: operations["get_weekly_commit_frequency_repos__owner___repository__commits_weekly_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/repos/{owner}/{repository}/contributors": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
+    /**
+     * Get Repository Contributors
+     * @description Return contributors and their commit counts for a repository.
+     *
+     *     Args:
+     *         owner: GitHub username or organization name.
+     *         repository: Repository name.
+     *         repository_service: Service dependency for fetching repository data.
+     *
+     *     Returns:
+     *         List of contributor profiles with contribution counts.
+     */
+    get: operations["get_repository_contributors_repos__owner___repository__contributors_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        /**
-         * CommunityFilesResponse
-         * @description Presence flags for standard GitHub community health files.
-         */
-        CommunityFilesResponse: {
-            /** Readme */
-            readme: boolean;
-            /** License */
-            license: boolean;
-            /** Contributing */
-            contributing: boolean;
-            /** Code Of Conduct */
-            code_of_conduct: boolean;
-            /** Issue Template */
-            issue_template: boolean;
-            /** Pull Request Template */
-            pull_request_template: boolean;
-        };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
-        };
-        /**
-         * HourlyCommitFrequencyResponse
-         * @description Hourly commit counts grouped by day of the week (24 hours per day).
-         */
-        HourlyCommitFrequencyResponse: {
-            /** Sunday */
-            sunday: number[];
-            /** Monday */
-            monday: number[];
-            /** Tuesday */
-            tuesday: number[];
-            /** Wednesday */
-            wednesday: number[];
-            /** Thursday */
-            thursday: number[];
-            /** Friday */
-            friday: number[];
-            /** Saturday */
-            saturday: number[];
-        };
-        /**
-         * RepositoryContributor
-         * @description Profile details and commit count for a repository contributor.
-         */
-        RepositoryContributor: {
-            /** Username */
-            username: string;
-            /** Avatar Url */
-            avatar_url: string;
-            /** Profile Url */
-            profile_url: string;
-            /** Commits */
-            commits: number;
-        };
-        /**
-         * RepositoryResponse
-         * @description Summary metadata for a GitHub repository.
-         */
-        RepositoryResponse: {
-            /** Logo */
-            logo: string;
-            /** Name */
-            name: string;
-            /** Stars */
-            stars: number;
-            /** Issue Count */
-            issue_count: number;
-            /** Fork Count */
-            fork_count: number;
-            /** Repository Link */
-            repository_link: string;
-            /** Repository Size */
-            repository_size: number;
-        };
-        /** ValidationError */
-        ValidationError: {
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-            /** Input */
-            input?: unknown;
-            /** Context */
-            ctx?: Record<string, never>;
-        };
-        /**
-         * WeeklyCommitFrequencyEntry
-         * @description Total commit count for a single week.
-         */
-        WeeklyCommitFrequencyEntry: {
-            /** Week */
-            week: string;
-            /** Commits */
-            commits: number;
-        };
+  schemas: {
+    /**
+     * CommunityFilesResponse
+     * @description Presence flags for standard GitHub community health files.
+     */
+    CommunityFilesResponse: {
+      /** Readme */
+      readme: boolean;
+      /** License */
+      license: boolean;
+      /** Contributing */
+      contributing: boolean;
+      /** Code Of Conduct */
+      code_of_conduct: boolean;
+      /** Issue Template */
+      issue_template: boolean;
+      /** Pull Request Template */
+      pull_request_template: boolean;
     };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    /** HTTPValidationError */
+    HTTPValidationError: {
+      /** Detail */
+      detail?: components["schemas"]["ValidationError"][];
+    };
+    /**
+     * HourlyCommitFrequencyResponse
+     * @description Hourly commit counts grouped by day of the week (24 hours per day).
+     */
+    HourlyCommitFrequencyResponse: {
+      /** Sunday */
+      sunday: number[];
+      /** Monday */
+      monday: number[];
+      /** Tuesday */
+      tuesday: number[];
+      /** Wednesday */
+      wednesday: number[];
+      /** Thursday */
+      thursday: number[];
+      /** Friday */
+      friday: number[];
+      /** Saturday */
+      saturday: number[];
+    };
+    /**
+     * RepositoryContributor
+     * @description Profile details and commit count for a repository contributor.
+     */
+    RepositoryContributor: {
+      /** Username */
+      username: string;
+      /** Avatar Url */
+      avatar_url: string;
+      /** Profile Url */
+      profile_url: string;
+      /** Commits */
+      commits: number;
+    };
+    /**
+     * RepositoryResponse
+     * @description Summary metadata for a GitHub repository.
+     */
+    RepositoryResponse: {
+      /** Logo */
+      logo: string;
+      /** Name */
+      name: string;
+      /** Stars */
+      stars: number;
+      /** Issue Count */
+      issue_count: number;
+      /** Fork Count */
+      fork_count: number;
+      /** Repository Link */
+      repository_link: string;
+      /** Repository Size */
+      repository_size: number;
+    };
+    /** ValidationError */
+    ValidationError: {
+      /** Location */
+      loc: (string | number)[];
+      /** Message */
+      msg: string;
+      /** Error Type */
+      type: string;
+      /** Input */
+      input?: unknown;
+      /** Context */
+      ctx?: Record<string, never>;
+    };
+    /**
+     * WeeklyCommitFrequencyEntry
+     * @description Total commit count for a single week.
+     */
+    WeeklyCommitFrequencyEntry: {
+      /** Week */
+      week: string;
+      /** Commits */
+      commits: number;
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    get_repository_repos__owner___repository__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                owner: string;
-                repository: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RepositoryResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  get_repository_repos__owner___repository__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        owner: string;
+        repository: string;
+      };
+      cookie?: never;
     };
-    get_hourly_commit_frequency_repos__owner___repository__commits_hourly_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                owner: string;
-                repository: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HourlyCommitFrequencyResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["RepositoryResponse"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    get_repository_languages_repos__owner___repository__languages_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                owner: string;
-                repository: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: number;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  get_hourly_commit_frequency_repos__owner___repository__commits_hourly_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        owner: string;
+        repository: string;
+      };
+      cookie?: never;
     };
-    get_community_files_repos__owner___repository__community_files_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                owner: string;
-                repository: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CommunityFilesResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["HourlyCommitFrequencyResponse"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    get_weekly_commit_frequency_repos__owner___repository__commits_weekly_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                owner: string;
-                repository: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WeeklyCommitFrequencyEntry"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  get_repository_languages_repos__owner___repository__languages_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        owner: string;
+        repository: string;
+      };
+      cookie?: never;
     };
-    get_repository_contributors_repos__owner___repository__contributors_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                owner: string;
-                repository: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RepositoryContributor"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": {
+            [key: string]: number;
+          };
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
+  };
+  get_community_files_repos__owner___repository__community_files_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        owner: string;
+        repository: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CommunityFilesResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_weekly_commit_frequency_repos__owner___repository__commits_weekly_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        owner: string;
+        repository: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WeeklyCommitFrequencyEntry"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_repository_contributors_repos__owner___repository__contributors_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        owner: string;
+        repository: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RepositoryContributor"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
 }
