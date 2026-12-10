@@ -1,24 +1,31 @@
 import { useState, type SyntheticEvent } from "react";
 import { useNavigate } from "react-router";
+import TextField from "../components/TextField";
+import { buildDashboardPath } from "../utils/routes";
 
-const DASHBOARD_ROUTE_PREFIX = "/dashboard";
-const USERNAME_INPUT_ID = "repository-username";
-const REPOSITORY_INPUT_ID = "repository-name";
+const USERNAME_FIELD = {
+  id: "repository-username",
+  name: "username",
+  label: "Username",
+  placeholder: "e.g. octocat",
+} as const;
+
+const REPOSITORY_FIELD = {
+  id: "repository-name",
+  name: "repository",
+  label: "Repository",
+  placeholder: "e.g. Hello-World",
+} as const;
+
 const VALIDATION_ERROR_MESSAGE = "Please enter both a username and repository.";
-
-/**
- * Builds the dashboard route path using encoded path segments so owner and
- * repository names navigate reliably.
- */
-function buildDashboardPath(owner: string, repository: string): string {
-  return `${DASHBOARD_ROUTE_PREFIX}/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}`;
-}
 
 /**
  * Landing page that collects a GitHub username and repository name before
  * navigating to the repository dashboard view.
+ *
+ * @returns Repository search form page.
  */
-export default function HomePage() {
+export default function Home() {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [repository, setRepository] = useState("");
@@ -56,45 +63,16 @@ export default function HomePage() {
           className="flex flex-col gap-5"
           noValidate
         >
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor={USERNAME_INPUT_ID}
-              className="text-sm font-medium text-on-surface-variant"
-            >
-              Username
-            </label>
-            <input
-              id={USERNAME_INPUT_ID}
-              name="username"
-              type="text"
-              value={username}
-              onChange={(event) => {
-                setUsername(event.target.value);
-              }}
-              placeholder="e.g. octocat"
-              className="rounded-xl border border-outline bg-surface px-4 py-3 text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor={REPOSITORY_INPUT_ID}
-              className="text-sm font-medium text-on-surface-variant"
-            >
-              Repository
-            </label>
-            <input
-              id={REPOSITORY_INPUT_ID}
-              name="repository"
-              type="text"
-              value={repository}
-              onChange={(event) => {
-                setRepository(event.target.value);
-              }}
-              placeholder="e.g. Hello-World"
-              className="rounded-xl border border-outline bg-surface px-4 py-3 text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
-            />
-          </div>
+          <TextField
+            {...USERNAME_FIELD}
+            value={username}
+            onChange={setUsername}
+          />
+          <TextField
+            {...REPOSITORY_FIELD}
+            value={repository}
+            onChange={setRepository}
+          />
 
           {validationError && (
             <p role="alert" className="text-sm text-error">

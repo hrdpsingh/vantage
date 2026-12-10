@@ -1,15 +1,22 @@
 import type { components } from "../types/api";
 
+/** Summary metadata for a GitHub repository returned by the backend API. */
 export type RepositoryResponse = components["schemas"]["RepositoryResponse"];
 
 const RAW_API_BASE_URL: unknown = import.meta.env.VITE_API_BASE_URL;
 const API_BASE_URL =
-  typeof RAW_API_BASE_URL === "string" ? RAW_API_BASE_URL : "";
+  typeof RAW_API_BASE_URL === "string"
+    ? RAW_API_BASE_URL.replace(/\/+$/, "")
+    : "";
 const REPOSITORIES_ENDPOINT_PREFIX = "/repos";
 
 /**
  * Builds the repository metadata endpoint path with URL-encoded segments
  * so special characters in owner or repository names cannot break routing.
+ *
+ * @param owner - GitHub username or organization name.
+ * @param repository - Repository name.
+ * @returns Encoded API endpoint URL for repository metadata.
  */
 function buildRepositoryEndpoint(owner: string, repository: string): string {
   const encodedOwner = encodeURIComponent(owner);
