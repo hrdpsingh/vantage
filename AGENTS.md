@@ -39,8 +39,6 @@ Creates informative repository dashboards with GitHub API
 - Follow Material Design 3
 - Create light and dark theme
 
-**Note:** Infer server contract from `api.d.ts`
-
 ## Server
 
 ### Commands
@@ -60,19 +58,17 @@ Creates informative repository dashboards with GitHub API
 ## Phases
 - **Red:** Write failing tests
 - **Green:** Pass failing tests
-- **Refactor:** Follow Martin Fowler’s catalog
+- **Refactor:** Improve structure, readability, and maintainability
 - **Style:** Modify appearance
-
-## Testing
-- Mock rate limited endpoints
-- Call rate limited endpoints once and redirect output to mocks directory
-- Backend dev server is active during client-side red phase
-- No test editing during green phase
 
 ## Version Control
 - Follow Conventional Commits
 - Attribute yourself with `--trailer`
 - Group by type while staging
+
+## Testing
+- Mock rate limited endpoints with factories
+- Factories must be type checked
 
 ## Forbidden
 - Command chaining
@@ -80,6 +76,7 @@ Creates informative repository dashboards with GitHub API
 - Package installation
 - Reading environment files
 - Checking Git history
+- Test editing during green phase
 
 ## Escalation
 Stop and inform in following scenarios:
