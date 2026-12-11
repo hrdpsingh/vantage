@@ -1,5 +1,6 @@
 import { useState, type SyntheticEvent } from "react";
 import { useNavigate } from "react-router";
+import CenteredPage from "../components/CenteredPage";
 import TextField from "../components/TextField";
 import { buildDashboardPath } from "../utils/routes";
 
@@ -41,16 +42,16 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-surface text-on-surface flex items-center justify-center p-6">
-      <section className="w-full max-w-md rounded-3xl bg-surface-container-low p-8 shadow-sm border border-outline-variant">
-        <header className="mb-6">
+    <CenteredPage>
+      <section className="w-full max-w-md rounded-3xl border border-outline-variant bg-surface-container-low p-8 shadow-sm">
+        <div className="mb-6">
           <h1 className="text-3xl font-medium tracking-tight text-on-surface">
             Vantage
           </h1>
           <p className="mt-2 text-sm text-on-surface-variant">
             Inspect repository health, activity, and metadata in one view.
           </p>
-        </header>
+        </div>
 
         <form
           onSubmit={handleSubmit}
@@ -76,12 +77,12 @@ export default function Home() {
 
           <button
             type="submit"
-            className="mt-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-on-primary transition-opacity hover:opacity-90 cursor-pointer"
+            className="mt-2 cursor-pointer rounded-full bg-primary px-6 py-3 text-sm font-medium text-on-primary transition-opacity hover:opacity-90"
           >
             View Dashboard
           </button>
         </form>
       </section>
-    </main>
+    </CenteredPage>
   );
 }

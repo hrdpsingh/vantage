@@ -5,7 +5,6 @@ const MISSING_PARAMS_ERROR = "Repository owner and name are required.";
 const GENERIC_FETCH_ERROR = "Unable to load repository metadata.";
 
 export type RepositoryLoadState =
-  | { status: "missing-params"; errorMessage: string }
   | { status: "loading" }
   | { status: "error"; errorMessage: string }
   | { status: "success"; data: RepositoryResponse };
@@ -24,7 +23,9 @@ function buildRepositoryKey(
   owner?: string,
   repository?: string,
 ): string | null {
-  return owner && repository ? `${owner}/${repository}` : null;
+  return owner && repository
+    ? `${encodeURIComponent(owner)}/${encodeURIComponent(repository)}`
+    : null;
 }
 
 function getErrorMessage(error: unknown): string {
@@ -45,25 +46,35 @@ export function useRepository(
       return;
     }
 
+    const currentOwner = owner;
+    const currentRepository = repository;
+    const currentKey = repositoryKey;
     const abortController = new AbortController();
 
-    void fetchRepository(owner, repository, abortController.signal)
-      .then((data) => {
+    async function loadRepository() {
+      try {
+        const data = await fetchRepository(
+          currentOwner,
+          currentRepository,
+          abortController.signal,
+        );
         if (!abortController.signal.aborted) {
           setFetchEntry({
-            key: repositoryKey,
+            key: currentKey,
             state: { status: "success", data },
           });
         }
-      })
-      .catch((error: unknown) => {
+      } catch (error: unknown) {
         if (!abortController.signal.aborted) {
           setFetchEntry({
-            key: repositoryKey,
+            key: currentKey,
             state: { status: "error", errorMessage: getErrorMessage(error) },
           });
         }
-      });
+      }
+    }
+
+    void loadRepository();
 
     return () => {
       abortController.abort();
@@ -71,7 +82,7 @@ export function useRepository(
   }, [owner, repository, repositoryKey]);
 
   if (!repositoryKey) {
-    return { status: "missing-params", errorMessage: MISSING_PARAMS_ERROR };
+    return { status: "error", errorMessage: MISSING_PARAMS_ERROR };
   }
 
   if (fetchEntry?.key !== repositoryKey) {

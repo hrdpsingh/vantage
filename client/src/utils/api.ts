@@ -22,19 +22,27 @@ function buildRepositoryEndpoint(owner: string, repository: string): string {
   return `${API_BASE_URL}${REPOSITORIES_ENDPOINT_PREFIX}/${encodedOwner}/${encodedRepository}`;
 }
 
-export async function fetchRepository(
+async function fetchJson<T>(
+  endpoint: string,
+  resourceName: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  const response = await fetch(endpoint, { signal });
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch ${resourceName} (status ${String(response.status)}).`,
+    );
+  }
+
+  return (await response.json()) as T;
+}
+
+export function fetchRepository(
   owner: string,
   repository: string,
   signal?: AbortSignal,
 ): Promise<RepositoryResponse> {
   const endpoint = buildRepositoryEndpoint(owner, repository);
-  const response = await fetch(endpoint, { signal });
-
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch repository metadata (status ${String(response.status)}).`,
-    );
-  }
-
-  return (await response.json()) as RepositoryResponse;
+  return fetchJson<RepositoryResponse>(endpoint, "repository metadata", signal);
 }

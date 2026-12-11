@@ -1,7 +1,9 @@
 import { Link, useParams } from "react-router";
+import CenteredPage from "../components/CenteredPage";
 import MetricCard, { type MetricCardProps } from "../components/MetricCard";
+import RepositoryHeader from "../components/RepositoryHeader";
 import type { RepositoryResponse } from "../utils/api";
-import { HOME_ROUTE } from "../utils/routes";
+import { HOME_ROUTE, type DashboardRouteParams } from "../utils/routes";
 import { useRepository } from "../utils/useRepository";
 
 const KILOBYTES_UNIT = "KB";
@@ -22,19 +24,19 @@ function buildSummaryMetrics(
 
 function DashboardLoadingState() {
   return (
-    <main className="min-h-screen bg-surface text-on-surface flex items-center justify-center p-6">
+    <CenteredPage>
       <p role="status" className="text-base text-on-surface-variant">
         Loading repository metadata...
       </p>
-    </main>
+    </CenteredPage>
   );
 }
 
 function DashboardErrorState({ message }: { message: string }) {
   return (
-    <main className="min-h-screen bg-surface text-on-surface flex items-center justify-center p-6">
-      <section className="w-full max-w-md rounded-3xl bg-surface-container-low p-8 border border-outline-variant">
-        <p role="alert" className="text-error font-medium">
+    <CenteredPage>
+      <section className="w-full max-w-md rounded-3xl border border-outline-variant bg-surface-container-low p-8">
+        <p role="alert" className="font-medium text-error">
           {message}
         </p>
         <Link
@@ -44,59 +46,19 @@ function DashboardErrorState({ message }: { message: string }) {
           Back to Search
         </Link>
       </section>
-    </main>
-  );
-}
-
-function DashboardHeader({ repository }: { repository: RepositoryResponse }) {
-  return (
-    <header className="flex flex-wrap items-center justify-between gap-4">
-      <div className="flex items-center gap-4">
-        <img
-          src={repository.logo}
-          alt={`${repository.name} avatar`}
-          className="h-14 w-14 rounded-2xl border border-outline-variant object-cover"
-        />
-        <div>
-          <h1 className="text-3xl font-medium tracking-tight text-on-surface">
-            Repository Dashboard
-          </h1>
-          <p className="text-lg text-on-surface-variant">{repository.name}</p>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <a
-          href={repository.repository_link}
-          target="_blank"
-          rel="noreferrer"
-          className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-on-primary"
-        >
-          Open on GitHub
-        </a>
-        <Link
-          to={HOME_ROUTE}
-          className="rounded-full bg-surface-container-high px-5 py-2.5 text-sm font-medium text-on-surface"
-        >
-          New Search
-        </Link>
-      </div>
-    </header>
+    </CenteredPage>
   );
 }
 
 export default function Dashboard() {
-  const { owner, repository } = useParams<{
-    owner: string;
-    repository: string;
-  }>();
+  const { owner, repository } = useParams<DashboardRouteParams>();
   const repositoryState = useRepository(owner, repository);
 
   if (repositoryState.status === "loading") {
     return <DashboardLoadingState />;
   }
 
-  if (repositoryState.status !== "success") {
+  if (repositoryState.status === "error") {
     return <DashboardErrorState message={repositoryState.errorMessage} />;
   }
 
@@ -104,9 +66,9 @@ export default function Dashboard() {
   const summaryMetrics = buildSummaryMetrics(repositoryData);
 
   return (
-    <main className="min-h-screen bg-surface text-on-surface p-6 md:p-10">
+    <main className="flex-1 p-6 md:p-10">
       <div className="mx-auto max-w-5xl space-y-6">
-        <DashboardHeader repository={repositoryData} />
+        <RepositoryHeader repository={repositoryData} />
 
         <section
           aria-label="Summary metrics"
