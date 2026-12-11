@@ -2,9 +2,9 @@ import { Link, useParams } from "react-router";
 import CenteredPage from "../components/CenteredPage";
 import MetricCard, { type MetricCardProps } from "../components/MetricCard";
 import RepositoryHeader from "../components/RepositoryHeader";
+import { useRepository } from "../hooks/useRepository";
 import type { RepositoryResponse } from "../utils/api";
 import { HOME_ROUTE, type DashboardRouteParams } from "../utils/routes";
-import { useRepository } from "../utils/useRepository";
 
 const KILOBYTES_UNIT = "KB";
 

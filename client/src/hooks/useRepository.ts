@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchRepository, type RepositoryResponse } from "./api";
+import { fetchRepository, type RepositoryResponse } from "../utils/api";
 
 const MISSING_PARAMS_ERROR = "Repository owner and name are required.";
 const GENERIC_FETCH_ERROR = "Unable to load repository metadata.";
