@@ -12,11 +12,9 @@ Creates informative repository dashboards with GitHub API
 ./client/src/types
 ./client/src/utils
 ./client/tests
-./client/tests/mocks
 ./server
 ./server/api
 ./server/tests
-./server/tests/mocks
 ```
 
 ## Client
@@ -35,9 +33,9 @@ Creates informative repository dashboards with GitHub API
 - **Graphs:** Recharts
 
 ### Interface
-- Define theme variables inside index.css
 - Follow Material Design 3
 - Create light and dark theme
+- Define theme variables inside index.css
 
 ## Server
 
@@ -59,12 +57,13 @@ Creates informative repository dashboards with GitHub API
 - **Red:** Write failing tests
 - **Green:** Pass failing tests
 - **Refactor:** Improve structure, readability, and maintainability
-- **Style:** Modify appearance
+- **Design:** Modify appearance
+- **None:** Simply follow prompt
 
 ## Version Control
 - Follow Conventional Commits
-- Attribute yourself with `--trailer`
 - Group by type while staging
+- Attribute yourself with `--trailer`
 
 ## Testing
 - Mock rate limited endpoints with factories
@@ -77,7 +76,6 @@ Creates informative repository dashboards with GitHub API
 - Package installation
 - Reading environment files
 - Checking Git history
-- Test editing during green phase
 
 ## Escalation
 Stop and inform in following scenarios:
