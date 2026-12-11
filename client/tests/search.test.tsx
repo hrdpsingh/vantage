@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import type { RepositoryResponse } from "../src/utils/api";
 import { HOME_ROUTE } from "../src/utils/routes";
-import repositoryMock from "./mocks/repository.json";
+import { createRepositoryResponse } from "./factory";
 
 const VALID_USERNAME = "octocat";
 const VALID_REPOSITORY = "Hello-World";
@@ -27,7 +27,7 @@ const ISSUES_LABEL_PATTERN = /issues/i;
 const FORKS_LABEL_PATTERN = /forks/i;
 const SIZE_LABEL_PATTERN = /size/i;
 
-const MOCK_REPOSITORY: RepositoryResponse = repositoryMock;
+const MOCK_REPOSITORY: RepositoryResponse = createRepositoryResponse();
 
 function extractRequestUrl(input: RequestInfo | URL): string {
   if (typeof input === "string") {
