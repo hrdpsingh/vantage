@@ -83,3 +83,4 @@ Stop and inform in following scenarios:
 - Package needed
 - Contradictory information
 - Unrelated issue spotted
+- Uncertain about something
