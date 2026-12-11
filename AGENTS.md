@@ -72,8 +72,8 @@ Creates informative repository dashboards with GitHub API
 ## Forbidden
 - Command chaining
 - Inline terminal scripts
-- Exploration outside specified directories
 - Package installation
+- Exploration outside specified directories
 - Reading environment files
 - Checking Git history
 
