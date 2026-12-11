@@ -1,12 +1,18 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import type { RepositoryResponse } from "../src/utils/api";
 import { HOME_ROUTE } from "../src/utils/routes";
 import { createRepositoryResponse } from "./factory";
+import {
+  navigateTo,
+  REPOSITORY_LABEL_PATTERN,
+  submitRepositorySearch,
+  USERNAME_LABEL_PATTERN,
+  VALID_REPOSITORY,
+  VALID_USERNAME,
+} from "./helpers";
 
-const VALID_USERNAME = "octocat";
-const VALID_REPOSITORY = "Hello-World";
 const EXPECTED_REPOSITORY_ENDPOINT = `/repos/${VALID_USERNAME}/${VALID_REPOSITORY}`;
 const BACKEND_API_ORIGINS = new Set([
   "http://localhost:8000",
@@ -18,9 +24,6 @@ const JSON_CONTENT_TYPE = "application/json";
 const HTML_CONTENT_TYPE = "text/html";
 const SPA_FALLBACK_HTML = "<!doctype html><html><body></body></html>";
 
-const USERNAME_LABEL_PATTERN = /username/i;
-const REPOSITORY_LABEL_PATTERN = /repository/i;
-const SUBMIT_BUTTON_PATTERN = /dashboard/i;
 const DASHBOARD_HEADING_PATTERN = /dashboard/i;
 const STARS_LABEL_PATTERN = /stars/i;
 const ISSUES_LABEL_PATTERN = /issues/i;
@@ -51,24 +54,25 @@ function isBackendRepositoryRequest(requestUrl: string): boolean {
   }
 }
 
+function createResponse(body: string, contentType: string): Response {
+  return new Response(body, {
+    status: HTTP_STATUS_OK,
+    headers: { [CONTENT_TYPE_HEADER]: contentType },
+  });
+}
+
 function createRepositoryFetchMock() {
   return vi.fn<typeof fetch>((input: RequestInfo | URL): Promise<Response> => {
     const requestUrl = extractRequestUrl(input);
 
     if (isBackendRepositoryRequest(requestUrl)) {
       return Promise.resolve(
-        new Response(JSON.stringify(MOCK_REPOSITORY), {
-          status: HTTP_STATUS_OK,
-          headers: { [CONTENT_TYPE_HEADER]: JSON_CONTENT_TYPE },
-        }),
+        createResponse(JSON.stringify(MOCK_REPOSITORY), JSON_CONTENT_TYPE),
       );
     }
 
     return Promise.resolve(
-      new Response(SPA_FALLBACK_HTML, {
-        status: HTTP_STATUS_OK,
-        headers: { [CONTENT_TYPE_HEADER]: HTML_CONTENT_TYPE },
-      }),
+      createResponse(SPA_FALLBACK_HTML, HTML_CONTENT_TYPE),
     );
   });
 }
@@ -77,16 +81,7 @@ type RepositoryFetchMock = ReturnType<typeof createRepositoryFetchMock>;
 
 function renderAndSubmitSearch(username: string, repository: string) {
   render(<App />);
-
-  const usernameInput = screen.getByLabelText(USERNAME_LABEL_PATTERN);
-  const repositoryInput = screen.getByLabelText(REPOSITORY_LABEL_PATTERN);
-  const submitButton = screen.getByRole("button", {
-    name: SUBMIT_BUTTON_PATTERN,
-  });
-
-  fireEvent.change(usernameInput, { target: { value: username } });
-  fireEvent.change(repositoryInput, { target: { value: repository } });
-  fireEvent.click(submitButton);
+  submitRepositorySearch(username, repository);
 }
 
 function expectBackendRepositoryRequested(fetchMock: RepositoryFetchMock) {
@@ -96,11 +91,19 @@ function expectBackendRepositoryRequested(fetchMock: RepositoryFetchMock) {
   expect(calledUrls.some(isBackendRepositoryRequest)).toBe(true);
 }
 
+function expectMetricDisplayed(
+  labelPattern: RegExp,
+  expectedValue: string | RegExp,
+) {
+  expect(screen.getByText(labelPattern)).toBeInTheDocument();
+  expect(screen.getByText(expectedValue)).toBeInTheDocument();
+}
+
 describe("Home to Dashboard navigation", () => {
   let fetchMock: RepositoryFetchMock;
 
   beforeEach(() => {
-    window.history.pushState({}, "", HOME_ROUTE);
+    navigateTo(HOME_ROUTE);
     fetchMock = createRepositoryFetchMock();
     vi.spyOn(globalThis, "fetch").mockImplementation(fetchMock);
   });
@@ -136,28 +139,19 @@ describe("Home to Dashboard navigation", () => {
 
     expect(screen.getByText(MOCK_REPOSITORY.name)).toBeInTheDocument();
 
-    expect(screen.getByText(STARS_LABEL_PATTERN)).toBeInTheDocument();
-    expect(screen.getByText(String(MOCK_REPOSITORY.stars))).toBeInTheDocument();
-
-    expect(screen.getByText(ISSUES_LABEL_PATTERN)).toBeInTheDocument();
-    expect(
-      screen.getByText(String(MOCK_REPOSITORY.issue_count)),
-    ).toBeInTheDocument();
-
-    expect(screen.getByText(FORKS_LABEL_PATTERN)).toBeInTheDocument();
-    expect(
-      screen.getByText(String(MOCK_REPOSITORY.fork_count)),
-    ).toBeInTheDocument();
-
-    expect(screen.getByText(SIZE_LABEL_PATTERN)).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        new RegExp(
-          `^${String(MOCK_REPOSITORY.repository_size)}(\\s*kb)?$`,
-          "i",
-        ),
-      ),
-    ).toBeInTheDocument();
+    expectMetricDisplayed(STARS_LABEL_PATTERN, String(MOCK_REPOSITORY.stars));
+    expectMetricDisplayed(
+      ISSUES_LABEL_PATTERN,
+      String(MOCK_REPOSITORY.issue_count),
+    );
+    expectMetricDisplayed(
+      FORKS_LABEL_PATTERN,
+      String(MOCK_REPOSITORY.fork_count),
+    );
+    expectMetricDisplayed(
+      SIZE_LABEL_PATTERN,
+      new RegExp(`^${String(MOCK_REPOSITORY.repository_size)}(\\s*kb)?$`, "i"),
+    );
 
     const matchingRepositoryLinks = screen
       .getAllByRole("link")

@@ -1,6 +1,4 @@
-import type { components } from "../src/types/api";
-
-export type RepositoryResponse = components["schemas"]["RepositoryResponse"];
+import type { RepositoryResponse } from "../src/utils/api";
 
 const DEFAULT_REPOSITORY_RESPONSE: RepositoryResponse = {
   logo: "https://avatars.githubusercontent.com/u/583231?v=4",
