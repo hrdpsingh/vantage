@@ -8,6 +8,7 @@ Creates informative repository dashboards with GitHub API
 ./client/src
 ./client/src/assets
 ./client/src/components
+./client/src/hooks
 ./client/src/pages
 ./client/src/types
 ./client/src/utils
