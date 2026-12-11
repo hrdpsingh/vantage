@@ -73,6 +73,7 @@ Creates informative repository dashboards with GitHub API
 ## Forbidden
 - Command chaining
 - Inline terminal scripts
+- Exploration outside specified directories
 - Package installation
 - Reading environment files
 - Checking Git history
