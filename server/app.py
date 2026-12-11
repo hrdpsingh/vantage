@@ -1,5 +1,3 @@
-"""FastAPI application factory and CORS configuration for the Vantage server."""
-
 import os
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
@@ -23,24 +21,10 @@ ERROR_DETAIL_KEY = "detail"
 
 
 def _validate_cors_origin(origin: str) -> str:
-    """Validate a single CORS origin string.
-
-    Args:
-        origin: Trimmed origin string from ``CORS_ORIGINS``.
-
-    Returns:
-        The validated origin string.
-
-    Raises:
-        ValueError: If the origin is empty, uses an unsupported scheme, lacks a
-            host, has an invalid port, or includes userinfo, a path, a query,
-            a fragment, or internal whitespace.
-    """
     if not origin or any(character.isspace() for character in origin):
         raise ValueError(f"Invalid CORS origin: {origin!r}")
 
     parsed = urlsplit(origin)
-    # Accessing .port validates port syntax and range (0-65535).
     _ = parsed.port
 
     has_valid_scheme = parsed.scheme in ALLOWED_CORS_SCHEMES
@@ -58,18 +42,6 @@ def _validate_cors_origin(origin: str) -> str:
 
 
 def parse_cors_origins(raw_origins: str | None) -> list[str]:
-    """Parse and validate a comma-separated ``CORS_ORIGINS`` value.
-
-    Args:
-        raw_origins: Raw environment variable value for ``CORS_ORIGINS``.
-
-    Returns:
-        List of validated origin strings.
-
-    Raises:
-        ValueError: If ``raw_origins`` is missing, blank, or contains any
-            malformed origin entry.
-    """
     if raw_origins is None or not raw_origins.strip():
         raise ValueError(f"{CORS_ORIGINS_ENV_VAR} must be set to valid origin(s).")
 
@@ -81,29 +53,12 @@ def parse_cors_origins(raw_origins: str | None) -> list[str]:
 
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
-    """Manage the shared HTTP client lifecycle for the FastAPI application.
-
-    Args:
-        application: FastAPI application instance receiving startup state.
-
-    Yields:
-        None once the shared ``httpx2.AsyncClient`` is attached to application
-        state.
-    """
     async with httpx2.AsyncClient() as http_client:
         application.state.http_client = http_client
         yield
 
 
 def create_app() -> FastAPI:
-    """Create and configure the Vantage FastAPI application.
-
-    Validates ``CORS_ORIGINS`` from the environment, attaches CORS middleware,
-    registers exception handlers, and mounts the repository router.
-
-    Returns:
-        Configured ``FastAPI`` application instance.
-    """
     cors_origins = parse_cors_origins(os.getenv(CORS_ORIGINS_ENV_VAR))
     application = FastAPI(title=APP_TITLE, lifespan=lifespan)
 
@@ -117,15 +72,6 @@ def create_app() -> FastAPI:
     async def handle_github_api_error(
         _request: Request, error: GitHubAPIError
     ) -> JSONResponse:
-        """Convert a ``GitHubAPIError`` into a JSON error response.
-
-        Args:
-            _request: Incoming FastAPI request (unused).
-            error: GitHub API error raised during request handling.
-
-        Returns:
-            JSON response containing the error detail and upstream status code.
-        """
         return JSONResponse(
             status_code=error.status_code,
             content={ERROR_DETAIL_KEY: error.detail},

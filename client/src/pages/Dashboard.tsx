@@ -6,12 +6,6 @@ import { useRepository } from "../utils/useRepository";
 
 const KILOBYTES_UNIT = "KB";
 
-/**
- * Maps repository metadata into labeled summary metric entries for display.
- *
- * @param repository - Normalized repository metadata from the API.
- * @returns Ordered list of metric card definitions.
- */
 function buildSummaryMetrics(
   repository: RepositoryResponse,
 ): MetricCardProps[] {
@@ -26,11 +20,6 @@ function buildSummaryMetrics(
   ];
 }
 
-/**
- * Centered loading indicator displayed while repository metadata is fetched.
- *
- * @returns Accessible loading status view.
- */
 function DashboardLoadingState() {
   return (
     <main className="min-h-screen bg-surface text-on-surface flex items-center justify-center p-6">
@@ -41,13 +30,6 @@ function DashboardLoadingState() {
   );
 }
 
-/**
- * Centered error card displayed when repository parameters are missing or
- * metadata fetching fails.
- *
- * @param props - Error message to present to the user.
- * @returns Error alert card with navigation back to the search page.
- */
 function DashboardErrorState({ message }: { message: string }) {
   return (
     <main className="min-h-screen bg-surface text-on-surface flex items-center justify-center p-6">
@@ -66,12 +48,6 @@ function DashboardErrorState({ message }: { message: string }) {
   );
 }
 
-/**
- * Header section displaying the repository identity and primary navigation links.
- *
- * @param props - Normalized repository metadata for the header.
- * @returns Repository dashboard header element.
- */
 function DashboardHeader({ repository }: { repository: RepositoryResponse }) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-4">
@@ -109,12 +85,6 @@ function DashboardHeader({ repository }: { repository: RepositoryResponse }) {
   );
 }
 
-/**
- * Displays summary metadata for the selected GitHub repository after fetching
- * it from the backend API.
- *
- * @returns Repository dashboard page, loading indicator, or error state.
- */
 export default function Dashboard() {
   const { owner, repository } = useParams<{
     owner: string;

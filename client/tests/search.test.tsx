@@ -29,13 +29,6 @@ const SIZE_LABEL_PATTERN = /size/i;
 
 const MOCK_REPOSITORY: RepositoryResponse = repositoryMock;
 
-/**
- * Extracts the request URL string from any supported Fetch API input so tests
- * remain decoupled from whether the client passes a string, URL, or Request.
- *
- * @param input - Fetch request input.
- * @returns Normalized request URL string.
- */
 function extractRequestUrl(input: RequestInfo | URL): string {
   if (typeof input === "string") {
     return input;
@@ -46,13 +39,6 @@ function extractRequestUrl(input: RequestInfo | URL): string {
   return input.url;
 }
 
-/**
- * Checks whether a fetch URL targets the backend repository endpoint rather
- * than a relative frontend route that resolves to the SPA HTML fallback.
- *
- * @param requestUrl - Normalized request URL string.
- * @returns True when the URL targets the backend repository endpoint.
- */
 function isBackendRepositoryRequest(requestUrl: string): boolean {
   try {
     const parsedUrl = new URL(requestUrl);
@@ -65,13 +51,6 @@ function isBackendRepositoryRequest(requestUrl: string): boolean {
   }
 }
 
-/**
- * Creates a mocked fetch implementation backed by captured repository fixture
- * data for backend API requests and an HTML SPA fallback for relative or
- * frontend-origin requests.
- *
- * @returns Vitest mock function implementing the Fetch API.
- */
 function createRepositoryFetchMock() {
   return vi.fn<typeof fetch>((input: RequestInfo | URL): Promise<Response> => {
     const requestUrl = extractRequestUrl(input);
@@ -96,12 +75,6 @@ function createRepositoryFetchMock() {
 
 type RepositoryFetchMock = ReturnType<typeof createRepositoryFetchMock>;
 
-/**
- * Renders the application on the home page, fills the search form, and submits it.
- *
- * @param username - GitHub username or organization name to enter.
- * @param repository - Repository name to enter.
- */
 function renderAndSubmitSearch(username: string, repository: string) {
   render(<App />);
 
@@ -116,11 +89,6 @@ function renderAndSubmitSearch(username: string, repository: string) {
   fireEvent.click(submitButton);
 }
 
-/**
- * Asserts that at least one fetch call targeted the backend repository endpoint.
- *
- * @param fetchMock - Mocked fetch spy to inspect.
- */
 function expectBackendRepositoryRequested(fetchMock: RepositoryFetchMock) {
   const calledUrls = fetchMock.mock.calls.map(([input]) =>
     extractRequestUrl(input),
@@ -132,7 +100,6 @@ describe("Home to Dashboard navigation", () => {
   let fetchMock: RepositoryFetchMock;
 
   beforeEach(() => {
-    // Reset browser location so each test begins on the home route.
     window.history.pushState({}, "", HOME_ROUTE);
     fetchMock = createRepositoryFetchMock();
     vi.spyOn(globalThis, "fetch").mockImplementation(fetchMock);

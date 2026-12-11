@@ -11,18 +11,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /**
-     * Get Repository
-     * @description Return summary metadata for a GitHub repository.
-     *
-     *     Args:
-     *         owner: GitHub username or organization name.
-     *         repository: Repository name.
-     *         repository_service: Service dependency for fetching repository data.
-     *
-     *     Returns:
-     *         Normalized repository metadata.
-     */
+    /** Get Repository */
     get: operations["get_repository_repos__owner___repository__get"];
     put?: never;
     post?: never;
@@ -39,18 +28,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /**
-     * Get Hourly Commit Frequency
-     * @description Return hourly commit counts grouped by day of the week.
-     *
-     *     Args:
-     *         owner: GitHub username or organization name.
-     *         repository: Repository name.
-     *         repository_service: Service dependency for fetching repository data.
-     *
-     *     Returns:
-     *         Hourly commit counts for each day from Sunday through Saturday.
-     */
+    /** Get Hourly Commit Frequency */
     get: operations["get_hourly_commit_frequency_repos__owner___repository__commits_hourly_get"];
     put?: never;
     post?: never;
@@ -67,18 +45,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /**
-     * Get Repository Languages
-     * @description Return programming language usage percentages for a repository.
-     *
-     *     Args:
-     *         owner: GitHub username or organization name.
-     *         repository: Repository name.
-     *         repository_service: Service dependency for fetching repository data.
-     *
-     *     Returns:
-     *         Mapping of language names to percentage shares rounded to two decimals.
-     */
+    /** Get Repository Languages */
     get: operations["get_repository_languages_repos__owner___repository__languages_get"];
     put?: never;
     post?: never;
@@ -95,18 +62,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /**
-     * Get Community Files
-     * @description Return presence flags for standard community health files.
-     *
-     *     Args:
-     *         owner: GitHub username or organization name.
-     *         repository: Repository name.
-     *         repository_service: Service dependency for fetching repository data.
-     *
-     *     Returns:
-     *         Boolean flags indicating which community files exist in the repository.
-     */
+    /** Get Community Files */
     get: operations["get_community_files_repos__owner___repository__community_files_get"];
     put?: never;
     post?: never;
@@ -123,18 +79,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /**
-     * Get Weekly Commit Frequency
-     * @description Return weekly commit totals for the repository over the past year.
-     *
-     *     Args:
-     *         owner: GitHub username or organization name.
-     *         repository: Repository name.
-     *         repository_service: Service dependency for fetching repository data.
-     *
-     *     Returns:
-     *         List of weekly commit frequency entries keyed by ISO date.
-     */
+    /** Get Weekly Commit Frequency */
     get: operations["get_weekly_commit_frequency_repos__owner___repository__commits_weekly_get"];
     put?: never;
     post?: never;
@@ -151,18 +96,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /**
-     * Get Repository Contributors
-     * @description Return contributors and their commit counts for a repository.
-     *
-     *     Args:
-     *         owner: GitHub username or organization name.
-     *         repository: Repository name.
-     *         repository_service: Service dependency for fetching repository data.
-     *
-     *     Returns:
-     *         List of contributor profiles with contribution counts.
-     */
+    /** Get Repository Contributors */
     get: operations["get_repository_contributors_repos__owner___repository__contributors_get"];
     put?: never;
     post?: never;
@@ -176,10 +110,7 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
-    /**
-     * CommunityFilesResponse
-     * @description Presence flags for standard GitHub community health files.
-     */
+    /** CommunityFilesResponse */
     CommunityFilesResponse: {
       /** Readme */
       readme: boolean;
@@ -199,10 +130,7 @@ export interface components {
       /** Detail */
       detail?: components["schemas"]["ValidationError"][];
     };
-    /**
-     * HourlyCommitFrequencyResponse
-     * @description Hourly commit counts grouped by day of the week (24 hours per day).
-     */
+    /** HourlyCommitFrequencyResponse */
     HourlyCommitFrequencyResponse: {
       /** Sunday */
       sunday: number[];
@@ -219,10 +147,7 @@ export interface components {
       /** Saturday */
       saturday: number[];
     };
-    /**
-     * RepositoryContributor
-     * @description Profile details and commit count for a repository contributor.
-     */
+    /** RepositoryContributor */
     RepositoryContributor: {
       /** Username */
       username: string;
@@ -233,10 +158,7 @@ export interface components {
       /** Commits */
       commits: number;
     };
-    /**
-     * RepositoryResponse
-     * @description Summary metadata for a GitHub repository.
-     */
+    /** RepositoryResponse */
     RepositoryResponse: {
       /** Logo */
       logo: string;
@@ -266,10 +188,7 @@ export interface components {
       /** Context */
       ctx?: Record<string, never>;
     };
-    /**
-     * WeeklyCommitFrequencyEntry
-     * @description Total commit count for a single week.
-     */
+    /** WeeklyCommitFrequencyEntry */
     WeeklyCommitFrequencyEntry: {
       /** Week */
       week: string;

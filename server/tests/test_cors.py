@@ -1,5 +1,3 @@
-"""Startup validation tests for CORS configuration on the Vantage server."""
-
 import pytest
 
 from app import CORS_ORIGINS_ENV_VAR, create_app
@@ -24,7 +22,6 @@ INVALID_CORS_ORIGINS_CASES = [
 def test_server_terminates_when_cors_origins_env_var_is_missing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Verify server startup fails when ``CORS_ORIGINS`` is unset."""
     monkeypatch.delenv(CORS_ORIGINS_ENV_VAR, raising=False)
 
     with pytest.raises(ValueError):
@@ -36,7 +33,6 @@ def test_server_terminates_when_cors_origins_is_invalid(
     monkeypatch: pytest.MonkeyPatch,
     invalid_cors_origins: str,
 ) -> None:
-    """Verify server startup fails when ``CORS_ORIGINS`` is malformed."""
     monkeypatch.setenv(CORS_ORIGINS_ENV_VAR, invalid_cors_origins)
 
     with pytest.raises(ValueError):

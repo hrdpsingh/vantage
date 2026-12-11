@@ -19,12 +19,6 @@ const REPOSITORY_FIELD = {
 
 const VALIDATION_ERROR_MESSAGE = "Please enter both a username and repository.";
 
-/**
- * Landing page that collects a GitHub username and repository name before
- * navigating to the repository dashboard view.
- *
- * @returns Repository search form page.
- */
 export default function Home() {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");

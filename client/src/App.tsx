@@ -3,12 +3,6 @@ import Dashboard from "./pages/Dashboard";
 import Home from "./pages/Home";
 import { DASHBOARD_ROUTE_PATTERN, HOME_ROUTE } from "./utils/routes";
 
-/**
- * Root application component configuring client-side routes between the
- * repository search home page and the repository dashboard view.
- *
- * @returns Router tree mapping application paths to page components.
- */
 export default function App() {
   return (
     <BrowserRouter>
