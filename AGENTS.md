@@ -25,6 +25,7 @@ Creates informative repository dashboards with GitHub API
 - `npm --prefix client run lint`
 - `npm --prefix client run typecheck`
 - `npm --prefix client run test -- --run`
+- `npx openapi-typescript@latest ../server/openapi.json -o src/types/api.d.ts`
 
 ### Stack
 - **Framework:** React
@@ -45,6 +46,7 @@ Creates informative repository dashboards with GitHub API
 - `uv --directory server run ruff check`
 - `uv --directory server run ty check`
 - `uv --directory server run pytest`
+- `uv --directory server run export_openapi.py`
 
 ### Stack
 - **Framework:** FastAPI
@@ -59,7 +61,7 @@ Creates informative repository dashboards with GitHub API
 - **Green:** Pass failing tests
 - **Refactor:** Improve structure, readability, and maintainability
 - **Design:** Modify appearance
-- **Other:** Simply follow prompt
+- **Git:** Stage and commit changes
 
 ## Version Control
 - Follow Conventional Commits
