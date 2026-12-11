@@ -4,398 +4,398 @@
  */
 
 export interface paths {
-  "/repos/{owner}/{repository}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/repos/{owner}/{repository}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Repository */
+        get: operations["get_repository_repos__owner___repository__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get Repository */
-    get: operations["get_repository_repos__owner___repository__get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/repos/{owner}/{repository}/commits/hourly": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/repos/{owner}/{repository}/commits/hourly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Hourly Commit Frequency */
+        get: operations["get_hourly_commit_frequency_repos__owner___repository__commits_hourly_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get Hourly Commit Frequency */
-    get: operations["get_hourly_commit_frequency_repos__owner___repository__commits_hourly_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/repos/{owner}/{repository}/languages": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/repos/{owner}/{repository}/languages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Repository Languages */
+        get: operations["get_repository_languages_repos__owner___repository__languages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get Repository Languages */
-    get: operations["get_repository_languages_repos__owner___repository__languages_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/repos/{owner}/{repository}/community/files": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/repos/{owner}/{repository}/community/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Community Files */
+        get: operations["get_community_files_repos__owner___repository__community_files_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get Community Files */
-    get: operations["get_community_files_repos__owner___repository__community_files_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/repos/{owner}/{repository}/commits/weekly": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/repos/{owner}/{repository}/commits/weekly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Weekly Commit Frequency */
+        get: operations["get_weekly_commit_frequency_repos__owner___repository__commits_weekly_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get Weekly Commit Frequency */
-    get: operations["get_weekly_commit_frequency_repos__owner___repository__commits_weekly_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/repos/{owner}/{repository}/contributors": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/repos/{owner}/{repository}/contributors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Repository Contributors */
+        get: operations["get_repository_contributors_repos__owner___repository__contributors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get Repository Contributors */
-    get: operations["get_repository_contributors_repos__owner___repository__contributors_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    /** CommunityFilesResponse */
-    CommunityFilesResponse: {
-      /** Readme */
-      readme: boolean;
-      /** License */
-      license: boolean;
-      /** Contributing */
-      contributing: boolean;
-      /** Code Of Conduct */
-      code_of_conduct: boolean;
-      /** Issue Template */
-      issue_template: boolean;
-      /** Pull Request Template */
-      pull_request_template: boolean;
+    schemas: {
+        /** CommunityFilesResponse */
+        CommunityFilesResponse: {
+            /** Readme */
+            readme: boolean;
+            /** License */
+            license: boolean;
+            /** Contributing */
+            contributing: boolean;
+            /** Code Of Conduct */
+            code_of_conduct: boolean;
+            /** Issue Template */
+            issue_template: boolean;
+            /** Pull Request Template */
+            pull_request_template: boolean;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HourlyCommitFrequencyResponse */
+        HourlyCommitFrequencyResponse: {
+            /** Sunday */
+            sunday: number[];
+            /** Monday */
+            monday: number[];
+            /** Tuesday */
+            tuesday: number[];
+            /** Wednesday */
+            wednesday: number[];
+            /** Thursday */
+            thursday: number[];
+            /** Friday */
+            friday: number[];
+            /** Saturday */
+            saturday: number[];
+        };
+        /** RepositoryContributor */
+        RepositoryContributor: {
+            /** Username */
+            username: string;
+            /** Avatar Url */
+            avatar_url: string;
+            /** Profile Url */
+            profile_url: string;
+            /** Commits */
+            commits: number;
+        };
+        /** RepositoryResponse */
+        RepositoryResponse: {
+            /** Logo */
+            logo: string;
+            /** Name */
+            name: string;
+            /** Stars */
+            stars: number;
+            /** Issue Count */
+            issue_count: number;
+            /** Fork Count */
+            fork_count: number;
+            /** Repository Link */
+            repository_link: string;
+            /** Repository Size */
+            repository_size: number;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
+        /** WeeklyCommitFrequencyEntry */
+        WeeklyCommitFrequencyEntry: {
+            /** Week */
+            week: string;
+            /** Commits */
+            commits: number;
+        };
     };
-    /** HTTPValidationError */
-    HTTPValidationError: {
-      /** Detail */
-      detail?: components["schemas"]["ValidationError"][];
-    };
-    /** HourlyCommitFrequencyResponse */
-    HourlyCommitFrequencyResponse: {
-      /** Sunday */
-      sunday: number[];
-      /** Monday */
-      monday: number[];
-      /** Tuesday */
-      tuesday: number[];
-      /** Wednesday */
-      wednesday: number[];
-      /** Thursday */
-      thursday: number[];
-      /** Friday */
-      friday: number[];
-      /** Saturday */
-      saturday: number[];
-    };
-    /** RepositoryContributor */
-    RepositoryContributor: {
-      /** Username */
-      username: string;
-      /** Avatar Url */
-      avatar_url: string;
-      /** Profile Url */
-      profile_url: string;
-      /** Commits */
-      commits: number;
-    };
-    /** RepositoryResponse */
-    RepositoryResponse: {
-      /** Logo */
-      logo: string;
-      /** Name */
-      name: string;
-      /** Stars */
-      stars: number;
-      /** Issue Count */
-      issue_count: number;
-      /** Fork Count */
-      fork_count: number;
-      /** Repository Link */
-      repository_link: string;
-      /** Repository Size */
-      repository_size: number;
-    };
-    /** ValidationError */
-    ValidationError: {
-      /** Location */
-      loc: (string | number)[];
-      /** Message */
-      msg: string;
-      /** Error Type */
-      type: string;
-      /** Input */
-      input?: unknown;
-      /** Context */
-      ctx?: Record<string, never>;
-    };
-    /** WeeklyCommitFrequencyEntry */
-    WeeklyCommitFrequencyEntry: {
-      /** Week */
-      week: string;
-      /** Commits */
-      commits: number;
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  get_repository_repos__owner___repository__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        owner: string;
-        repository: string;
-      };
-      cookie?: never;
+    get_repository_repos__owner___repository__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                owner: string;
+                repository: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    get_hourly_commit_frequency_repos__owner___repository__commits_hourly_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                owner: string;
+                repository: string;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["RepositoryResponse"];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HourlyCommitFrequencyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  get_hourly_commit_frequency_repos__owner___repository__commits_hourly_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        owner: string;
-        repository: string;
-      };
-      cookie?: never;
+    get_repository_languages_repos__owner___repository__languages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                owner: string;
+                repository: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    get_community_files_repos__owner___repository__community_files_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                owner: string;
+                repository: string;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["HourlyCommitFrequencyResponse"];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityFilesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  get_repository_languages_repos__owner___repository__languages_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        owner: string;
-        repository: string;
-      };
-      cookie?: never;
+    get_weekly_commit_frequency_repos__owner___repository__commits_weekly_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                owner: string;
+                repository: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyCommitFrequencyEntry"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    get_repository_contributors_repos__owner___repository__contributors_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                owner: string;
+                repository: string;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": {
-            [key: string]: number;
-          };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryContributor"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  get_community_files_repos__owner___repository__community_files_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        owner: string;
-        repository: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["CommunityFilesResponse"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  get_weekly_commit_frequency_repos__owner___repository__commits_weekly_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        owner: string;
-        repository: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["WeeklyCommitFrequencyEntry"][];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  get_repository_contributors_repos__owner___repository__contributors_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        owner: string;
-        repository: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["RepositoryContributor"][];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
 }
