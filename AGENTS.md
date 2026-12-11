@@ -59,7 +59,7 @@ Creates informative repository dashboards with GitHub API
 - **Green:** Pass failing tests
 - **Refactor:** Improve structure, readability, and maintainability
 - **Design:** Modify appearance
-- **None:** Simply follow prompt
+- **Other:** Simply follow prompt
 
 ## Version Control
 - Follow Conventional Commits
