@@ -52,7 +52,7 @@ A website that generates informative dashboards for public repositories using th
 
 - Command chaining
 - Package installation
-- Checking Git history
+- Unrelated exploration
 
 ## Escalation
 
