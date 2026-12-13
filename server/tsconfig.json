@@ -1,7 +1,6 @@
 {
 	"compilerOptions": {
-		"rootDir": "./src",
-		"outDir": "./dist",
+		"noEmit": true,
 		"module": "nodenext",
 		"target": "esnext",
 		"types": ["node"],
@@ -13,6 +12,6 @@
 		"skipLibCheck": true,
 		"rewriteRelativeImportExtensions": true
 	},
-	"include": ["src/**/*"],
+	"include": ["src/**/*", "tests/**/*"],
 	"exclude": ["node_modules", "dist"]
 }
