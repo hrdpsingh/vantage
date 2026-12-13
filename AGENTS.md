@@ -20,17 +20,20 @@ A website that generates informative dashboards for public repositories using th
 
 ## Commands
 
+Explain each command you run except the ones given below:
+
 - `npm --prefix server run format`
 - `npm --prefix server run lint`
 - `npm --prefix server run typecheck`
 - `npm --prefix server run test`
 
-## Phases
+## Tasks
 
 - **Red:** Write failing tests
 - **Green:** Pass failing tests
 - **Refactor:** DRY, KISS, SOLID
 - **Audit:** Security, reliability, performance
+- **Fix:** Resolve specified issue
 - **Git:** Stage and commit changes
 
 ## Stack
