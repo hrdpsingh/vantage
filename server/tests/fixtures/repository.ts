@@ -1,3 +1,5 @@
+import type { RepositoryOverview } from "../../src/models/repository.ts";
+
 export interface GitHubRepositoryFixture {
 	id: number;
 	node_id: string;
@@ -69,6 +71,34 @@ export function createGitHubRepositoryFixture(
 		created_at: "2020-01-15T10:30:00Z",
 		updated_at: "2026-12-01T14:20:00Z",
 		pushed_at: "2026-12-10T09:45:00Z",
+		...overrides,
+	};
+}
+
+export function createRepositoryOverviewFixture(
+	overrides: Partial<RepositoryOverview> = {},
+): RepositoryOverview {
+	return {
+		name: "hello-world",
+		fullName: "octocat/hello-world",
+		owner: "octocat",
+		ownerAvatarUrl: "https://avatars.githubusercontent.com/u/583231?v=4",
+		description: "My first repository on GitHub!",
+		url: "https://github.com/octocat/hello-world",
+		homepage: "https://octocat.github.io/hello-world",
+		language: "TypeScript",
+		topics: ["dashboard", "github"],
+		license: "MIT License",
+		defaultBranch: "main",
+		stars: 1200,
+		forks: 340,
+		watchers: 85,
+		openIssues: 12,
+		isArchived: false,
+		isFork: false,
+		createdAt: "2020-01-15T10:30:00Z",
+		updatedAt: "2026-12-01T14:20:00Z",
+		pushedAt: "2026-12-10T09:45:00Z",
 		...overrides,
 	};
 }
