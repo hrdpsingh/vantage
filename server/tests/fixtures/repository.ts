@@ -1,0 +1,74 @@
+export interface GitHubRepositoryFixture {
+	id: number;
+	node_id: string;
+	name: string;
+	full_name: string;
+	private: boolean;
+	owner: {
+		login: string;
+		id: number;
+		avatar_url: string;
+		html_url: string;
+	};
+	html_url: string;
+	description: string | null;
+	fork: boolean;
+	homepage: string | null;
+	stargazers_count: number;
+	watchers_count: number;
+	subscribers_count: number;
+	forks_count: number;
+	open_issues_count: number;
+	language: string | null;
+	topics: string[];
+	license: {
+		key: string;
+		name: string;
+		spdx_id: string;
+	} | null;
+	default_branch: string;
+	archived: boolean;
+	created_at: string;
+	updated_at: string;
+	pushed_at: string;
+}
+
+export function createGitHubRepositoryFixture(
+	overrides: Partial<GitHubRepositoryFixture> = {},
+): GitHubRepositoryFixture {
+	return {
+		id: 1296269,
+		node_id: "MDEwOlJlcG9zaXRvcnkxMjk2MjY5",
+		name: "hello-world",
+		full_name: "octocat/hello-world",
+		private: false,
+		owner: {
+			login: "octocat",
+			id: 583231,
+			avatar_url: "https://avatars.githubusercontent.com/u/583231?v=4",
+			html_url: "https://github.com/octocat",
+		},
+		html_url: "https://github.com/octocat/hello-world",
+		description: "My first repository on GitHub!",
+		fork: false,
+		homepage: "https://octocat.github.io/hello-world",
+		stargazers_count: 1200,
+		watchers_count: 1200,
+		subscribers_count: 85,
+		forks_count: 340,
+		open_issues_count: 12,
+		language: "TypeScript",
+		topics: ["dashboard", "github"],
+		license: {
+			key: "mit",
+			name: "MIT License",
+			spdx_id: "MIT",
+		},
+		default_branch: "main",
+		archived: false,
+		created_at: "2020-01-15T10:30:00Z",
+		updated_at: "2026-12-01T14:20:00Z",
+		pushed_at: "2026-12-10T09:45:00Z",
+		...overrides,
+	};
+}
