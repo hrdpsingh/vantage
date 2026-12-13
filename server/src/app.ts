@@ -1,8 +1,14 @@
 import express, { type Express } from "express";
+import { createGitHubClient } from "./config/github.ts";
 import { createRepositoryRouter } from "./routes/repository.ts";
+import { createRepositoryService } from "./services/repository.ts";
 
 export function createApp(): Express {
 	const app = express();
-	app.use(createRepositoryRouter());
+	const githubClient = createGitHubClient();
+	const repositoryService = createRepositoryService(githubClient);
+
+	app.use(createRepositoryRouter(repositoryService));
+
 	return app;
 }

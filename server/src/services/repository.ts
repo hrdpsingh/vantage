@@ -1,17 +1,15 @@
-import { Octokit } from "octokit";
+import type { GitHubClient } from "../config/github.ts";
 import type { RepositoryOverview } from "../models/repository.ts";
 
-const octokit = new Octokit();
+type GitHubRepository = Awaited<
+	ReturnType<GitHubClient["rest"]["repos"]["get"]>
+>["data"];
 
-export async function getRepositoryOverview(
-	owner: string,
-	repository: string,
-): Promise<RepositoryOverview> {
-	const { data } = await octokit.rest.repos.get({
-		owner,
-		repo: repository,
-	});
+export interface RepositoryService {
+	getOverview(owner: string, repository: string): Promise<RepositoryOverview>;
+}
 
+function mapRepositoryOverview(data: GitHubRepository): RepositoryOverview {
 	return {
 		name: data.name,
 		fullName: data.full_name,
@@ -33,5 +31,20 @@ export async function getRepositoryOverview(
 		createdAt: data.created_at,
 		updatedAt: data.updated_at,
 		pushedAt: data.pushed_at,
+	};
+}
+
+export function createRepositoryService(
+	githubClient: GitHubClient,
+): RepositoryService {
+	return {
+		async getOverview(owner, repository) {
+			const { data } = await githubClient.rest.repos.get({
+				owner,
+				repo: repository,
+			});
+
+			return mapRepositoryOverview(data);
+		},
 	};
 }
