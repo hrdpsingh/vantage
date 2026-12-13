@@ -52,6 +52,7 @@ A website that generates informative dashboards for public repositories using th
 
 - Command chaining
 - Package installation
+- Directory creation
 - Unrelated exploration
 
 ## Escalation
