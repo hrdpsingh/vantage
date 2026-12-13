@@ -7,7 +7,11 @@ A website that generates informative dashboards for public repositories using th
 ```
 ./server
 ./server/src
-./server/src/api
+./server/src/config
+./server/src/middleware
+./server/src/models
+./server/src/routes
+./server/src/services
 ./server/src/utilities
 ./server/tests
 ./server/tests/features
@@ -35,6 +39,7 @@ A website that generates informative dashboards for public repositories using th
 - Express.js
 - Vitest
 - Supertest
+- Mock Service Worker
 - Octokit
 
 ## Version Control
@@ -42,6 +47,12 @@ A website that generates informative dashboards for public repositories using th
 - Follow Conventional Commits
 - Group changes by type
 - Attribute yourself with `--trailer`
+
+## Forbidden
+
+- Command chaining
+- Package installation
+- Checking Git history
 
 ## Escalation
 
