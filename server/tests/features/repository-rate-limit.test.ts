@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { createGitHubRepositoryFixture } from "../fixtures/repository.ts";
+import {
+	createRepositoryClient,
+	expectTooManyRequestsJsonResponse,
+} from "../helpers/api.ts";
+import { mockGitHubRepository } from "../helpers/github.ts";
+
+const RATE_LIMIT_MAX_REQUESTS = 60;
+const RATE_LIMIT_WINDOW_SECONDS = 60;
+const OVERVIEW_ENDPOINT = "/octocat/hello-world/overview";
+
+describe("Repository endpoint rate limiting", () => {
+	it("responds with 429 Too Many Requests, a JSON error, a Retry-After header, and no outbound GitHub request once the rate limit is reached", async () => {
+		const onGitHubRequest = mockGitHubRepository(
+			createGitHubRepositoryFixture(),
+		);
+		const getEndpoint = createRepositoryClient();
+
+		for (let attempt = 0; attempt < RATE_LIMIT_MAX_REQUESTS; attempt += 1) {
+			const allowedResponse = await getEndpoint(OVERVIEW_ENDPOINT);
+			expect(allowedResponse.status).toBe(200);
+		}
+
+		expect(onGitHubRequest).toHaveBeenCalledTimes(RATE_LIMIT_MAX_REQUESTS);
+		onGitHubRequest.mockClear();
+
+		const rejectedResponse = await getEndpoint(OVERVIEW_ENDPOINT);
+
+		expectTooManyRequestsJsonResponse(
+			rejectedResponse,
+			RATE_LIMIT_WINDOW_SECONDS,
+		);
+		expect(onGitHubRequest).not.toHaveBeenCalled();
+	});
+});

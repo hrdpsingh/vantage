@@ -27,10 +27,20 @@ function mockGitHubRepositoryEndpoint(
 	fullName: string,
 	path: string,
 	resolver: () => Response,
-): void {
+): Mock<(url: string) => void> {
+	const onRequest = vi.fn<(url: string) => void>();
+
 	mockServer.use(
-		http.get(`${GITHUB_API_BASE_URL}/repos/${fullName}${path}`, resolver),
+		http.get(
+			`${GITHUB_API_BASE_URL}/repos/${fullName}${path}`,
+			({ request }) => {
+				onRequest(request.url);
+				return resolver();
+			},
+		),
 	);
+
+	return onRequest;
 }
 
 function mockGitHubRepositoryJson(
@@ -38,8 +48,8 @@ function mockGitHubRepositoryJson(
 	path: string,
 	body: JsonBodyType,
 	init?: ResponseInit,
-): void {
-	mockGitHubRepositoryEndpoint(fullName, path, () =>
+): Mock<(url: string) => void> {
+	return mockGitHubRepositoryEndpoint(fullName, path, () =>
 		HttpResponse.json(body, init),
 	);
 }
@@ -66,8 +76,8 @@ function createNoContentMock(path: string) {
 
 export function mockGitHubRepository(
 	repository: GitHubRepositoryFixture,
-): void {
-	mockGitHubRepositoryJson(
+): Mock<(url: string) => void> {
+	return mockGitHubRepositoryJson(
 		repository.full_name,
 		GITHUB_REPOSITORY_PATHS.overview,
 		repository,
