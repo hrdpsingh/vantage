@@ -1,3 +1,4 @@
+import { RequestError } from "octokit";
 import type { GitHubClient } from "../config/github.ts";
 import type {
 	RepositoryLanguages,
@@ -12,6 +13,13 @@ type GitHubRepository = Awaited<
 type GitHubRepositoryLanguages = Awaited<
 	ReturnType<GitHubClient["rest"]["repos"]["listLanguages"]>
 >["data"];
+
+export class RepositoryNotFoundError extends Error {
+	constructor(cause?: unknown) {
+		super("Repository not found", { cause });
+		this.name = "RepositoryNotFoundError";
+	}
+}
 
 export interface RepositoryService {
 	getOverview(owner: string, repository: string): Promise<RepositoryOverview>;
@@ -61,25 +69,45 @@ function mapRepositoryLanguages(
 	};
 }
 
+function isNotFoundError(error: unknown): boolean {
+	return error instanceof RequestError && error.status === 404;
+}
+
 export function createRepositoryService(
 	githubClient: GitHubClient,
 ): RepositoryService {
 	return {
 		async getOverview(owner, repository) {
-			const { data } = await githubClient.rest.repos.get({
-				owner,
-				repo: repository,
-			});
+			try {
+				const { data } = await githubClient.rest.repos.get({
+					owner,
+					repo: repository,
+				});
 
-			return mapRepositoryOverview(data);
+				return mapRepositoryOverview(data);
+			} catch (error) {
+				if (isNotFoundError(error)) {
+					throw new RepositoryNotFoundError(error);
+				}
+
+				throw error;
+			}
 		},
 		async getLanguages(owner, repository) {
-			const { data } = await githubClient.rest.repos.listLanguages({
-				owner,
-				repo: repository,
-			});
+			try {
+				const { data } = await githubClient.rest.repos.listLanguages({
+					owner,
+					repo: repository,
+				});
 
-			return mapRepositoryLanguages(data);
+				return mapRepositoryLanguages(data);
+			} catch (error) {
+				if (isNotFoundError(error)) {
+					throw new RepositoryNotFoundError(error);
+				}
+
+				throw error;
+			}
 		},
 	};
 }
