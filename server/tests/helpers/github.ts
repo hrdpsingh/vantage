@@ -1,4 +1,5 @@
 import { HttpResponse, http, type JsonBodyType } from "msw";
+import { type Mock, vi } from "vitest";
 import {
 	createGitHubNotFoundFixture,
 	type GitHubRepositoryCommitActivityFixture,
@@ -11,6 +12,7 @@ import {
 import { mockServer } from "../setup.ts";
 
 const GITHUB_API_BASE_URL = "https://api.github.com";
+const GITHUB_API_URL_PATTERN = /^https:\/\/api\.github\.com\//;
 
 export const GITHUB_REPOSITORY_PATHS = {
 	overview: "",
@@ -122,4 +124,17 @@ export function mockGitHubRepositoryNotFound(
 		),
 		{ status: 404 },
 	);
+}
+
+export function spyOnGitHubRequests(): Mock<(url: string) => void> {
+	const onRequest = vi.fn<(url: string) => void>();
+
+	mockServer.use(
+		http.all(GITHUB_API_URL_PATTERN, ({ request }) => {
+			onRequest(request.url);
+			return HttpResponse.json(createGitHubNotFoundFixture(), { status: 404 });
+		}),
+	);
+
+	return onRequest;
 }

@@ -26,3 +26,7 @@ export function expectOkJsonResponse(response: Response, body: unknown): void {
 export function expectRepositoryNotFoundResponse(response: Response): void {
 	expectJsonResponse(response, 404, { error: "Repository not found" });
 }
+
+export function expectBadRequestJsonResponse(response: Response): void {
+	expectJsonResponse(response, 400, { error: expect.stringMatching(/\S/) });
+}
