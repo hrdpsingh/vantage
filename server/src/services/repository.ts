@@ -3,6 +3,7 @@ import type {
 	RepositoryLanguages,
 	RepositoryOverview,
 } from "../models/repository.ts";
+import { calculatePercentage } from "../utilities/percentage.ts";
 
 type GitHubRepository = Awaited<
 	ReturnType<GitHubClient["rest"]["repos"]["get"]>
@@ -51,8 +52,7 @@ function mapRepositoryLanguages(
 	const languages = entries.map(([name, bytes]) => ({
 		name,
 		bytes,
-		percentage:
-			totalBytes === 0 ? 0 : Math.round((bytes / totalBytes) * 10000) / 100,
+		percentage: calculatePercentage(bytes, totalBytes),
 	}));
 
 	return {
