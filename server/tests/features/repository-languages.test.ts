@@ -3,6 +3,7 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.ts";
 import {
+	createGitHubNotFoundFixture,
 	createGitHubRepositoryLanguagesFixture,
 	createRepositoryLanguagesFixture,
 	type GitHubRepositoryLanguagesFixture,
@@ -16,6 +17,20 @@ function mockGitHubRepositoryLanguages(
 	mockServer.use(
 		http.get(`https://api.github.com/repos/${fullName}/languages`, () => {
 			return HttpResponse.json(languages);
+		}),
+	);
+}
+
+function mockGitHubRepositoryLanguagesNotFound(fullName: string): void {
+	mockServer.use(
+		http.get(`https://api.github.com/repos/${fullName}/languages`, () => {
+			return HttpResponse.json(
+				createGitHubNotFoundFixture({
+					documentation_url:
+						"https://docs.github.com/rest/repos/repos#list-repository-languages",
+				}),
+				{ status: 404 },
+			);
 		}),
 	);
 }
@@ -76,5 +91,17 @@ describe("GET /:owner/:repository/languages", () => {
 				languages: [],
 			}),
 		);
+	});
+
+	it("responds with repository not found when an incorrect owner and repository are provided", async () => {
+		mockGitHubRepositoryLanguagesNotFound("unknown-owner/unknown-repo");
+
+		const response = await request(app).get(
+			"/unknown-owner/unknown-repo/languages",
+		);
+
+		expect(response.status).toBe(404);
+		expect(response.headers["content-type"]).toMatch(/application\/json/);
+		expect(response.body).toEqual({ error: "Repository not found" });
 	});
 });

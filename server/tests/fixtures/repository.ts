@@ -131,3 +131,21 @@ export function createRepositoryLanguagesFixture(
 		...overrides,
 	};
 }
+
+export interface GitHubNotFoundFixture {
+	message: string;
+	documentation_url: string;
+	status: string;
+}
+
+export function createGitHubNotFoundFixture(
+	overrides: Partial<GitHubNotFoundFixture> = {},
+): GitHubNotFoundFixture {
+	return {
+		message: "Not Found",
+		documentation_url:
+			"https://docs.github.com/rest/repos/repos#get-a-repository",
+		status: "404",
+		...overrides,
+	};
+}

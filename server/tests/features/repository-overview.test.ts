@@ -3,6 +3,7 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.ts";
 import {
+	createGitHubNotFoundFixture,
 	createGitHubRepositoryFixture,
 	createRepositoryOverviewFixture,
 	type GitHubRepositoryFixture,
@@ -13,6 +14,14 @@ function mockGitHubRepository(repository: GitHubRepositoryFixture): void {
 	mockServer.use(
 		http.get(`https://api.github.com/repos/${repository.full_name}`, () => {
 			return HttpResponse.json(repository);
+		}),
+	);
+}
+
+function mockGitHubRepositoryNotFound(fullName: string): void {
+	mockServer.use(
+		http.get(`https://api.github.com/repos/${fullName}`, () => {
+			return HttpResponse.json(createGitHubNotFoundFixture(), { status: 404 });
 		}),
 	);
 }
@@ -64,5 +73,17 @@ describe("GET /:owner/:repository/overview", () => {
 				isFork: true,
 			}),
 		);
+	});
+
+	it("responds with repository not found when an incorrect owner and repository are provided", async () => {
+		mockGitHubRepositoryNotFound("unknown-owner/unknown-repo");
+
+		const response = await request(app).get(
+			"/unknown-owner/unknown-repo/overview",
+		);
+
+		expect(response.status).toBe(404);
+		expect(response.headers["content-type"]).toMatch(/application\/json/);
+		expect(response.body).toEqual({ error: "Repository not found" });
 	});
 });
