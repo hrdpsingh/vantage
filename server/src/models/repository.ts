@@ -44,6 +44,8 @@ export const DAYS_OF_WEEK = [
 
 export type DayOfWeek = (typeof DAYS_OF_WEEK)[number];
 
+export const HOURS_PER_DAY = 24;
+
 export interface DailyCommitFrequency {
 	day: DayOfWeek;
 	hours: number[];

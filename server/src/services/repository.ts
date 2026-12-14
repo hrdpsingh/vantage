@@ -3,6 +3,7 @@ import type { GitHubClient } from "../config/github.ts";
 import {
 	DAYS_OF_WEEK,
 	type DailyCommitFrequency,
+	HOURS_PER_DAY,
 	type RepositoryCommitFrequency,
 	type RepositoryLanguages,
 	type RepositoryOverview,
@@ -21,7 +22,10 @@ type GitHubRepositoryPunchCard = Awaited<
 	ReturnType<GitHubClient["rest"]["repos"]["getPunchCardStats"]>
 >["data"];
 
-const HOURS_PER_DAY = 24;
+type GitHubRepositoryParams = {
+	owner: string;
+	repo: string;
+};
 
 export class RepositoryNotFoundError extends Error {
 	constructor(cause?: unknown) {
@@ -112,57 +116,46 @@ function isNotFoundError(error: unknown): boolean {
 	return error instanceof RequestError && error.status === 404;
 }
 
+async function fetchRepositoryData<T>(
+	owner: string,
+	repository: string,
+	request: (params: GitHubRepositoryParams) => Promise<{ data: T }>,
+): Promise<T> {
+	try {
+		const { data } = await request({ owner, repo: repository });
+		return data;
+	} catch (error) {
+		if (isNotFoundError(error)) {
+			throw new RepositoryNotFoundError(error);
+		}
+
+		throw error;
+	}
+}
+
 export function createRepositoryService(
 	githubClient: GitHubClient,
 ): RepositoryService {
+	const { repos } = githubClient.rest;
+
 	return {
 		async getOverview(owner, repository) {
-			try {
-				const { data } = await githubClient.rest.repos.get({
-					owner,
-					repo: repository,
-				});
-
-				return mapRepositoryOverview(data);
-			} catch (error) {
-				if (isNotFoundError(error)) {
-					throw new RepositoryNotFoundError(error);
-				}
-
-				throw error;
-			}
+			const data = await fetchRepositoryData(owner, repository, (params) =>
+				repos.get(params),
+			);
+			return mapRepositoryOverview(data);
 		},
 		async getLanguages(owner, repository) {
-			try {
-				const { data } = await githubClient.rest.repos.listLanguages({
-					owner,
-					repo: repository,
-				});
-
-				return mapRepositoryLanguages(data);
-			} catch (error) {
-				if (isNotFoundError(error)) {
-					throw new RepositoryNotFoundError(error);
-				}
-
-				throw error;
-			}
+			const data = await fetchRepositoryData(owner, repository, (params) =>
+				repos.listLanguages(params),
+			);
+			return mapRepositoryLanguages(data);
 		},
 		async getCommitFrequency(owner, repository) {
-			try {
-				const { data } = await githubClient.rest.repos.getPunchCardStats({
-					owner,
-					repo: repository,
-				});
-
-				return mapRepositoryCommitFrequency(data);
-			} catch (error) {
-				if (isNotFoundError(error)) {
-					throw new RepositoryNotFoundError(error);
-				}
-
-				throw error;
-			}
+			const data = await fetchRepositoryData(owner, repository, (params) =>
+				repos.getPunchCardStats(params),
+			);
+			return mapRepositoryCommitFrequency(data);
 		},
 	};
 }

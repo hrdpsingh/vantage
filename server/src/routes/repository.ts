@@ -1,31 +1,46 @@
-import { Router } from "express";
+import { type RequestHandler, Router } from "express";
 import type { RepositoryService } from "../services/repository.ts";
+
+interface RepositoryParams {
+	owner: string;
+	repository: string;
+}
+
+function createRepositoryHandler<T>(
+	getResource: (owner: string, repository: string) => Promise<T>,
+): RequestHandler<RepositoryParams> {
+	return async (req, res) => {
+		const { owner, repository } = req.params;
+		const resource = await getResource(owner, repository);
+		res.json(resource);
+	};
+}
 
 export function createRepositoryRouter(
 	repositoryService: RepositoryService,
 ): Router {
 	const router = Router();
 
-	router.get("/:owner/:repository/overview", async (req, res) => {
-		const { owner, repository } = req.params;
-		const overview = await repositoryService.getOverview(owner, repository);
-		res.json(overview);
-	});
+	router.get(
+		"/:owner/:repository/overview",
+		createRepositoryHandler((owner, repository) =>
+			repositoryService.getOverview(owner, repository),
+		),
+	);
 
-	router.get("/:owner/:repository/languages", async (req, res) => {
-		const { owner, repository } = req.params;
-		const languages = await repositoryService.getLanguages(owner, repository);
-		res.json(languages);
-	});
+	router.get(
+		"/:owner/:repository/languages",
+		createRepositoryHandler((owner, repository) =>
+			repositoryService.getLanguages(owner, repository),
+		),
+	);
 
-	router.get("/:owner/:repository/commits/frequency", async (req, res) => {
-		const { owner, repository } = req.params;
-		const commitFrequency = await repositoryService.getCommitFrequency(
-			owner,
-			repository,
-		);
-		res.json(commitFrequency);
-	});
+	router.get(
+		"/:owner/:repository/commits/frequency",
+		createRepositoryHandler((owner, repository) =>
+			repositoryService.getCommitFrequency(owner, repository),
+		),
+	);
 
 	return router;
 }
