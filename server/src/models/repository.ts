@@ -93,3 +93,22 @@ export interface RepositoryHealth {
 	updatedAt: string | null;
 	files: RepositoryHealthFiles;
 }
+
+export interface RepositoryContributor {
+	username: string;
+	avatarUrl: string | null;
+	url: string | null;
+	type: string;
+	contributions: number;
+}
+
+export interface RepositoryContributors {
+	contributors: RepositoryContributor[];
+}
+
+export class RepositoryNotFoundError extends Error {
+	constructor(cause?: unknown) {
+		super("Repository not found", { cause });
+		this.name = "RepositoryNotFoundError";
+	}
+}

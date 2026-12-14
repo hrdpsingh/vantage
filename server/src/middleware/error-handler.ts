@@ -1,5 +1,5 @@
 import type { ErrorRequestHandler } from "express";
-import { RepositoryNotFoundError } from "../services/repository.ts";
+import { RepositoryNotFoundError } from "../models/repository.ts";
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
 	if (res.headersSent) {

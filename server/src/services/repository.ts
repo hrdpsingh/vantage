@@ -1,48 +1,38 @@
-import { RequestError } from "octokit";
-import type { GitHubClient } from "../config/github.ts";
-import type {
-	RepositoryCommitActivity,
-	RepositoryCommitFrequency,
-	RepositoryHealth,
-	RepositoryLanguages,
-	RepositoryOverview,
+import {
+	type GitHubClient,
+	type GitHubRepositoryParams,
+	isGitHubNotFoundError,
+} from "../config/github.ts";
+import {
+	type RepositoryCommitActivity,
+	type RepositoryCommitFrequency,
+	type RepositoryContributors,
+	type RepositoryHealth,
+	type RepositoryLanguages,
+	RepositoryNotFoundError,
+	type RepositoryOverview,
 } from "../models/repository.ts";
 import {
 	mapRepositoryCommitActivity,
 	mapRepositoryCommitFrequency,
+	mapRepositoryContributors,
 	mapRepositoryHealth,
 	mapRepositoryLanguages,
 	mapRepositoryOverview,
 } from "./repository-mappers.ts";
 
-type GitHubRepositoryParams = {
-	owner: string;
-	repo: string;
-};
-
-export class RepositoryNotFoundError extends Error {
-	constructor(cause?: unknown) {
-		super("Repository not found", { cause });
-		this.name = "RepositoryNotFoundError";
-	}
-}
+export type RepositoryQuery<TResult> = (
+	owner: string,
+	repository: string,
+) => Promise<TResult>;
 
 export interface RepositoryService {
-	getOverview(owner: string, repository: string): Promise<RepositoryOverview>;
-	getLanguages(owner: string, repository: string): Promise<RepositoryLanguages>;
-	getCommitFrequency(
-		owner: string,
-		repository: string,
-	): Promise<RepositoryCommitFrequency>;
-	getCommitActivity(
-		owner: string,
-		repository: string,
-	): Promise<RepositoryCommitActivity>;
-	getHealth(owner: string, repository: string): Promise<RepositoryHealth>;
-}
-
-function isNotFoundError(error: unknown): boolean {
-	return error instanceof RequestError && error.status === 404;
+	getOverview: RepositoryQuery<RepositoryOverview>;
+	getLanguages: RepositoryQuery<RepositoryLanguages>;
+	getCommitFrequency: RepositoryQuery<RepositoryCommitFrequency>;
+	getCommitActivity: RepositoryQuery<RepositoryCommitActivity>;
+	getHealth: RepositoryQuery<RepositoryHealth>;
+	getContributors: RepositoryQuery<RepositoryContributors>;
 }
 
 async function fetchRepositoryData<T>(
@@ -54,7 +44,7 @@ async function fetchRepositoryData<T>(
 		const { data } = await request({ owner, repo: repository });
 		return data;
 	} catch (error) {
-		if (isNotFoundError(error)) {
+		if (isGitHubNotFoundError(error)) {
 			throw new RepositoryNotFoundError(error);
 		}
 
@@ -65,7 +55,7 @@ async function fetchRepositoryData<T>(
 function createRepositoryOperation<TData, TResult>(
 	request: (params: GitHubRepositoryParams) => Promise<{ data: TData }>,
 	mapData: (data: TData) => TResult,
-): (owner: string, repository: string) => Promise<TResult> {
+): RepositoryQuery<TResult> {
 	return async (owner, repository) => {
 		const data = await fetchRepositoryData(owner, repository, request);
 		return mapData(data);
@@ -97,6 +87,10 @@ export function createRepositoryService(
 		getHealth: createRepositoryOperation(
 			(params) => repos.getCommunityProfileMetrics(params),
 			mapRepositoryHealth,
+		),
+		getContributors: createRepositoryOperation(
+			(params) => repos.listContributors(params),
+			mapRepositoryContributors,
 		),
 	};
 }

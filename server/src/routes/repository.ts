@@ -17,14 +17,16 @@ const REPOSITORY_ROUTES: ReadonlyArray<{
 	{ path: "/commits/frequency", method: "getCommitFrequency" },
 	{ path: "/commits/activity", method: "getCommitActivity" },
 	{ path: "/health", method: "getHealth" },
+	{ path: "/contributors", method: "getContributors" },
 ];
 
 function createRepositoryHandler(
-	getResource: (owner: string, repository: string) => Promise<unknown>,
+	repositoryService: RepositoryService,
+	method: keyof RepositoryService,
 ): RequestHandler<RepositoryParams> {
 	return async (req, res) => {
 		const { owner, repository } = req.params;
-		const resource = await getResource(owner, repository);
+		const resource = await repositoryService[method](owner, repository);
 		res.json(resource);
 	};
 }
@@ -37,9 +39,7 @@ export function createRepositoryRouter(
 	for (const { path, method } of REPOSITORY_ROUTES) {
 		router.get(
 			`${REPOSITORY_BASE_PATH}${path}`,
-			createRepositoryHandler((owner, repository) =>
-				repositoryService[method](owner, repository),
-			),
+			createRepositoryHandler(repositoryService, method),
 		);
 	}
 

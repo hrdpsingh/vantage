@@ -1,10 +1,12 @@
-import type { GitHubClient } from "../config/github.ts";
+import type { GitHubReposEndpointData } from "../config/github.ts";
 import {
 	DAYS_OF_WEEK,
 	type DailyCommitFrequency,
 	HOURS_PER_DAY,
 	type RepositoryCommitActivity,
 	type RepositoryCommitFrequency,
+	type RepositoryContributor,
+	type RepositoryContributors,
 	type RepositoryHealth,
 	type RepositoryHealthCodeOfConduct,
 	type RepositoryHealthLicense,
@@ -13,14 +15,9 @@ import {
 	type WeeklyCommitActivity,
 } from "../models/repository.ts";
 import { calculatePercentage } from "../utilities/percentage.ts";
+import { unixSecondsToIsoString } from "../utilities/time.ts";
 
-const MILLISECONDS_PER_SECOND = 1000;
-
-type GitHubReposClient = GitHubClient["rest"]["repos"];
-
-type GitHubReposEndpointData<T extends keyof GitHubReposClient> = Awaited<
-	ReturnType<GitHubReposClient[T]>
->["data"];
+const MAX_TOP_CONTRIBUTORS = 10;
 
 export type GitHubRepository = GitHubReposEndpointData<"get">;
 export type GitHubRepositoryLanguages =
@@ -31,6 +28,12 @@ export type GitHubRepositoryCommitActivity =
 	GitHubReposEndpointData<"getCommitActivityStats">;
 export type GitHubRepositoryCommunityProfile =
 	GitHubReposEndpointData<"getCommunityProfileMetrics">;
+export type GitHubRepositoryContributors =
+	GitHubReposEndpointData<"listContributors">;
+
+type NamedGitHubContributor = GitHubRepositoryContributors[number] & {
+	login: string;
+};
 
 export function mapRepositoryOverview(
 	data: GitHubRepository,
@@ -77,20 +80,27 @@ export function mapRepositoryLanguages(
 	};
 }
 
-export function mapRepositoryCommitFrequency(
-	data: GitHubRepositoryPunchCard | undefined,
-): RepositoryCommitFrequency {
-	const days: DailyCommitFrequency[] = DAYS_OF_WEEK.map((day) => ({
+function createDailyCommitBuckets(): DailyCommitFrequency[] {
+	return DAYS_OF_WEEK.map((day) => ({
 		day,
 		hours: Array.from({ length: HOURS_PER_DAY }, () => 0),
 	}));
+}
 
+function isValidHour(hour: number): boolean {
+	return Number.isInteger(hour) && hour >= 0 && hour < HOURS_PER_DAY;
+}
+
+export function mapRepositoryCommitFrequency(
+	data: GitHubRepositoryPunchCard | undefined,
+): RepositoryCommitFrequency {
+	const days = createDailyCommitBuckets();
 	let totalCommits = 0;
 
 	if (Array.isArray(data)) {
 		for (const [day, hour, commits] of data) {
 			const dayBucket = days[day];
-			if (dayBucket && hour >= 0 && hour < HOURS_PER_DAY) {
+			if (dayBucket && isValidHour(hour)) {
 				dayBucket.hours[hour] += commits;
 				totalCommits += commits;
 			}
@@ -116,7 +126,7 @@ export function mapRepositoryCommitActivity(
 	const weeks: WeeklyCommitActivity[] = [...data]
 		.sort((a, b) => a.week - b.week)
 		.map((entry) => ({
-			week: new Date(entry.week * MILLISECONDS_PER_SECOND).toISOString(),
+			week: unixSecondsToIsoString(entry.week),
 			commits: entry.total,
 		}));
 
@@ -176,5 +186,37 @@ export function mapRepositoryHealth(
 			codeOfConduct: mapCodeOfConduct(files),
 			license: mapHealthLicense(files.license),
 		},
+	};
+}
+
+function hasContributorLogin(
+	contributor: GitHubRepositoryContributors[number],
+): contributor is NamedGitHubContributor {
+	return typeof contributor.login === "string" && contributor.login.length > 0;
+}
+
+export function mapRepositoryContributors(
+	data: GitHubRepositoryContributors | undefined,
+): RepositoryContributors {
+	if (!Array.isArray(data)) {
+		return {
+			contributors: [],
+		};
+	}
+
+	const contributors: RepositoryContributor[] = data
+		.filter(hasContributorLogin)
+		.sort((a, b) => b.contributions - a.contributions)
+		.slice(0, MAX_TOP_CONTRIBUTORS)
+		.map((contributor) => ({
+			username: contributor.login,
+			avatarUrl: contributor.avatar_url ?? null,
+			url: contributor.html_url ?? null,
+			type: contributor.type,
+			contributions: contributor.contributions,
+		}));
+
+	return {
+		contributors,
 	};
 }
