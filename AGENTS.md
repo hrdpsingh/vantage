@@ -65,12 +65,8 @@ Configure GitHub Actions
 ### Security
 
 - Find vulnerabilities
-- Classify as follows:
-  - Critical
-  - High
-  - Medium
-  - Low
-- Provide Given-When-Then scenarios to aid test design 
+- Isolate 1 that poses highest risk and ignore rest
+- Provide 1 Gherkin scenario to aid test design
 
 ## Stack
 
