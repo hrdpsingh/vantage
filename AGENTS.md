@@ -20,12 +20,13 @@ A website that generates informative dashboards for public repositories using th
 
 ## Commands
 
-Explain each command you run except the ones given below:
+Explain each command you run except the following:
 
 - `npm --prefix server run format`
 - `npm --prefix server run lint`
 - `npm --prefix server run typecheck`
 - `npm --prefix server run test`
+- `npm --prefix server run build`
 
 ## Tasks
 
@@ -33,17 +34,16 @@ Explain each command you run except the ones given below:
 - **Green:** Pass failing tests
 - **Refactor:** DRY, KISS, SOLID
 - **Audit:** Security, reliability, performance
-- **Fix:** Resolve specified issue
 - **Git:** Stage and commit changes
 
 ## Stack
 
 - Node.js
 - Express.js
+- Octokit
 - Vitest
 - Supertest
 - Mock Service Worker
-- Octokit
 
 ## Version Control
 
@@ -56,7 +56,7 @@ Explain each command you run except the ones given below:
 - Command chaining
 - Package installation
 - Directory creation
-- Unrelated exploration
+- Checking Git history
 
 ## Escalation
 
