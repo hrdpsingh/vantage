@@ -102,3 +102,42 @@ export function createRepositoryOverviewFixture(
 		...overrides,
 	};
 }
+
+export type GitHubRepositoryLanguagesFixture = Record<string, number>;
+
+export interface LanguageUsageFixture {
+	name: string;
+	bytes: number;
+	percentage: number;
+}
+
+export interface RepositoryLanguagesFixture {
+	totalBytes: number;
+	languages: LanguageUsageFixture[];
+}
+
+export function createGitHubRepositoryLanguagesFixture(
+	overrides?: GitHubRepositoryLanguagesFixture,
+): GitHubRepositoryLanguagesFixture {
+	return (
+		overrides ?? {
+			JavaScript: 20000,
+			TypeScript: 75000,
+			CSS: 5000,
+		}
+	);
+}
+
+export function createRepositoryLanguagesFixture(
+	overrides: Partial<RepositoryLanguagesFixture> = {},
+): RepositoryLanguagesFixture {
+	return {
+		totalBytes: 100000,
+		languages: [
+			{ name: "TypeScript", bytes: 75000, percentage: 75 },
+			{ name: "JavaScript", bytes: 20000, percentage: 20 },
+			{ name: "CSS", bytes: 5000, percentage: 5 },
+		],
+		...overrides,
+	};
+}
