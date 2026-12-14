@@ -12,5 +12,11 @@ export function createRepositoryRouter(
 		res.json(overview);
 	});
 
+	router.get("/:owner/:repository/languages", async (req, res) => {
+		const { owner, repository } = req.params;
+		const languages = await repositoryService.getLanguages(owner, repository);
+		res.json(languages);
+	});
+
 	return router;
 }

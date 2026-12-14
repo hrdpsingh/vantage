@@ -1,12 +1,20 @@
 import type { GitHubClient } from "../config/github.ts";
-import type { RepositoryOverview } from "../models/repository.ts";
+import type {
+	RepositoryLanguages,
+	RepositoryOverview,
+} from "../models/repository.ts";
 
 type GitHubRepository = Awaited<
 	ReturnType<GitHubClient["rest"]["repos"]["get"]>
 >["data"];
 
+type GitHubRepositoryLanguages = Awaited<
+	ReturnType<GitHubClient["rest"]["repos"]["listLanguages"]>
+>["data"];
+
 export interface RepositoryService {
 	getOverview(owner: string, repository: string): Promise<RepositoryOverview>;
+	getLanguages(owner: string, repository: string): Promise<RepositoryLanguages>;
 }
 
 function mapRepositoryOverview(data: GitHubRepository): RepositoryOverview {
@@ -34,6 +42,25 @@ function mapRepositoryOverview(data: GitHubRepository): RepositoryOverview {
 	};
 }
 
+function mapRepositoryLanguages(
+	data: GitHubRepositoryLanguages,
+): RepositoryLanguages {
+	const entries = Object.entries(data).sort(([, a], [, b]) => b - a);
+	const totalBytes = entries.reduce((sum, [, bytes]) => sum + bytes, 0);
+
+	const languages = entries.map(([name, bytes]) => ({
+		name,
+		bytes,
+		percentage:
+			totalBytes === 0 ? 0 : Math.round((bytes / totalBytes) * 10000) / 100,
+	}));
+
+	return {
+		totalBytes,
+		languages,
+	};
+}
+
 export function createRepositoryService(
 	githubClient: GitHubClient,
 ): RepositoryService {
@@ -45,6 +72,14 @@ export function createRepositoryService(
 			});
 
 			return mapRepositoryOverview(data);
+		},
+		async getLanguages(owner, repository) {
+			const { data } = await githubClient.rest.repos.listLanguages({
+				owner,
+				repo: repository,
+			});
+
+			return mapRepositoryLanguages(data);
 		},
 	};
 }

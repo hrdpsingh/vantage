@@ -20,3 +20,14 @@ export interface RepositoryOverview {
 	updatedAt: string;
 	pushedAt: string;
 }
+
+export interface LanguageUsage {
+	name: string;
+	bytes: number;
+	percentage: number;
+}
+
+export interface RepositoryLanguages {
+	totalBytes: number;
+	languages: LanguageUsage[];
+}
