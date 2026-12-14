@@ -132,6 +132,85 @@ export function createRepositoryLanguagesFixture(
 	};
 }
 
+const DAYS_OF_WEEK = [
+	"sunday",
+	"monday",
+	"tuesday",
+	"wednesday",
+	"thursday",
+	"friday",
+	"saturday",
+] as const;
+
+const HOURS_PER_DAY = 24;
+
+export type DayOfWeek = (typeof DAYS_OF_WEEK)[number];
+
+export type GitHubPunchCardEntry = [number, number, number];
+export type GitHubRepositoryPunchCardFixture = GitHubPunchCardEntry[];
+
+export interface DailyCommitFrequencyFixture {
+	day: DayOfWeek;
+	hours: number[];
+}
+
+export interface RepositoryCommitFrequencyFixture {
+	totalCommits: number;
+	days: DailyCommitFrequencyFixture[];
+}
+
+const DEFAULT_PUNCH_CARD_COUNTS: GitHubPunchCardEntry[] = [
+	[0, 9, 2],
+	[1, 14, 5],
+	[3, 10, 3],
+	[5, 17, 4],
+	[6, 23, 1],
+];
+
+export function createGitHubRepositoryPunchCardFixture(
+	entries: GitHubPunchCardEntry[] = DEFAULT_PUNCH_CARD_COUNTS,
+): GitHubRepositoryPunchCardFixture {
+	const counts = new Map<string, number>();
+
+	for (const [day, hour, commits] of entries) {
+		counts.set(`${day}:${hour}`, commits);
+	}
+
+	const punchCard: GitHubRepositoryPunchCardFixture = [];
+
+	for (let day = 0; day < DAYS_OF_WEEK.length; day += 1) {
+		for (let hour = 0; hour < HOURS_PER_DAY; hour += 1) {
+			punchCard.push([day, hour, counts.get(`${day}:${hour}`) ?? 0]);
+		}
+	}
+
+	return punchCard;
+}
+
+export function createRepositoryCommitFrequencyFixture(
+	entries: GitHubPunchCardEntry[] = DEFAULT_PUNCH_CARD_COUNTS,
+): RepositoryCommitFrequencyFixture {
+	const days: DailyCommitFrequencyFixture[] = DAYS_OF_WEEK.map((day) => ({
+		day,
+		hours: Array.from({ length: HOURS_PER_DAY }, () => 0),
+	}));
+
+	let totalCommits = 0;
+
+	for (const [day, hour, commits] of entries) {
+		const dayBucket = days[day];
+		if (dayBucket && hour >= 0 && hour < HOURS_PER_DAY) {
+			dayBucket.hours[hour] = commits;
+			totalCommits += commits;
+		}
+	}
+
+	return {
+		totalCommits,
+		days,
+	};
+}
+
 export interface GitHubNotFoundFixture {
 	message: string;
 	documentation_url: string;
