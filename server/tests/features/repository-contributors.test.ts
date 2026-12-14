@@ -2,6 +2,7 @@ import { describe, it } from "vitest";
 import {
 	createGitHubContributorFixture,
 	createGitHubRepositoryContributorsFixture,
+	createRepositoryContributorFixture,
 	createRepositoryContributorsFixture,
 } from "../fixtures/repository.ts";
 import { expectOkJsonResponse, getRepositoryEndpoint } from "../helpers/api.ts";
@@ -43,80 +44,30 @@ describe("GET /:owner/:repository/contributors", () => {
 			"/octocat/popular-repo/contributors",
 		);
 
+		const expectedTopTen: ReadonlyArray<readonly [number, number]> = [
+			[4, 140],
+			[9, 102],
+			[2, 85],
+			[12, 73],
+			[6, 64],
+			[8, 51],
+			[11, 38],
+			[5, 27],
+			[10, 19],
+			[1, 12],
+		];
+
 		expectOkJsonResponse(
 			response,
-			createRepositoryContributorsFixture([
-				{
-					username: "contributor-4",
-					avatarUrl: "https://avatars.githubusercontent.com/u/1003?v=4",
-					url: "https://github.com/contributor-4",
-					type: "User",
-					contributions: 140,
-				},
-				{
-					username: "contributor-9",
-					avatarUrl: "https://avatars.githubusercontent.com/u/1008?v=4",
-					url: "https://github.com/contributor-9",
-					type: "User",
-					contributions: 102,
-				},
-				{
-					username: "contributor-2",
-					avatarUrl: "https://avatars.githubusercontent.com/u/1001?v=4",
-					url: "https://github.com/contributor-2",
-					type: "User",
-					contributions: 85,
-				},
-				{
-					username: "contributor-12",
-					avatarUrl: "https://avatars.githubusercontent.com/u/1011?v=4",
-					url: "https://github.com/contributor-12",
-					type: "User",
-					contributions: 73,
-				},
-				{
-					username: "contributor-6",
-					avatarUrl: "https://avatars.githubusercontent.com/u/1005?v=4",
-					url: "https://github.com/contributor-6",
-					type: "User",
-					contributions: 64,
-				},
-				{
-					username: "contributor-8",
-					avatarUrl: "https://avatars.githubusercontent.com/u/1007?v=4",
-					url: "https://github.com/contributor-8",
-					type: "User",
-					contributions: 51,
-				},
-				{
-					username: "contributor-11",
-					avatarUrl: "https://avatars.githubusercontent.com/u/1010?v=4",
-					url: "https://github.com/contributor-11",
-					type: "User",
-					contributions: 38,
-				},
-				{
-					username: "contributor-5",
-					avatarUrl: "https://avatars.githubusercontent.com/u/1004?v=4",
-					url: "https://github.com/contributor-5",
-					type: "User",
-					contributions: 27,
-				},
-				{
-					username: "contributor-10",
-					avatarUrl: "https://avatars.githubusercontent.com/u/1009?v=4",
-					url: "https://github.com/contributor-10",
-					type: "User",
-					contributions: 19,
-				},
-				{
-					username: "contributor-1",
-					avatarUrl: "https://avatars.githubusercontent.com/u/1000?v=4",
-					url: "https://github.com/contributor-1",
-					type: "User",
-					contributions: 12,
-				},
-			]),
+			createRepositoryContributorsFixture(
+				expectedTopTen.map(([contributorNumber, contributions]) =>
+					createRepositoryContributorFixture({
+						username: `contributor-${contributorNumber}`,
+						id: 999 + contributorNumber,
+						contributions,
+					}),
+				),
+			),
 		);
 	});
 
@@ -140,13 +91,12 @@ describe("GET /:owner/:repository/contributors", () => {
 		expectOkJsonResponse(
 			response,
 			createRepositoryContributorsFixture([
-				{
+				createRepositoryContributorFixture({
 					username: "octocat",
 					avatarUrl: null,
 					url: null,
-					type: "User",
 					contributions: 25,
-				},
+				}),
 			]),
 		);
 	});

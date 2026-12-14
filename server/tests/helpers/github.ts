@@ -50,6 +50,18 @@ function mockGitHubRepositoryNoContent(fullName: string, path: string): void {
 	);
 }
 
+function createJsonMock<TBody extends JsonBodyType>(path: string) {
+	return (fullName: string, body: TBody): void => {
+		mockGitHubRepositoryJson(fullName, path, body);
+	};
+}
+
+function createNoContentMock(path: string) {
+	return (fullName: string): void => {
+		mockGitHubRepositoryNoContent(fullName, path);
+	};
+}
+
 export function mockGitHubRepository(
 	repository: GitHubRepositoryFixture,
 ): void {
@@ -60,77 +72,42 @@ export function mockGitHubRepository(
 	);
 }
 
-export function mockGitHubRepositoryLanguages(
-	fullName: string,
-	languages: GitHubRepositoryLanguagesFixture,
-): void {
-	mockGitHubRepositoryJson(
-		fullName,
+export const mockGitHubRepositoryLanguages =
+	createJsonMock<GitHubRepositoryLanguagesFixture>(
 		GITHUB_REPOSITORY_PATHS.languages,
-		languages,
 	);
-}
 
-export function mockGitHubRepositoryPunchCard(
-	fullName: string,
-	punchCard: GitHubRepositoryPunchCardFixture,
-): void {
-	mockGitHubRepositoryJson(
-		fullName,
+export const mockGitHubRepositoryPunchCard =
+	createJsonMock<GitHubRepositoryPunchCardFixture>(
 		GITHUB_REPOSITORY_PATHS.punchCard,
-		punchCard,
 	);
-}
 
-export function mockGitHubRepositoryPunchCardEmpty(fullName: string): void {
-	mockGitHubRepositoryNoContent(fullName, GITHUB_REPOSITORY_PATHS.punchCard);
-}
+export const mockGitHubRepositoryPunchCardEmpty = createNoContentMock(
+	GITHUB_REPOSITORY_PATHS.punchCard,
+);
 
-export function mockGitHubRepositoryCommitActivity(
-	fullName: string,
-	commitActivity: GitHubRepositoryCommitActivityFixture,
-): void {
-	mockGitHubRepositoryJson(
-		fullName,
-		GITHUB_REPOSITORY_PATHS.commitActivity,
-		commitActivity,
-	);
-}
-
-export function mockGitHubRepositoryCommitActivityEmpty(
-	fullName: string,
-): void {
-	mockGitHubRepositoryNoContent(
-		fullName,
+export const mockGitHubRepositoryCommitActivity =
+	createJsonMock<GitHubRepositoryCommitActivityFixture>(
 		GITHUB_REPOSITORY_PATHS.commitActivity,
 	);
-}
 
-export function mockGitHubRepositoryCommunityProfile(
-	fullName: string,
-	communityProfile: GitHubRepositoryCommunityProfileFixture,
-): void {
-	mockGitHubRepositoryJson(
-		fullName,
+export const mockGitHubRepositoryCommitActivityEmpty = createNoContentMock(
+	GITHUB_REPOSITORY_PATHS.commitActivity,
+);
+
+export const mockGitHubRepositoryCommunityProfile =
+	createJsonMock<GitHubRepositoryCommunityProfileFixture>(
 		GITHUB_REPOSITORY_PATHS.communityProfile,
-		communityProfile,
 	);
-}
 
-export function mockGitHubRepositoryContributors(
-	fullName: string,
-	contributors: GitHubRepositoryContributorsFixture,
-): void {
-	mockGitHubRepositoryJson(
-		fullName,
+export const mockGitHubRepositoryContributors =
+	createJsonMock<GitHubRepositoryContributorsFixture>(
 		GITHUB_REPOSITORY_PATHS.contributors,
-		contributors,
 	);
-}
 
-export function mockGitHubRepositoryContributorsEmpty(fullName: string): void {
-	mockGitHubRepositoryNoContent(fullName, GITHUB_REPOSITORY_PATHS.contributors);
-}
+export const mockGitHubRepositoryContributorsEmpty = createNoContentMock(
+	GITHUB_REPOSITORY_PATHS.contributors,
+);
 
 export function mockGitHubRepositoryNotFound(
 	fullName: string,

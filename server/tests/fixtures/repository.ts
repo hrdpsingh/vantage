@@ -349,6 +349,11 @@ export interface GitHubRepositoryCommunityProfileOverrides
 	files?: Partial<GitHubRepositoryCommunityProfileFilesFixture>;
 }
 
+const DEFAULT_CODE_OF_CONDUCT = {
+	key: "contributor_covenant",
+	name: "Contributor Covenant",
+} as const;
+
 const COMMUNITY_HEALTH_PATHS = {
 	codeOfConduct: "CODE_OF_CONDUCT.md",
 	license: "LICENSE",
@@ -382,8 +387,8 @@ export function createGitHubRepositoryCommunityProfileFixture(
 		documentation: DEFAULT_REPOSITORY.homepage,
 		files: {
 			code_of_conduct: {
-				key: "contributor_covenant",
-				name: "Contributor Covenant",
+				key: DEFAULT_CODE_OF_CONDUCT.key,
+				name: DEFAULT_CODE_OF_CONDUCT.name,
 				url: `${DEFAULT_REPOSITORY.apiUrl}/community/code_of_conduct`,
 				html_url: buildDefaultBlobUrl(COMMUNITY_HEALTH_PATHS.codeOfConduct),
 			},
@@ -438,7 +443,7 @@ export function createRepositoryHealthFixture(
 				COMMUNITY_HEALTH_PATHS.pullRequestTemplate,
 			),
 			codeOfConduct: {
-				name: "Contributor Covenant",
+				name: DEFAULT_CODE_OF_CONDUCT.name,
 				url: buildDefaultBlobUrl(COMMUNITY_HEALTH_PATHS.codeOfConduct),
 			},
 			license: {
@@ -467,6 +472,8 @@ export interface GitHubContributorFixture {
 
 export type GitHubRepositoryContributorsFixture = GitHubContributorFixture[];
 
+const DEFAULT_CONTRIBUTIONS = 120;
+
 export function createGitHubContributorFixture(
 	overrides: Partial<GitHubContributorFixture> = {},
 ): GitHubContributorFixture {
@@ -483,8 +490,24 @@ export function createGitHubContributorFixture(
 		html_url: buildGitHubProfileUrl(login),
 		type: "User",
 		site_admin: false,
-		contributions: 120,
+		contributions: DEFAULT_CONTRIBUTIONS,
 		...overrides,
+	};
+}
+
+export function createRepositoryContributorFixture(
+	overrides: Partial<RepositoryContributor> & { id?: number } = {},
+): RepositoryContributor {
+	const { id = DEFAULT_OWNER.id, ...rest } = overrides;
+	const username = rest.username ?? DEFAULT_OWNER.login;
+
+	return {
+		username,
+		avatarUrl: buildGitHubAvatarUrl(id),
+		url: buildGitHubProfileUrl(username),
+		type: "User",
+		contributions: DEFAULT_CONTRIBUTIONS,
+		...rest,
 	};
 }
 
@@ -500,7 +523,7 @@ const DEFAULT_CONTRIBUTOR_SEEDS: readonly ContributorSeed[] = [
 		login: DEFAULT_OWNER.login,
 		id: DEFAULT_OWNER.id,
 		type: "User",
-		contributions: 120,
+		contributions: DEFAULT_CONTRIBUTIONS,
 	},
 	{
 		login: "hubot",
@@ -520,13 +543,14 @@ const DEFAULT_GITHUB_CONTRIBUTORS: GitHubRepositoryContributorsFixture =
 	DEFAULT_CONTRIBUTOR_SEEDS.map((seed) => createGitHubContributorFixture(seed));
 
 const DEFAULT_REPOSITORY_CONTRIBUTORS: RepositoryContributor[] =
-	DEFAULT_CONTRIBUTOR_SEEDS.map((seed) => ({
-		username: seed.login,
-		avatarUrl: buildGitHubAvatarUrl(seed.id),
-		url: buildGitHubProfileUrl(seed.login),
-		type: seed.type,
-		contributions: seed.contributions,
-	}));
+	DEFAULT_CONTRIBUTOR_SEEDS.map(({ login, id, type, contributions }) =>
+		createRepositoryContributorFixture({
+			username: login,
+			id,
+			type,
+			contributions,
+		}),
+	);
 
 export function createGitHubRepositoryContributorsFixture(
 	contributors: GitHubRepositoryContributorsFixture = DEFAULT_GITHUB_CONTRIBUTORS,
