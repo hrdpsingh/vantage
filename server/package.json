@@ -4,7 +4,7 @@
 	"type": "module",
 	"main": "src/index.ts",
 	"scripts": {
-		"format": "biome format --write",
+		"format": "biome format",
 		"lint": "biome lint",
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run",
