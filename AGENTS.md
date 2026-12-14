@@ -33,12 +33,44 @@ Explain each command you run except the following:
 
 ## Tasks
 
-- **Red:** Write failing tests
-- **Green:** Pass failing tests
-- **Refactor:** Apply DRY, KISS, and SOLID
-- **Audit:** Inspect security, reliability, and performance
-- **Git:** Stage and commit changes
-- **CI:** Configure GitHub Actions
+### Red
+
+- Write failing tests
+- Tests must fail for the right reasons
+
+### Green
+
+- Pass failing tests
+- Write minimal code to pass tests
+
+### Refactor
+
+Apply following principles:
+
+- DRY
+- KISS
+- SOLID
+
+### Git
+
+- Stage and commit changes
+- Follow Conventional Commits
+- Group changes by type
+- Declare co-authorship with `--trailer`
+
+### CI
+
+Configure GitHub Actions
+
+### Security
+
+- Find vulnerabilities
+- Classify as follows:
+  - Critical
+  - High
+  - Medium
+  - Low
+- Provide Given-When-Then scenarios to aid test design 
 
 ## Stack
 
@@ -48,12 +80,6 @@ Explain each command you run except the following:
 - Vitest
 - Supertest
 - Mock Service Worker
-
-## Version Control
-
-- Follow Conventional Commits
-- Group changes by type
-- Use `--trailer` to declare yourself as co-author
 
 ## Forbidden
 
