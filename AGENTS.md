@@ -71,3 +71,4 @@ Stop and inform in following scenarios:
 - Contradiction
 - Package needed
 - Issue spotted
+- New directory recommended
