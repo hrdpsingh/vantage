@@ -1,4 +1,7 @@
-import type { RepositoryOverview } from "../../src/models/repository.ts";
+import type {
+	RepositoryLanguages,
+	RepositoryOverview,
+} from "../../src/models/repository.ts";
 
 export interface GitHubRepositoryFixture {
 	id: number;
@@ -105,32 +108,19 @@ export function createRepositoryOverviewFixture(
 
 export type GitHubRepositoryLanguagesFixture = Record<string, number>;
 
-export interface LanguageUsageFixture {
-	name: string;
-	bytes: number;
-	percentage: number;
-}
-
-export interface RepositoryLanguagesFixture {
-	totalBytes: number;
-	languages: LanguageUsageFixture[];
-}
-
 export function createGitHubRepositoryLanguagesFixture(
-	overrides?: GitHubRepositoryLanguagesFixture,
+	languages: GitHubRepositoryLanguagesFixture = {
+		JavaScript: 20000,
+		TypeScript: 75000,
+		CSS: 5000,
+	},
 ): GitHubRepositoryLanguagesFixture {
-	return (
-		overrides ?? {
-			JavaScript: 20000,
-			TypeScript: 75000,
-			CSS: 5000,
-		}
-	);
+	return { ...languages };
 }
 
 export function createRepositoryLanguagesFixture(
-	overrides: Partial<RepositoryLanguagesFixture> = {},
-): RepositoryLanguagesFixture {
+	overrides: Partial<RepositoryLanguages> = {},
+): RepositoryLanguages {
 	return {
 		totalBytes: 100000,
 		languages: [
