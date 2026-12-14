@@ -1,0 +1,180 @@
+import type { GitHubClient } from "../config/github.ts";
+import {
+	DAYS_OF_WEEK,
+	type DailyCommitFrequency,
+	HOURS_PER_DAY,
+	type RepositoryCommitActivity,
+	type RepositoryCommitFrequency,
+	type RepositoryHealth,
+	type RepositoryHealthCodeOfConduct,
+	type RepositoryHealthLicense,
+	type RepositoryLanguages,
+	type RepositoryOverview,
+	type WeeklyCommitActivity,
+} from "../models/repository.ts";
+import { calculatePercentage } from "../utilities/percentage.ts";
+
+const MILLISECONDS_PER_SECOND = 1000;
+
+type GitHubReposClient = GitHubClient["rest"]["repos"];
+
+type GitHubReposEndpointData<T extends keyof GitHubReposClient> = Awaited<
+	ReturnType<GitHubReposClient[T]>
+>["data"];
+
+export type GitHubRepository = GitHubReposEndpointData<"get">;
+export type GitHubRepositoryLanguages =
+	GitHubReposEndpointData<"listLanguages">;
+export type GitHubRepositoryPunchCard =
+	GitHubReposEndpointData<"getPunchCardStats">;
+export type GitHubRepositoryCommitActivity =
+	GitHubReposEndpointData<"getCommitActivityStats">;
+export type GitHubRepositoryCommunityProfile =
+	GitHubReposEndpointData<"getCommunityProfileMetrics">;
+
+export function mapRepositoryOverview(
+	data: GitHubRepository,
+): RepositoryOverview {
+	return {
+		name: data.name,
+		fullName: data.full_name,
+		owner: data.owner.login,
+		ownerAvatarUrl: data.owner.avatar_url,
+		description: data.description ?? null,
+		url: data.html_url,
+		homepage: data.homepage || null,
+		language: data.language ?? null,
+		topics: data.topics ?? [],
+		license: data.license?.name ?? null,
+		defaultBranch: data.default_branch,
+		stars: data.stargazers_count,
+		forks: data.forks_count,
+		watchers: data.subscribers_count,
+		openIssues: data.open_issues_count,
+		isArchived: data.archived,
+		isFork: data.fork,
+		createdAt: data.created_at,
+		updatedAt: data.updated_at,
+		pushedAt: data.pushed_at,
+	};
+}
+
+export function mapRepositoryLanguages(
+	data: GitHubRepositoryLanguages,
+): RepositoryLanguages {
+	const entries = Object.entries(data).sort(([, a], [, b]) => b - a);
+	const totalBytes = entries.reduce((sum, [, bytes]) => sum + bytes, 0);
+
+	const languages = entries.map(([name, bytes]) => ({
+		name,
+		bytes,
+		percentage: calculatePercentage(bytes, totalBytes),
+	}));
+
+	return {
+		totalBytes,
+		languages,
+	};
+}
+
+export function mapRepositoryCommitFrequency(
+	data: GitHubRepositoryPunchCard | undefined,
+): RepositoryCommitFrequency {
+	const days: DailyCommitFrequency[] = DAYS_OF_WEEK.map((day) => ({
+		day,
+		hours: Array.from({ length: HOURS_PER_DAY }, () => 0),
+	}));
+
+	let totalCommits = 0;
+
+	if (Array.isArray(data)) {
+		for (const [day, hour, commits] of data) {
+			const dayBucket = days[day];
+			if (dayBucket && hour >= 0 && hour < HOURS_PER_DAY) {
+				dayBucket.hours[hour] += commits;
+				totalCommits += commits;
+			}
+		}
+	}
+
+	return {
+		totalCommits,
+		days,
+	};
+}
+
+export function mapRepositoryCommitActivity(
+	data: GitHubRepositoryCommitActivity | undefined,
+): RepositoryCommitActivity {
+	if (!Array.isArray(data)) {
+		return {
+			totalCommits: 0,
+			weeks: [],
+		};
+	}
+
+	const weeks: WeeklyCommitActivity[] = [...data]
+		.sort((a, b) => a.week - b.week)
+		.map((entry) => ({
+			week: new Date(entry.week * MILLISECONDS_PER_SECOND).toISOString(),
+			commits: entry.total,
+		}));
+
+	const totalCommits = weeks.reduce((sum, entry) => sum + entry.commits, 0);
+
+	return {
+		totalCommits,
+		weeks,
+	};
+}
+
+function mapCodeOfConduct(
+	files: GitHubRepositoryCommunityProfile["files"],
+): RepositoryHealthCodeOfConduct | null {
+	if (!files.code_of_conduct) {
+		return null;
+	}
+
+	return {
+		name: files.code_of_conduct.name,
+		url:
+			files.code_of_conduct.html_url ??
+			files.code_of_conduct_file?.html_url ??
+			null,
+	};
+}
+
+function mapHealthLicense(
+	license: GitHubRepositoryCommunityProfile["files"]["license"],
+): RepositoryHealthLicense | null {
+	if (!license) {
+		return null;
+	}
+
+	return {
+		name: license.name,
+		spdxId: license.spdx_id ?? null,
+		url: license.html_url ?? null,
+	};
+}
+
+export function mapRepositoryHealth(
+	data: GitHubRepositoryCommunityProfile,
+): RepositoryHealth {
+	const { files } = data;
+
+	return {
+		healthPercentage: data.health_percentage,
+		description: data.description ?? null,
+		documentation: data.documentation ?? null,
+		updatedAt: data.updated_at ?? null,
+		files: {
+			readme: files.readme?.html_url ?? null,
+			contributing: files.contributing?.html_url ?? null,
+			issueTemplate: files.issue_template?.html_url ?? null,
+			pullRequestTemplate: files.pull_request_template?.html_url ?? null,
+			codeOfConduct: mapCodeOfConduct(files),
+			license: mapHealthLicense(files.license),
+		},
+	};
+}

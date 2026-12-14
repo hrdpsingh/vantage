@@ -56,6 +56,16 @@ export interface RepositoryCommitFrequency {
 	days: DailyCommitFrequency[];
 }
 
+export interface WeeklyCommitActivity {
+	week: string;
+	commits: number;
+}
+
+export interface RepositoryCommitActivity {
+	totalCommits: number;
+	weeks: WeeklyCommitActivity[];
+}
+
 export interface RepositoryHealthCodeOfConduct {
 	name: string;
 	url: string | null;

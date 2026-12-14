@@ -6,8 +6,21 @@ interface RepositoryParams {
 	repository: string;
 }
 
-function createRepositoryHandler<T>(
-	getResource: (owner: string, repository: string) => Promise<T>,
+const REPOSITORY_BASE_PATH = "/:owner/:repository";
+
+const REPOSITORY_ROUTES: ReadonlyArray<{
+	path: string;
+	method: keyof RepositoryService;
+}> = [
+	{ path: "/overview", method: "getOverview" },
+	{ path: "/languages", method: "getLanguages" },
+	{ path: "/commits/frequency", method: "getCommitFrequency" },
+	{ path: "/commits/activity", method: "getCommitActivity" },
+	{ path: "/health", method: "getHealth" },
+];
+
+function createRepositoryHandler(
+	getResource: (owner: string, repository: string) => Promise<unknown>,
 ): RequestHandler<RepositoryParams> {
 	return async (req, res) => {
 		const { owner, repository } = req.params;
@@ -21,33 +34,14 @@ export function createRepositoryRouter(
 ): Router {
 	const router = Router();
 
-	router.get(
-		"/:owner/:repository/overview",
-		createRepositoryHandler((owner, repository) =>
-			repositoryService.getOverview(owner, repository),
-		),
-	);
-
-	router.get(
-		"/:owner/:repository/languages",
-		createRepositoryHandler((owner, repository) =>
-			repositoryService.getLanguages(owner, repository),
-		),
-	);
-
-	router.get(
-		"/:owner/:repository/commits/frequency",
-		createRepositoryHandler((owner, repository) =>
-			repositoryService.getCommitFrequency(owner, repository),
-		),
-	);
-
-	router.get(
-		"/:owner/:repository/health",
-		createRepositoryHandler((owner, repository) =>
-			repositoryService.getHealth(owner, repository),
-		),
-	);
+	for (const { path, method } of REPOSITORY_ROUTES) {
+		router.get(
+			`${REPOSITORY_BASE_PATH}${path}`,
+			createRepositoryHandler((owner, repository) =>
+				repositoryService[method](owner, repository),
+			),
+		);
+	}
 
 	return router;
 }
