@@ -5,6 +5,8 @@ A website that generates informative dashboards for public repositories using th
 ## Structure
 
 ```
+./.github
+./.github/workflows
 ./server
 ./server/src
 ./server/src/config
@@ -36,6 +38,7 @@ Explain each command you run except the following:
 - **Refactor:** Apply DRY, KISS, and SOLID
 - **Audit:** Inspect security, reliability, and performance
 - **Git:** Stage and commit changes
+- **CI:** Configure GitHub Actions
 
 ## Stack
 
@@ -58,6 +61,7 @@ Explain each command you run except the following:
 - Package installation
 - Directory creation
 - Checking Git history
+- Environment probing
 
 ## Escalation
 
