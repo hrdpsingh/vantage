@@ -1,26 +1,27 @@
-import request from "supertest";
-import { describe, expect, it } from "vitest";
-import { createApp } from "../../src/app.ts";
+import { describe, it } from "vitest";
 import {
 	createGitHubRepositoryFixture,
 	createRepositoryOverviewFixture,
 } from "../fixtures/repository.ts";
+import {
+	expectOkJsonResponse,
+	expectRepositoryNotFoundResponse,
+	getRepositoryEndpoint,
+} from "../helpers/api.ts";
 import {
 	mockGitHubRepository,
 	mockGitHubRepositoryNotFound,
 } from "../helpers/github.ts";
 
 describe("GET /:owner/:repository/overview", () => {
-	const app = createApp();
-
 	it("returns a high-level overview when a valid owner and repository are provided", async () => {
 		mockGitHubRepository(createGitHubRepositoryFixture());
 
-		const response = await request(app).get("/octocat/hello-world/overview");
+		const response = await getRepositoryEndpoint(
+			"/octocat/hello-world/overview",
+		);
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(createRepositoryOverviewFixture());
+		expectOkJsonResponse(response, createRepositoryOverviewFixture());
 	});
 
 	it("returns null for unset optional repository fields", async () => {
@@ -39,11 +40,12 @@ describe("GET /:owner/:repository/overview", () => {
 			}),
 		);
 
-		const response = await request(app).get("/octocat/minimal-repo/overview");
+		const response = await getRepositoryEndpoint(
+			"/octocat/minimal-repo/overview",
+		);
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(
+		expectOkJsonResponse(
+			response,
 			createRepositoryOverviewFixture({
 				name: "minimal-repo",
 				fullName: "octocat/minimal-repo",
@@ -62,12 +64,10 @@ describe("GET /:owner/:repository/overview", () => {
 	it("responds with repository not found when an incorrect owner and repository are provided", async () => {
 		mockGitHubRepositoryNotFound("unknown-owner/unknown-repo");
 
-		const response = await request(app).get(
+		const response = await getRepositoryEndpoint(
 			"/unknown-owner/unknown-repo/overview",
 		);
 
-		expect(response.status).toBe(404);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual({ error: "Repository not found" });
+		expectRepositoryNotFoundResponse(response);
 	});
 });

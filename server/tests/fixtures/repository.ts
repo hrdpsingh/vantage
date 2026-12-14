@@ -4,11 +4,61 @@ import {
 	HOURS_PER_DAY,
 	type RepositoryCommitActivity,
 	type RepositoryCommitFrequency,
+	type RepositoryContributor,
+	type RepositoryContributors,
 	type RepositoryHealth,
 	type RepositoryHealthFiles,
 	type RepositoryLanguages,
 	type RepositoryOverview,
 } from "../../src/models/repository.ts";
+import {
+	MILLISECONDS_PER_SECOND,
+	unixSecondsToIsoString,
+} from "../../src/utilities/time.ts";
+
+function buildGitHubAvatarUrl(userId: number): string {
+	return `https://avatars.githubusercontent.com/u/${userId}?v=4`;
+}
+
+function buildGitHubProfileUrl(login: string): string {
+	return `https://github.com/${login}`;
+}
+
+const DEFAULT_OWNER = {
+	login: "octocat",
+	id: 583231,
+	avatarUrl: buildGitHubAvatarUrl(583231),
+	url: buildGitHubProfileUrl("octocat"),
+} as const;
+
+const DEFAULT_REPOSITORY = {
+	id: 1296269,
+	nodeId: "MDEwOlJlcG9zaXRvcnkxMjk2MjY5",
+	name: "hello-world",
+	fullName: "octocat/hello-world",
+	description: "My first repository on GitHub!",
+	url: "https://github.com/octocat/hello-world",
+	homepage: "https://octocat.github.io/hello-world",
+	apiUrl: "https://api.github.com/repos/octocat/hello-world",
+	blobUrl: "https://github.com/octocat/hello-world/blob/main",
+	language: "TypeScript",
+	topics: ["dashboard", "github"],
+	license: {
+		key: "mit",
+		name: "MIT License",
+		spdxId: "MIT",
+		apiUrl: "https://api.github.com/licenses/mit",
+		nodeId: "MDc6TGljZW5zZW1pdA==",
+	},
+	defaultBranch: "main",
+	stars: 1200,
+	forks: 340,
+	watchers: 85,
+	openIssues: 12,
+	createdAt: "2020-01-15T10:30:00Z",
+	updatedAt: "2026-12-01T14:20:00Z",
+	pushedAt: "2026-12-10T09:45:00Z",
+} as const;
 
 export interface GitHubRepositoryFixture {
 	id: number;
@@ -49,38 +99,38 @@ export function createGitHubRepositoryFixture(
 	overrides: Partial<GitHubRepositoryFixture> = {},
 ): GitHubRepositoryFixture {
 	return {
-		id: 1296269,
-		node_id: "MDEwOlJlcG9zaXRvcnkxMjk2MjY5",
-		name: "hello-world",
-		full_name: "octocat/hello-world",
+		id: DEFAULT_REPOSITORY.id,
+		node_id: DEFAULT_REPOSITORY.nodeId,
+		name: DEFAULT_REPOSITORY.name,
+		full_name: DEFAULT_REPOSITORY.fullName,
 		private: false,
 		owner: {
-			login: "octocat",
-			id: 583231,
-			avatar_url: "https://avatars.githubusercontent.com/u/583231?v=4",
-			html_url: "https://github.com/octocat",
+			login: DEFAULT_OWNER.login,
+			id: DEFAULT_OWNER.id,
+			avatar_url: DEFAULT_OWNER.avatarUrl,
+			html_url: DEFAULT_OWNER.url,
 		},
-		html_url: "https://github.com/octocat/hello-world",
-		description: "My first repository on GitHub!",
+		html_url: DEFAULT_REPOSITORY.url,
+		description: DEFAULT_REPOSITORY.description,
 		fork: false,
-		homepage: "https://octocat.github.io/hello-world",
-		stargazers_count: 1200,
-		watchers_count: 1200,
-		subscribers_count: 85,
-		forks_count: 340,
-		open_issues_count: 12,
-		language: "TypeScript",
-		topics: ["dashboard", "github"],
+		homepage: DEFAULT_REPOSITORY.homepage,
+		stargazers_count: DEFAULT_REPOSITORY.stars,
+		watchers_count: DEFAULT_REPOSITORY.stars,
+		subscribers_count: DEFAULT_REPOSITORY.watchers,
+		forks_count: DEFAULT_REPOSITORY.forks,
+		open_issues_count: DEFAULT_REPOSITORY.openIssues,
+		language: DEFAULT_REPOSITORY.language,
+		topics: [...DEFAULT_REPOSITORY.topics],
 		license: {
-			key: "mit",
-			name: "MIT License",
-			spdx_id: "MIT",
+			key: DEFAULT_REPOSITORY.license.key,
+			name: DEFAULT_REPOSITORY.license.name,
+			spdx_id: DEFAULT_REPOSITORY.license.spdxId,
 		},
-		default_branch: "main",
+		default_branch: DEFAULT_REPOSITORY.defaultBranch,
 		archived: false,
-		created_at: "2020-01-15T10:30:00Z",
-		updated_at: "2026-12-01T14:20:00Z",
-		pushed_at: "2026-12-10T09:45:00Z",
+		created_at: DEFAULT_REPOSITORY.createdAt,
+		updated_at: DEFAULT_REPOSITORY.updatedAt,
+		pushed_at: DEFAULT_REPOSITORY.pushedAt,
 		...overrides,
 	};
 }
@@ -89,26 +139,26 @@ export function createRepositoryOverviewFixture(
 	overrides: Partial<RepositoryOverview> = {},
 ): RepositoryOverview {
 	return {
-		name: "hello-world",
-		fullName: "octocat/hello-world",
-		owner: "octocat",
-		ownerAvatarUrl: "https://avatars.githubusercontent.com/u/583231?v=4",
-		description: "My first repository on GitHub!",
-		url: "https://github.com/octocat/hello-world",
-		homepage: "https://octocat.github.io/hello-world",
-		language: "TypeScript",
-		topics: ["dashboard", "github"],
-		license: "MIT License",
-		defaultBranch: "main",
-		stars: 1200,
-		forks: 340,
-		watchers: 85,
-		openIssues: 12,
+		name: DEFAULT_REPOSITORY.name,
+		fullName: DEFAULT_REPOSITORY.fullName,
+		owner: DEFAULT_OWNER.login,
+		ownerAvatarUrl: DEFAULT_OWNER.avatarUrl,
+		description: DEFAULT_REPOSITORY.description,
+		url: DEFAULT_REPOSITORY.url,
+		homepage: DEFAULT_REPOSITORY.homepage,
+		language: DEFAULT_REPOSITORY.language,
+		topics: [...DEFAULT_REPOSITORY.topics],
+		license: DEFAULT_REPOSITORY.license.name,
+		defaultBranch: DEFAULT_REPOSITORY.defaultBranch,
+		stars: DEFAULT_REPOSITORY.stars,
+		forks: DEFAULT_REPOSITORY.forks,
+		watchers: DEFAULT_REPOSITORY.watchers,
+		openIssues: DEFAULT_REPOSITORY.openIssues,
 		isArchived: false,
 		isFork: false,
-		createdAt: "2020-01-15T10:30:00Z",
-		updatedAt: "2026-12-01T14:20:00Z",
-		pushedAt: "2026-12-10T09:45:00Z",
+		createdAt: DEFAULT_REPOSITORY.createdAt,
+		updatedAt: DEFAULT_REPOSITORY.updatedAt,
+		pushedAt: DEFAULT_REPOSITORY.pushedAt,
 		...overrides,
 	};
 }
@@ -203,7 +253,6 @@ export interface GitHubCommitActivityEntryFixture {
 export type GitHubRepositoryCommitActivityFixture =
 	GitHubCommitActivityEntryFixture[];
 
-const MILLISECONDS_PER_SECOND = 1000;
 const WEEKS_PER_YEAR = 52;
 const SECONDS_PER_WEEK = 7 * 24 * 60 * 60;
 const FIRST_COMMIT_ACTIVITY_WEEK =
@@ -244,7 +293,7 @@ export function createRepositoryCommitActivityFixture(
 	entries: GitHubRepositoryCommitActivityFixture = createDefaultCommitActivityEntries(),
 ): RepositoryCommitActivity {
 	const weeks = entries.map((entry) => ({
-		week: new Date(entry.week * MILLISECONDS_PER_SECOND).toISOString(),
+		week: unixSecondsToIsoString(entry.week),
 		commits: entry.total,
 	}));
 	const totalCommits = weeks.reduce((sum, entry) => sum + entry.commits, 0);
@@ -300,16 +349,25 @@ export interface GitHubRepositoryCommunityProfileOverrides
 	files?: Partial<GitHubRepositoryCommunityProfileFilesFixture>;
 }
 
-const DEFAULT_REPO_API_URL = "https://api.github.com/repos/octocat/hello-world";
-const DEFAULT_REPO_BLOB_URL =
-	"https://github.com/octocat/hello-world/blob/main";
+const COMMUNITY_HEALTH_PATHS = {
+	codeOfConduct: "CODE_OF_CONDUCT.md",
+	license: "LICENSE",
+	contributing: "CONTRIBUTING.md",
+	readme: "README.md",
+	issueTemplate: ".github/ISSUE_TEMPLATE.md",
+	pullRequestTemplate: ".github/PULL_REQUEST_TEMPLATE.md",
+} as const;
+
+function buildDefaultBlobUrl(path: string): string {
+	return `${DEFAULT_REPOSITORY.blobUrl}/${path}`;
+}
 
 function createCommunityHealthFileFixture(
 	path: string,
 ): GitHubCommunityHealthFileFixture {
 	return {
-		url: `${DEFAULT_REPO_API_URL}/contents/${path}`,
-		html_url: `${DEFAULT_REPO_BLOB_URL}/${path}`,
+		url: `${DEFAULT_REPOSITORY.apiUrl}/contents/${path}`,
+		html_url: buildDefaultBlobUrl(path),
 	};
 }
 
@@ -320,36 +378,39 @@ export function createGitHubRepositoryCommunityProfileFixture(
 
 	return {
 		health_percentage: 100,
-		description: "My first repository on GitHub!",
-		documentation: "https://octocat.github.io/hello-world",
+		description: DEFAULT_REPOSITORY.description,
+		documentation: DEFAULT_REPOSITORY.homepage,
 		files: {
 			code_of_conduct: {
 				key: "contributor_covenant",
 				name: "Contributor Covenant",
-				url: `${DEFAULT_REPO_API_URL}/community/code_of_conduct`,
-				html_url: `${DEFAULT_REPO_BLOB_URL}/CODE_OF_CONDUCT.md`,
+				url: `${DEFAULT_REPOSITORY.apiUrl}/community/code_of_conduct`,
+				html_url: buildDefaultBlobUrl(COMMUNITY_HEALTH_PATHS.codeOfConduct),
 			},
-			code_of_conduct_file:
-				createCommunityHealthFileFixture("CODE_OF_CONDUCT.md"),
+			code_of_conduct_file: createCommunityHealthFileFixture(
+				COMMUNITY_HEALTH_PATHS.codeOfConduct,
+			),
 			license: {
-				key: "mit",
-				name: "MIT License",
-				spdx_id: "MIT",
-				url: "https://api.github.com/licenses/mit",
-				node_id: "MDc6TGljZW5zZW1pdA==",
-				html_url: `${DEFAULT_REPO_BLOB_URL}/LICENSE`,
+				key: DEFAULT_REPOSITORY.license.key,
+				name: DEFAULT_REPOSITORY.license.name,
+				spdx_id: DEFAULT_REPOSITORY.license.spdxId,
+				url: DEFAULT_REPOSITORY.license.apiUrl,
+				node_id: DEFAULT_REPOSITORY.license.nodeId,
+				html_url: buildDefaultBlobUrl(COMMUNITY_HEALTH_PATHS.license),
 			},
-			contributing: createCommunityHealthFileFixture("CONTRIBUTING.md"),
-			readme: createCommunityHealthFileFixture("README.md"),
+			contributing: createCommunityHealthFileFixture(
+				COMMUNITY_HEALTH_PATHS.contributing,
+			),
+			readme: createCommunityHealthFileFixture(COMMUNITY_HEALTH_PATHS.readme),
 			issue_template: createCommunityHealthFileFixture(
-				".github/ISSUE_TEMPLATE.md",
+				COMMUNITY_HEALTH_PATHS.issueTemplate,
 			),
 			pull_request_template: createCommunityHealthFileFixture(
-				".github/PULL_REQUEST_TEMPLATE.md",
+				COMMUNITY_HEALTH_PATHS.pullRequestTemplate,
 			),
 			...files,
 		},
-		updated_at: "2026-12-01T14:20:00Z",
+		updated_at: DEFAULT_REPOSITORY.updatedAt,
 		...rest,
 	};
 }
@@ -366,22 +427,24 @@ export function createRepositoryHealthFixture(
 
 	return {
 		healthPercentage: 100,
-		description: "My first repository on GitHub!",
-		documentation: "https://octocat.github.io/hello-world",
-		updatedAt: "2026-12-01T14:20:00Z",
+		description: DEFAULT_REPOSITORY.description,
+		documentation: DEFAULT_REPOSITORY.homepage,
+		updatedAt: DEFAULT_REPOSITORY.updatedAt,
 		files: {
-			readme: `${DEFAULT_REPO_BLOB_URL}/README.md`,
-			contributing: `${DEFAULT_REPO_BLOB_URL}/CONTRIBUTING.md`,
-			issueTemplate: `${DEFAULT_REPO_BLOB_URL}/.github/ISSUE_TEMPLATE.md`,
-			pullRequestTemplate: `${DEFAULT_REPO_BLOB_URL}/.github/PULL_REQUEST_TEMPLATE.md`,
+			readme: buildDefaultBlobUrl(COMMUNITY_HEALTH_PATHS.readme),
+			contributing: buildDefaultBlobUrl(COMMUNITY_HEALTH_PATHS.contributing),
+			issueTemplate: buildDefaultBlobUrl(COMMUNITY_HEALTH_PATHS.issueTemplate),
+			pullRequestTemplate: buildDefaultBlobUrl(
+				COMMUNITY_HEALTH_PATHS.pullRequestTemplate,
+			),
 			codeOfConduct: {
 				name: "Contributor Covenant",
-				url: `${DEFAULT_REPO_BLOB_URL}/CODE_OF_CONDUCT.md`,
+				url: buildDefaultBlobUrl(COMMUNITY_HEALTH_PATHS.codeOfConduct),
 			},
 			license: {
-				name: "MIT License",
-				spdxId: "MIT",
-				url: `${DEFAULT_REPO_BLOB_URL}/LICENSE`,
+				name: DEFAULT_REPOSITORY.license.name,
+				spdxId: DEFAULT_REPOSITORY.license.spdxId,
+				url: buildDefaultBlobUrl(COMMUNITY_HEALTH_PATHS.license),
 			},
 			...files,
 		},
@@ -404,32 +467,20 @@ export interface GitHubContributorFixture {
 
 export type GitHubRepositoryContributorsFixture = GitHubContributorFixture[];
 
-export interface RepositoryContributorFixture {
-	username: string;
-	avatarUrl: string | null;
-	url: string | null;
-	type: string;
-	contributions: number;
-}
-
-export interface RepositoryContributorsFixture {
-	contributors: RepositoryContributorFixture[];
-}
-
 export function createGitHubContributorFixture(
 	overrides: Partial<GitHubContributorFixture> = {},
 ): GitHubContributorFixture {
-	const login = overrides.login ?? "octocat";
-	const id = overrides.id ?? 583231;
+	const login = overrides.login ?? DEFAULT_OWNER.login;
+	const id = overrides.id ?? DEFAULT_OWNER.id;
 
 	return {
 		login,
 		id,
 		node_id: `MDQ6VXNlcj${id}`,
-		avatar_url: `https://avatars.githubusercontent.com/u/${id}?v=4`,
+		avatar_url: buildGitHubAvatarUrl(id),
 		gravatar_id: "",
 		url: `https://api.github.com/users/${login}`,
-		html_url: `https://github.com/${login}`,
+		html_url: buildGitHubProfileUrl(login),
 		type: "User",
 		site_admin: false,
 		contributions: 120,
@@ -437,26 +488,45 @@ export function createGitHubContributorFixture(
 	};
 }
 
-const DEFAULT_GITHUB_CONTRIBUTORS: GitHubRepositoryContributorsFixture = [
-	createGitHubContributorFixture({
-		login: "octocat",
-		id: 583231,
+interface ContributorSeed {
+	login: string;
+	id: number;
+	type: string;
+	contributions: number;
+}
+
+const DEFAULT_CONTRIBUTOR_SEEDS: readonly ContributorSeed[] = [
+	{
+		login: DEFAULT_OWNER.login,
+		id: DEFAULT_OWNER.id,
 		type: "User",
 		contributions: 120,
-	}),
-	createGitHubContributorFixture({
+	},
+	{
 		login: "hubot",
 		id: 480938,
 		type: "Bot",
 		contributions: 45,
-	}),
-	createGitHubContributorFixture({
+	},
+	{
 		login: "monalisa",
 		id: 90210,
 		type: "User",
 		contributions: 18,
-	}),
+	},
 ];
+
+const DEFAULT_GITHUB_CONTRIBUTORS: GitHubRepositoryContributorsFixture =
+	DEFAULT_CONTRIBUTOR_SEEDS.map((seed) => createGitHubContributorFixture(seed));
+
+const DEFAULT_REPOSITORY_CONTRIBUTORS: RepositoryContributor[] =
+	DEFAULT_CONTRIBUTOR_SEEDS.map((seed) => ({
+		username: seed.login,
+		avatarUrl: buildGitHubAvatarUrl(seed.id),
+		url: buildGitHubProfileUrl(seed.login),
+		type: seed.type,
+		contributions: seed.contributions,
+	}));
 
 export function createGitHubRepositoryContributorsFixture(
 	contributors: GitHubRepositoryContributorsFixture = DEFAULT_GITHUB_CONTRIBUTORS,
@@ -465,30 +535,8 @@ export function createGitHubRepositoryContributorsFixture(
 }
 
 export function createRepositoryContributorsFixture(
-	contributors: RepositoryContributorFixture[] = [
-		{
-			username: "octocat",
-			avatarUrl: "https://avatars.githubusercontent.com/u/583231?v=4",
-			url: "https://github.com/octocat",
-			type: "User",
-			contributions: 120,
-		},
-		{
-			username: "hubot",
-			avatarUrl: "https://avatars.githubusercontent.com/u/480938?v=4",
-			url: "https://github.com/hubot",
-			type: "Bot",
-			contributions: 45,
-		},
-		{
-			username: "monalisa",
-			avatarUrl: "https://avatars.githubusercontent.com/u/90210?v=4",
-			url: "https://github.com/monalisa",
-			type: "User",
-			contributions: 18,
-		},
-	],
-): RepositoryContributorsFixture {
+	contributors: RepositoryContributor[] = DEFAULT_REPOSITORY_CONTRIBUTORS,
+): RepositoryContributors {
 	return {
 		contributors: contributors.map((contributor) => ({ ...contributor })),
 	};

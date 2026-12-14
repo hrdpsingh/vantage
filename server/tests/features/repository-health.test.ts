@@ -1,26 +1,21 @@
-import request from "supertest";
-import { describe, expect, it } from "vitest";
-import { createApp } from "../../src/app.ts";
+import { describe, it } from "vitest";
 import {
 	createGitHubRepositoryCommunityProfileFixture,
 	createRepositoryHealthFixture,
 } from "../fixtures/repository.ts";
+import { expectOkJsonResponse, getRepositoryEndpoint } from "../helpers/api.ts";
 import { mockGitHubRepositoryCommunityProfile } from "../helpers/github.ts";
 
 describe("GET /:owner/:repository/health", () => {
-	const app = createApp();
-
 	it("returns a repository health check when a valid owner and repository are provided", async () => {
 		mockGitHubRepositoryCommunityProfile(
 			"octocat/hello-world",
 			createGitHubRepositoryCommunityProfileFixture(),
 		);
 
-		const response = await request(app).get("/octocat/hello-world/health");
+		const response = await getRepositoryEndpoint("/octocat/hello-world/health");
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(createRepositoryHealthFixture());
+		expectOkJsonResponse(response, createRepositoryHealthFixture());
 	});
 
 	it("returns null for missing optional fields and community health files", async () => {
@@ -43,11 +38,12 @@ describe("GET /:owner/:repository/health", () => {
 			}),
 		);
 
-		const response = await request(app).get("/octocat/minimal-repo/health");
+		const response = await getRepositoryEndpoint(
+			"/octocat/minimal-repo/health",
+		);
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(
+		expectOkJsonResponse(
+			response,
 			createRepositoryHealthFixture({
 				healthPercentage: 0,
 				description: null,
@@ -102,11 +98,12 @@ describe("GET /:owner/:repository/health", () => {
 			}),
 		);
 
-		const response = await request(app).get("/octocat/partial-repo/health");
+		const response = await getRepositoryEndpoint(
+			"/octocat/partial-repo/health",
+		);
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(
+		expectOkJsonResponse(
+			response,
 			createRepositoryHealthFixture({
 				healthPercentage: 62,
 				documentation: null,

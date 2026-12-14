@@ -1,32 +1,27 @@
-import request from "supertest";
-import { describe, expect, it } from "vitest";
-import { createApp } from "../../src/app.ts";
+import { describe, it } from "vitest";
 import {
 	createGitHubContributorFixture,
 	createGitHubRepositoryContributorsFixture,
 	createRepositoryContributorsFixture,
 } from "../fixtures/repository.ts";
+import { expectOkJsonResponse, getRepositoryEndpoint } from "../helpers/api.ts";
 import {
 	mockGitHubRepositoryContributors,
 	mockGitHubRepositoryContributorsEmpty,
 } from "../helpers/github.ts";
 
 describe("GET /:owner/:repository/contributors", () => {
-	const app = createApp();
-
 	it("returns top contributors and their details sorted by contributions descending when a valid owner and repository are provided", async () => {
 		mockGitHubRepositoryContributors(
 			"octocat/hello-world",
 			createGitHubRepositoryContributorsFixture(),
 		);
 
-		const response = await request(app).get(
+		const response = await getRepositoryEndpoint(
 			"/octocat/hello-world/contributors",
 		);
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(createRepositoryContributorsFixture());
+		expectOkJsonResponse(response, createRepositoryContributorsFixture());
 	});
 
 	it("sorts contributors by contributions descending and limits the response to the top ten", async () => {
@@ -44,13 +39,12 @@ describe("GET /:owner/:repository/contributors", () => {
 			githubContributors,
 		);
 
-		const response = await request(app).get(
+		const response = await getRepositoryEndpoint(
 			"/octocat/popular-repo/contributors",
 		);
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(
+		expectOkJsonResponse(
+			response,
 			createRepositoryContributorsFixture([
 				{
 					username: "contributor-4",
@@ -139,13 +133,12 @@ describe("GET /:owner/:repository/contributors", () => {
 			},
 		]);
 
-		const response = await request(app).get(
+		const response = await getRepositoryEndpoint(
 			"/octocat/partial-repo/contributors",
 		);
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(
+		expectOkJsonResponse(
+			response,
 			createRepositoryContributorsFixture([
 				{
 					username: "octocat",
@@ -161,10 +154,10 @@ describe("GET /:owner/:repository/contributors", () => {
 	it("returns an empty contributors list when a repository has no commits", async () => {
 		mockGitHubRepositoryContributorsEmpty("octocat/empty-repo");
 
-		const response = await request(app).get("/octocat/empty-repo/contributors");
+		const response = await getRepositoryEndpoint(
+			"/octocat/empty-repo/contributors",
+		);
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(createRepositoryContributorsFixture([]));
+		expectOkJsonResponse(response, createRepositoryContributorsFixture([]));
 	});
 });

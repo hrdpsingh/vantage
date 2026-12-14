@@ -1,29 +1,31 @@
-import request from "supertest";
-import { describe, expect, it } from "vitest";
-import { createApp } from "../../src/app.ts";
+import { describe, it } from "vitest";
 import {
 	createGitHubRepositoryLanguagesFixture,
 	createRepositoryLanguagesFixture,
 } from "../fixtures/repository.ts";
 import {
+	expectOkJsonResponse,
+	expectRepositoryNotFoundResponse,
+	getRepositoryEndpoint,
+} from "../helpers/api.ts";
+import {
+	GITHUB_REPOSITORY_PATHS,
 	mockGitHubRepositoryLanguages,
 	mockGitHubRepositoryNotFound,
 } from "../helpers/github.ts";
 
 describe("GET /:owner/:repository/languages", () => {
-	const app = createApp();
-
 	it("returns a language usage breakdown sorted by bytes descending when a valid owner and repository are provided", async () => {
 		mockGitHubRepositoryLanguages(
 			"octocat/hello-world",
 			createGitHubRepositoryLanguagesFixture(),
 		);
 
-		const response = await request(app).get("/octocat/hello-world/languages");
+		const response = await getRepositoryEndpoint(
+			"/octocat/hello-world/languages",
+		);
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(createRepositoryLanguagesFixture());
+		expectOkJsonResponse(response, createRepositoryLanguagesFixture());
 	});
 
 	it("rounds language usage percentages to two decimal places", async () => {
@@ -35,11 +37,12 @@ describe("GET /:owner/:repository/languages", () => {
 			}),
 		);
 
-		const response = await request(app).get("/octocat/uneven-repo/languages");
+		const response = await getRepositoryEndpoint(
+			"/octocat/uneven-repo/languages",
+		);
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(
+		expectOkJsonResponse(
+			response,
 			createRepositoryLanguagesFixture({
 				totalBytes: 3,
 				languages: [
@@ -56,11 +59,12 @@ describe("GET /:owner/:repository/languages", () => {
 			createGitHubRepositoryLanguagesFixture({}),
 		);
 
-		const response = await request(app).get("/octocat/empty-repo/languages");
+		const response = await getRepositoryEndpoint(
+			"/octocat/empty-repo/languages",
+		);
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(
+		expectOkJsonResponse(
+			response,
 			createRepositoryLanguagesFixture({
 				totalBytes: 0,
 				languages: [],
@@ -71,16 +75,14 @@ describe("GET /:owner/:repository/languages", () => {
 	it("responds with repository not found when an incorrect owner and repository are provided", async () => {
 		mockGitHubRepositoryNotFound(
 			"unknown-owner/unknown-repo",
-			"/languages",
+			GITHUB_REPOSITORY_PATHS.languages,
 			"https://docs.github.com/rest/repos/repos#list-repository-languages",
 		);
 
-		const response = await request(app).get(
+		const response = await getRepositoryEndpoint(
 			"/unknown-owner/unknown-repo/languages",
 		);
 
-		expect(response.status).toBe(404);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual({ error: "Repository not found" });
+		expectRepositoryNotFoundResponse(response);
 	});
 });

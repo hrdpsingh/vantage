@@ -11,9 +11,15 @@ import {
 import { mockServer } from "../setup.ts";
 
 const GITHUB_API_BASE_URL = "https://api.github.com";
-const PUNCH_CARD_PATH = "/stats/punch_card";
-const COMMIT_ACTIVITY_PATH = "/stats/commit_activity";
-const CONTRIBUTORS_PATH = "/contributors";
+
+export const GITHUB_REPOSITORY_PATHS = {
+	overview: "",
+	languages: "/languages",
+	punchCard: "/stats/punch_card",
+	commitActivity: "/stats/commit_activity",
+	communityProfile: "/community/profile",
+	contributors: "/contributors",
+} as const;
 
 function mockGitHubRepositoryEndpoint(
 	fullName: string,
@@ -47,61 +53,88 @@ function mockGitHubRepositoryNoContent(fullName: string, path: string): void {
 export function mockGitHubRepository(
 	repository: GitHubRepositoryFixture,
 ): void {
-	mockGitHubRepositoryJson(repository.full_name, "", repository);
+	mockGitHubRepositoryJson(
+		repository.full_name,
+		GITHUB_REPOSITORY_PATHS.overview,
+		repository,
+	);
 }
 
 export function mockGitHubRepositoryLanguages(
 	fullName: string,
 	languages: GitHubRepositoryLanguagesFixture,
 ): void {
-	mockGitHubRepositoryJson(fullName, "/languages", languages);
+	mockGitHubRepositoryJson(
+		fullName,
+		GITHUB_REPOSITORY_PATHS.languages,
+		languages,
+	);
 }
 
 export function mockGitHubRepositoryPunchCard(
 	fullName: string,
 	punchCard: GitHubRepositoryPunchCardFixture,
 ): void {
-	mockGitHubRepositoryJson(fullName, PUNCH_CARD_PATH, punchCard);
+	mockGitHubRepositoryJson(
+		fullName,
+		GITHUB_REPOSITORY_PATHS.punchCard,
+		punchCard,
+	);
 }
 
 export function mockGitHubRepositoryPunchCardEmpty(fullName: string): void {
-	mockGitHubRepositoryNoContent(fullName, PUNCH_CARD_PATH);
+	mockGitHubRepositoryNoContent(fullName, GITHUB_REPOSITORY_PATHS.punchCard);
 }
 
 export function mockGitHubRepositoryCommitActivity(
 	fullName: string,
 	commitActivity: GitHubRepositoryCommitActivityFixture,
 ): void {
-	mockGitHubRepositoryJson(fullName, COMMIT_ACTIVITY_PATH, commitActivity);
+	mockGitHubRepositoryJson(
+		fullName,
+		GITHUB_REPOSITORY_PATHS.commitActivity,
+		commitActivity,
+	);
 }
 
 export function mockGitHubRepositoryCommitActivityEmpty(
 	fullName: string,
 ): void {
-	mockGitHubRepositoryNoContent(fullName, COMMIT_ACTIVITY_PATH);
+	mockGitHubRepositoryNoContent(
+		fullName,
+		GITHUB_REPOSITORY_PATHS.commitActivity,
+	);
 }
 
 export function mockGitHubRepositoryCommunityProfile(
 	fullName: string,
 	communityProfile: GitHubRepositoryCommunityProfileFixture,
 ): void {
-	mockGitHubRepositoryJson(fullName, "/community/profile", communityProfile);
+	mockGitHubRepositoryJson(
+		fullName,
+		GITHUB_REPOSITORY_PATHS.communityProfile,
+		communityProfile,
+	);
 }
 
 export function mockGitHubRepositoryContributors(
 	fullName: string,
 	contributors: GitHubRepositoryContributorsFixture,
 ): void {
-	mockGitHubRepositoryJson(fullName, CONTRIBUTORS_PATH, contributors);
+	mockGitHubRepositoryJson(
+		fullName,
+		GITHUB_REPOSITORY_PATHS.contributors,
+		contributors,
+	);
 }
 
 export function mockGitHubRepositoryContributorsEmpty(fullName: string): void {
-	mockGitHubRepositoryNoContent(fullName, CONTRIBUTORS_PATH);
+	mockGitHubRepositoryNoContent(fullName, GITHUB_REPOSITORY_PATHS.contributors);
 }
 
 export function mockGitHubRepositoryNotFound(
 	fullName: string,
-	path = "",
+	path: string = GITHUB_REPOSITORY_PATHS.overview,
 	documentationUrl?: string,
 ): void {
 	mockGitHubRepositoryJson(

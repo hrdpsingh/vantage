@@ -1,31 +1,26 @@
-import request from "supertest";
-import { describe, expect, it } from "vitest";
-import { createApp } from "../../src/app.ts";
+import { describe, it } from "vitest";
 import {
 	createGitHubRepositoryPunchCardFixture,
 	createRepositoryCommitFrequencyFixture,
 } from "../fixtures/repository.ts";
+import { expectOkJsonResponse, getRepositoryEndpoint } from "../helpers/api.ts";
 import {
 	mockGitHubRepositoryPunchCard,
 	mockGitHubRepositoryPunchCardEmpty,
 } from "../helpers/github.ts";
 
 describe("GET /:owner/:repository/commits/frequency", () => {
-	const app = createApp();
-
 	it("returns hourly commit frequency grouped into seven daily buckets when a valid owner and repository are provided", async () => {
 		mockGitHubRepositoryPunchCard(
 			"octocat/hello-world",
 			createGitHubRepositoryPunchCardFixture(),
 		);
 
-		const response = await request(app).get(
+		const response = await getRepositoryEndpoint(
 			"/octocat/hello-world/commits/frequency",
 		);
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(createRepositoryCommitFrequencyFixture());
+		expectOkJsonResponse(response, createRepositoryCommitFrequencyFixture());
 	});
 
 	it("places commit counts into the matching day and hour buckets regardless of tuple order", async () => {
@@ -35,13 +30,12 @@ describe("GET /:owner/:repository/commits/frequency", () => {
 			[3, 12, 7],
 		]);
 
-		const response = await request(app).get(
+		const response = await getRepositoryEndpoint(
 			"/octocat/unordered-repo/commits/frequency",
 		);
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(
+		expectOkJsonResponse(
+			response,
 			createRepositoryCommitFrequencyFixture([
 				[0, 0, 2],
 				[3, 12, 7],
@@ -53,12 +47,10 @@ describe("GET /:owner/:repository/commits/frequency", () => {
 	it("returns zeroed hourly commit buckets when a repository has no commits", async () => {
 		mockGitHubRepositoryPunchCardEmpty("octocat/empty-repo");
 
-		const response = await request(app).get(
+		const response = await getRepositoryEndpoint(
 			"/octocat/empty-repo/commits/frequency",
 		);
 
-		expect(response.status).toBe(200);
-		expect(response.headers["content-type"]).toMatch(/application\/json/);
-		expect(response.body).toEqual(createRepositoryCommitFrequencyFixture([]));
+		expectOkJsonResponse(response, createRepositoryCommitFrequencyFixture([]));
 	});
 });
