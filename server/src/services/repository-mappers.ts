@@ -19,17 +19,14 @@ import { unixSecondsToIsoString } from "../utilities/time.ts";
 
 const MAX_TOP_CONTRIBUTORS = 10;
 
-export type GitHubRepository = GitHubReposEndpointData<"get">;
-export type GitHubRepositoryLanguages =
-	GitHubReposEndpointData<"listLanguages">;
-export type GitHubRepositoryPunchCard =
-	GitHubReposEndpointData<"getPunchCardStats">;
-export type GitHubRepositoryCommitActivity =
+type GitHubRepository = GitHubReposEndpointData<"get">;
+type GitHubRepositoryLanguages = GitHubReposEndpointData<"listLanguages">;
+type GitHubRepositoryPunchCard = GitHubReposEndpointData<"getPunchCardStats">;
+type GitHubRepositoryCommitActivity =
 	GitHubReposEndpointData<"getCommitActivityStats">;
-export type GitHubRepositoryCommunityProfile =
+type GitHubRepositoryCommunityProfile =
 	GitHubReposEndpointData<"getCommunityProfileMetrics">;
-export type GitHubRepositoryContributors =
-	GitHubReposEndpointData<"listContributors">;
+type GitHubRepositoryContributors = GitHubReposEndpointData<"listContributors">;
 
 type NamedGitHubContributor = GitHubRepositoryContributors[number] & {
 	login: string;
@@ -195,6 +192,18 @@ function hasContributorLogin(
 	return typeof contributor.login === "string" && contributor.login.length > 0;
 }
 
+function mapContributor(
+	contributor: NamedGitHubContributor,
+): RepositoryContributor {
+	return {
+		username: contributor.login,
+		avatarUrl: contributor.avatar_url ?? null,
+		url: contributor.html_url ?? null,
+		type: contributor.type,
+		contributions: contributor.contributions,
+	};
+}
+
 export function mapRepositoryContributors(
 	data: GitHubRepositoryContributors | undefined,
 ): RepositoryContributors {
@@ -204,17 +213,11 @@ export function mapRepositoryContributors(
 		};
 	}
 
-	const contributors: RepositoryContributor[] = data
+	const contributors = data
 		.filter(hasContributorLogin)
 		.sort((a, b) => b.contributions - a.contributions)
 		.slice(0, MAX_TOP_CONTRIBUTORS)
-		.map((contributor) => ({
-			username: contributor.login,
-			avatarUrl: contributor.avatar_url ?? null,
-			url: contributor.html_url ?? null,
-			type: contributor.type,
-			contributions: contributor.contributions,
-		}));
+		.map(mapContributor);
 
 	return {
 		contributors,

@@ -1,13 +1,13 @@
 import { Octokit, RequestError } from "octokit";
 
-export type GitHubRepositoryParams = {
+type GitHubRepositoryParams = {
 	owner: string;
 	repo: string;
 };
 
 type OctokitRepos = Octokit["rest"]["repos"];
 
-type GitHubReposEndpointName =
+export type GitHubReposEndpointName =
 	| "get"
 	| "getCommitActivityStats"
 	| "getCommunityProfileMetrics"

@@ -1,6 +1,8 @@
 import {
 	type GitHubClient,
-	type GitHubRepositoryParams,
+	type GitHubReposClient,
+	type GitHubReposEndpointData,
+	type GitHubReposEndpointName,
 	isGitHubNotFoundError,
 } from "../config/github.ts";
 import {
@@ -35,13 +37,14 @@ export interface RepositoryService {
 	getContributors: RepositoryQuery<RepositoryContributors>;
 }
 
-async function fetchRepositoryData<T>(
+async function fetchRepositoryData<TEndpoint extends GitHubReposEndpointName>(
+	repos: GitHubReposClient,
+	endpoint: TEndpoint,
 	owner: string,
 	repository: string,
-	request: (params: GitHubRepositoryParams) => Promise<{ data: T }>,
-): Promise<T> {
+): Promise<GitHubReposEndpointData<TEndpoint>> {
 	try {
-		const { data } = await request({ owner, repo: repository });
+		const { data } = await repos[endpoint]({ owner, repo: repository });
 		return data;
 	} catch (error) {
 		if (isGitHubNotFoundError(error)) {
@@ -52,44 +55,43 @@ async function fetchRepositoryData<T>(
 	}
 }
 
-function createRepositoryOperation<TData, TResult>(
-	request: (params: GitHubRepositoryParams) => Promise<{ data: TData }>,
-	mapData: (data: TData) => TResult,
-): RepositoryQuery<TResult> {
-	return async (owner, repository) => {
-		const data = await fetchRepositoryData(owner, repository, request);
-		return mapData(data);
-	};
-}
-
 export function createRepositoryService(
 	githubClient: GitHubClient,
 ): RepositoryService {
 	const { repos } = githubClient.rest;
 
+	const createOperation =
+		<TEndpoint extends GitHubReposEndpointName, TResult>(
+			endpoint: TEndpoint,
+			mapData: (data: GitHubReposEndpointData<TEndpoint>) => TResult,
+		): RepositoryQuery<TResult> =>
+		async (owner, repository) => {
+			const data = await fetchRepositoryData(
+				repos,
+				endpoint,
+				owner,
+				repository,
+			);
+			return mapData(data);
+		};
+
 	return {
-		getOverview: createRepositoryOperation(
-			(params) => repos.get(params),
-			mapRepositoryOverview,
-		),
-		getLanguages: createRepositoryOperation(
-			(params) => repos.listLanguages(params),
-			mapRepositoryLanguages,
-		),
-		getCommitFrequency: createRepositoryOperation(
-			(params) => repos.getPunchCardStats(params),
+		getOverview: createOperation("get", mapRepositoryOverview),
+		getLanguages: createOperation("listLanguages", mapRepositoryLanguages),
+		getCommitFrequency: createOperation(
+			"getPunchCardStats",
 			mapRepositoryCommitFrequency,
 		),
-		getCommitActivity: createRepositoryOperation(
-			(params) => repos.getCommitActivityStats(params),
+		getCommitActivity: createOperation(
+			"getCommitActivityStats",
 			mapRepositoryCommitActivity,
 		),
-		getHealth: createRepositoryOperation(
-			(params) => repos.getCommunityProfileMetrics(params),
+		getHealth: createOperation(
+			"getCommunityProfileMetrics",
 			mapRepositoryHealth,
 		),
-		getContributors: createRepositoryOperation(
-			(params) => repos.listContributors(params),
+		getContributors: createOperation(
+			"listContributors",
 			mapRepositoryContributors,
 		),
 	};
