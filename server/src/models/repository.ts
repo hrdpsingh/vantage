@@ -55,3 +55,31 @@ export interface RepositoryCommitFrequency {
 	totalCommits: number;
 	days: DailyCommitFrequency[];
 }
+
+export interface RepositoryHealthCodeOfConduct {
+	name: string;
+	url: string | null;
+}
+
+export interface RepositoryHealthLicense {
+	name: string;
+	spdxId: string | null;
+	url: string | null;
+}
+
+export interface RepositoryHealthFiles {
+	readme: string | null;
+	contributing: string | null;
+	issueTemplate: string | null;
+	pullRequestTemplate: string | null;
+	codeOfConduct: RepositoryHealthCodeOfConduct | null;
+	license: RepositoryHealthLicense | null;
+}
+
+export interface RepositoryHealth {
+	healthPercentage: number;
+	description: string | null;
+	documentation: string | null;
+	updatedAt: string | null;
+	files: RepositoryHealthFiles;
+}

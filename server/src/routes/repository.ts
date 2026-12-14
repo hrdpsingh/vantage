@@ -42,5 +42,12 @@ export function createRepositoryRouter(
 		),
 	);
 
+	router.get(
+		"/:owner/:repository/health",
+		createRepositoryHandler((owner, repository) =>
+			repositoryService.getHealth(owner, repository),
+		),
+	);
+
 	return router;
 }

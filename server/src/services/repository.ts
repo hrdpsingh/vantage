@@ -5,6 +5,7 @@ import {
 	type DailyCommitFrequency,
 	HOURS_PER_DAY,
 	type RepositoryCommitFrequency,
+	type RepositoryHealth,
 	type RepositoryLanguages,
 	type RepositoryOverview,
 } from "../models/repository.ts";
@@ -20,6 +21,10 @@ type GitHubRepositoryLanguages = Awaited<
 
 type GitHubRepositoryPunchCard = Awaited<
 	ReturnType<GitHubClient["rest"]["repos"]["getPunchCardStats"]>
+>["data"];
+
+type GitHubRepositoryCommunityProfile = Awaited<
+	ReturnType<GitHubClient["rest"]["repos"]["getCommunityProfileMetrics"]>
 >["data"];
 
 type GitHubRepositoryParams = {
@@ -41,6 +46,7 @@ export interface RepositoryService {
 		owner: string,
 		repository: string,
 	): Promise<RepositoryCommitFrequency>;
+	getHealth(owner: string, repository: string): Promise<RepositoryHealth>;
 }
 
 function mapRepositoryOverview(data: GitHubRepository): RepositoryOverview {
@@ -112,6 +118,41 @@ function mapRepositoryCommitFrequency(
 	};
 }
 
+function mapRepositoryHealth(
+	data: GitHubRepositoryCommunityProfile,
+): RepositoryHealth {
+	const { files } = data;
+
+	return {
+		healthPercentage: data.health_percentage,
+		description: data.description ?? null,
+		documentation: data.documentation ?? null,
+		updatedAt: data.updated_at ?? null,
+		files: {
+			readme: files.readme?.html_url ?? null,
+			contributing: files.contributing?.html_url ?? null,
+			issueTemplate: files.issue_template?.html_url ?? null,
+			pullRequestTemplate: files.pull_request_template?.html_url ?? null,
+			codeOfConduct: files.code_of_conduct
+				? {
+						name: files.code_of_conduct.name,
+						url:
+							files.code_of_conduct.html_url ??
+							files.code_of_conduct_file?.html_url ??
+							null,
+					}
+				: null,
+			license: files.license
+				? {
+						name: files.license.name,
+						spdxId: files.license.spdx_id ?? null,
+						url: files.license.html_url ?? null,
+					}
+				: null,
+		},
+	};
+}
+
 function isNotFoundError(error: unknown): boolean {
 	return error instanceof RequestError && error.status === 404;
 }
@@ -156,6 +197,12 @@ export function createRepositoryService(
 				repos.getPunchCardStats(params),
 			);
 			return mapRepositoryCommitFrequency(data);
+		},
+		async getHealth(owner, repository) {
+			const data = await fetchRepositoryData(owner, repository, (params) =>
+				repos.getCommunityProfileMetrics(params),
+			);
+			return mapRepositoryHealth(data);
 		},
 	};
 }
