@@ -31,3 +31,25 @@ export interface RepositoryLanguages {
 	totalBytes: number;
 	languages: LanguageUsage[];
 }
+
+export const DAYS_OF_WEEK = [
+	"sunday",
+	"monday",
+	"tuesday",
+	"wednesday",
+	"thursday",
+	"friday",
+	"saturday",
+] as const;
+
+export type DayOfWeek = (typeof DAYS_OF_WEEK)[number];
+
+export interface DailyCommitFrequency {
+	day: DayOfWeek;
+	hours: number[];
+}
+
+export interface RepositoryCommitFrequency {
+	totalCommits: number;
+	days: DailyCommitFrequency[];
+}

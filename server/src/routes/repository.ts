@@ -18,5 +18,14 @@ export function createRepositoryRouter(
 		res.json(languages);
 	});
 
+	router.get("/:owner/:repository/commits/frequency", async (req, res) => {
+		const { owner, repository } = req.params;
+		const commitFrequency = await repositoryService.getCommitFrequency(
+			owner,
+			repository,
+		);
+		res.json(commitFrequency);
+	});
+
 	return router;
 }

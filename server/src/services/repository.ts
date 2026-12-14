@@ -1,8 +1,11 @@
 import { RequestError } from "octokit";
 import type { GitHubClient } from "../config/github.ts";
-import type {
-	RepositoryLanguages,
-	RepositoryOverview,
+import {
+	DAYS_OF_WEEK,
+	type DailyCommitFrequency,
+	type RepositoryCommitFrequency,
+	type RepositoryLanguages,
+	type RepositoryOverview,
 } from "../models/repository.ts";
 import { calculatePercentage } from "../utilities/percentage.ts";
 
@@ -14,6 +17,12 @@ type GitHubRepositoryLanguages = Awaited<
 	ReturnType<GitHubClient["rest"]["repos"]["listLanguages"]>
 >["data"];
 
+type GitHubRepositoryPunchCard = Awaited<
+	ReturnType<GitHubClient["rest"]["repos"]["getPunchCardStats"]>
+>["data"];
+
+const HOURS_PER_DAY = 24;
+
 export class RepositoryNotFoundError extends Error {
 	constructor(cause?: unknown) {
 		super("Repository not found", { cause });
@@ -24,6 +33,10 @@ export class RepositoryNotFoundError extends Error {
 export interface RepositoryService {
 	getOverview(owner: string, repository: string): Promise<RepositoryOverview>;
 	getLanguages(owner: string, repository: string): Promise<RepositoryLanguages>;
+	getCommitFrequency(
+		owner: string,
+		repository: string,
+	): Promise<RepositoryCommitFrequency>;
 }
 
 function mapRepositoryOverview(data: GitHubRepository): RepositoryOverview {
@@ -69,6 +82,32 @@ function mapRepositoryLanguages(
 	};
 }
 
+function mapRepositoryCommitFrequency(
+	data: GitHubRepositoryPunchCard | undefined,
+): RepositoryCommitFrequency {
+	const days: DailyCommitFrequency[] = DAYS_OF_WEEK.map((day) => ({
+		day,
+		hours: Array.from({ length: HOURS_PER_DAY }, () => 0),
+	}));
+
+	let totalCommits = 0;
+
+	if (Array.isArray(data)) {
+		for (const [day, hour, commits] of data) {
+			const dayBucket = days[day];
+			if (dayBucket && hour >= 0 && hour < HOURS_PER_DAY) {
+				dayBucket.hours[hour] += commits;
+				totalCommits += commits;
+			}
+		}
+	}
+
+	return {
+		totalCommits,
+		days,
+	};
+}
+
 function isNotFoundError(error: unknown): boolean {
 	return error instanceof RequestError && error.status === 404;
 }
@@ -101,6 +140,22 @@ export function createRepositoryService(
 				});
 
 				return mapRepositoryLanguages(data);
+			} catch (error) {
+				if (isNotFoundError(error)) {
+					throw new RepositoryNotFoundError(error);
+				}
+
+				throw error;
+			}
+		},
+		async getCommitFrequency(owner, repository) {
+			try {
+				const { data } = await githubClient.rest.repos.getPunchCardStats({
+					owner,
+					repo: repository,
+				});
+
+				return mapRepositoryCommitFrequency(data);
 			} catch (error) {
 				if (isNotFoundError(error)) {
 					throw new RepositoryNotFoundError(error);
