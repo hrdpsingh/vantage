@@ -1,6 +1,7 @@
 import { HttpResponse, http } from "msw";
 import {
 	createGitHubNotFoundFixture,
+	type GitHubRepositoryCommunityProfileFixture,
 	type GitHubRepositoryFixture,
 	type GitHubRepositoryLanguagesFixture,
 	type GitHubRepositoryPunchCardFixture,
@@ -50,6 +51,15 @@ export function mockGitHubRepositoryPunchCardEmpty(fullName: string): void {
 		fullName,
 		"/stats/punch_card",
 		() => new HttpResponse(null, { status: 204 }),
+	);
+}
+
+export function mockGitHubRepositoryCommunityProfile(
+	fullName: string,
+	communityProfile: GitHubRepositoryCommunityProfileFixture,
+): void {
+	mockGitHubRepositoryEndpoint(fullName, "/community/profile", () =>
+		HttpResponse.json(communityProfile),
 	);
 }
 

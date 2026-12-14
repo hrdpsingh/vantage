@@ -191,6 +191,173 @@ export function createRepositoryCommitFrequencyFixture(
 	};
 }
 
+export interface GitHubCommunityHealthFileFixture {
+	url: string;
+	html_url: string;
+}
+
+export interface GitHubCodeOfConductFixture {
+	key: string;
+	name: string;
+	url: string;
+	html_url: string | null;
+}
+
+export interface GitHubCommunityLicenseFixture {
+	key: string;
+	name: string;
+	spdx_id: string | null;
+	url: string | null;
+	node_id: string;
+	html_url?: string;
+}
+
+export interface GitHubRepositoryCommunityProfileFilesFixture {
+	code_of_conduct: GitHubCodeOfConductFixture | null;
+	code_of_conduct_file: GitHubCommunityHealthFileFixture | null;
+	license: GitHubCommunityLicenseFixture | null;
+	contributing: GitHubCommunityHealthFileFixture | null;
+	readme: GitHubCommunityHealthFileFixture | null;
+	issue_template: GitHubCommunityHealthFileFixture | null;
+	pull_request_template: GitHubCommunityHealthFileFixture | null;
+}
+
+export interface GitHubRepositoryCommunityProfileFixture {
+	health_percentage: number;
+	description: string | null;
+	documentation: string | null;
+	files: GitHubRepositoryCommunityProfileFilesFixture;
+	updated_at: string | null;
+	content_reports_enabled?: boolean;
+}
+
+export interface GitHubRepositoryCommunityProfileOverrides
+	extends Omit<Partial<GitHubRepositoryCommunityProfileFixture>, "files"> {
+	files?: Partial<GitHubRepositoryCommunityProfileFilesFixture>;
+}
+
+export function createGitHubRepositoryCommunityProfileFixture(
+	overrides: GitHubRepositoryCommunityProfileOverrides = {},
+): GitHubRepositoryCommunityProfileFixture {
+	const { files, ...rest } = overrides;
+
+	return {
+		health_percentage: 100,
+		description: "My first repository on GitHub!",
+		documentation: "https://octocat.github.io/hello-world",
+		files: {
+			code_of_conduct: {
+				key: "contributor_covenant",
+				name: "Contributor Covenant",
+				url: "https://api.github.com/repos/octocat/hello-world/community/code_of_conduct",
+				html_url:
+					"https://github.com/octocat/hello-world/blob/main/CODE_OF_CONDUCT.md",
+			},
+			code_of_conduct_file: {
+				url: "https://api.github.com/repos/octocat/hello-world/contents/CODE_OF_CONDUCT.md",
+				html_url:
+					"https://github.com/octocat/hello-world/blob/main/CODE_OF_CONDUCT.md",
+			},
+			license: {
+				key: "mit",
+				name: "MIT License",
+				spdx_id: "MIT",
+				url: "https://api.github.com/licenses/mit",
+				node_id: "MDc6TGljZW5zZW1pdA==",
+				html_url: "https://github.com/octocat/hello-world/blob/main/LICENSE",
+			},
+			contributing: {
+				url: "https://api.github.com/repos/octocat/hello-world/contents/CONTRIBUTING.md",
+				html_url:
+					"https://github.com/octocat/hello-world/blob/main/CONTRIBUTING.md",
+			},
+			readme: {
+				url: "https://api.github.com/repos/octocat/hello-world/contents/README.md",
+				html_url: "https://github.com/octocat/hello-world/blob/main/README.md",
+			},
+			issue_template: {
+				url: "https://api.github.com/repos/octocat/hello-world/contents/.github/ISSUE_TEMPLATE.md",
+				html_url:
+					"https://github.com/octocat/hello-world/blob/main/.github/ISSUE_TEMPLATE.md",
+			},
+			pull_request_template: {
+				url: "https://api.github.com/repos/octocat/hello-world/contents/.github/PULL_REQUEST_TEMPLATE.md",
+				html_url:
+					"https://github.com/octocat/hello-world/blob/main/.github/PULL_REQUEST_TEMPLATE.md",
+			},
+			...files,
+		},
+		updated_at: "2026-12-01T14:20:00Z",
+		...rest,
+	};
+}
+
+export interface RepositoryHealthCodeOfConductFixture {
+	name: string;
+	url: string | null;
+}
+
+export interface RepositoryHealthLicenseFixture {
+	name: string;
+	spdxId: string | null;
+	url: string | null;
+}
+
+export interface RepositoryHealthFilesFixture {
+	readme: string | null;
+	contributing: string | null;
+	issueTemplate: string | null;
+	pullRequestTemplate: string | null;
+	codeOfConduct: RepositoryHealthCodeOfConductFixture | null;
+	license: RepositoryHealthLicenseFixture | null;
+}
+
+export interface RepositoryHealthFixture {
+	healthPercentage: number;
+	description: string | null;
+	documentation: string | null;
+	updatedAt: string | null;
+	files: RepositoryHealthFilesFixture;
+}
+
+export interface RepositoryHealthOverrides
+	extends Omit<Partial<RepositoryHealthFixture>, "files"> {
+	files?: Partial<RepositoryHealthFilesFixture>;
+}
+
+export function createRepositoryHealthFixture(
+	overrides: RepositoryHealthOverrides = {},
+): RepositoryHealthFixture {
+	const { files, ...rest } = overrides;
+
+	return {
+		healthPercentage: 100,
+		description: "My first repository on GitHub!",
+		documentation: "https://octocat.github.io/hello-world",
+		updatedAt: "2026-12-01T14:20:00Z",
+		files: {
+			readme: "https://github.com/octocat/hello-world/blob/main/README.md",
+			contributing:
+				"https://github.com/octocat/hello-world/blob/main/CONTRIBUTING.md",
+			issueTemplate:
+				"https://github.com/octocat/hello-world/blob/main/.github/ISSUE_TEMPLATE.md",
+			pullRequestTemplate:
+				"https://github.com/octocat/hello-world/blob/main/.github/PULL_REQUEST_TEMPLATE.md",
+			codeOfConduct: {
+				name: "Contributor Covenant",
+				url: "https://github.com/octocat/hello-world/blob/main/CODE_OF_CONDUCT.md",
+			},
+			license: {
+				name: "MIT License",
+				spdxId: "MIT",
+				url: "https://github.com/octocat/hello-world/blob/main/LICENSE",
+			},
+			...files,
+		},
+		...rest,
+	};
+}
+
 export interface GitHubNotFoundFixture {
 	message: string;
 	documentation_url: string;
