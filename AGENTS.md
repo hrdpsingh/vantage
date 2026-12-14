@@ -16,6 +16,7 @@ A website that generates informative dashboards for public repositories using th
 ./server/tests
 ./server/tests/features
 ./server/tests/fixtures
+./server/tests/helpers
 ```
 
 ## Commands
