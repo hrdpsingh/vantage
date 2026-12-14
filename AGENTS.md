@@ -32,8 +32,8 @@ Explain each command you run except the following:
 
 - **Red:** Write failing tests
 - **Green:** Pass failing tests
-- **Refactor:** DRY, KISS, SOLID
-- **Audit:** Security, reliability, performance
+- **Refactor:** Apply DRY, KISS, and SOLID
+- **Audit:** Inspect security, reliability, and performance
 - **Git:** Stage and commit changes
 
 ## Stack
