@@ -2,7 +2,10 @@ import {
 	DAYS_OF_WEEK,
 	type DailyCommitFrequency,
 	HOURS_PER_DAY,
+	type RepositoryCommitActivity,
 	type RepositoryCommitFrequency,
+	type RepositoryHealth,
+	type RepositoryHealthFiles,
 	type RepositoryLanguages,
 	type RepositoryOverview,
 } from "../../src/models/repository.ts";
@@ -191,6 +194,67 @@ export function createRepositoryCommitFrequencyFixture(
 	};
 }
 
+export interface GitHubCommitActivityEntryFixture {
+	days: number[];
+	total: number;
+	week: number;
+}
+
+export type GitHubRepositoryCommitActivityFixture =
+	GitHubCommitActivityEntryFixture[];
+
+const MILLISECONDS_PER_SECOND = 1000;
+const WEEKS_PER_YEAR = 52;
+const SECONDS_PER_WEEK = 7 * 24 * 60 * 60;
+const FIRST_COMMIT_ACTIVITY_WEEK =
+	Date.UTC(2025, 11, 21) / MILLISECONDS_PER_SECOND;
+
+const DEFAULT_COMMIT_ACTIVITY_BY_WEEK_INDEX: Record<number, number[]> = {
+	0: [1, 0, 2, 0, 0, 0, 0],
+	12: [0, 3, 1, 2, 1, 0, 0],
+	25: [0, 0, 4, 2, 3, 1, 0],
+	51: [2, 1, 0, 3, 2, 1, 0],
+};
+
+function createDefaultCommitActivityEntries(): GitHubRepositoryCommitActivityFixture {
+	return Array.from({ length: WEEKS_PER_YEAR }, (_, index) => {
+		const days = DEFAULT_COMMIT_ACTIVITY_BY_WEEK_INDEX[index] ?? [
+			0, 0, 0, 0, 0, 0, 0,
+		];
+		const total = days.reduce((sum, count) => sum + count, 0);
+
+		return {
+			days: [...days],
+			total,
+			week: FIRST_COMMIT_ACTIVITY_WEEK + index * SECONDS_PER_WEEK,
+		};
+	});
+}
+
+export function createGitHubRepositoryCommitActivityFixture(
+	entries: GitHubRepositoryCommitActivityFixture = createDefaultCommitActivityEntries(),
+): GitHubRepositoryCommitActivityFixture {
+	return entries.map((entry) => ({
+		...entry,
+		days: [...entry.days],
+	}));
+}
+
+export function createRepositoryCommitActivityFixture(
+	entries: GitHubRepositoryCommitActivityFixture = createDefaultCommitActivityEntries(),
+): RepositoryCommitActivity {
+	const weeks = entries.map((entry) => ({
+		week: new Date(entry.week * MILLISECONDS_PER_SECOND).toISOString(),
+		commits: entry.total,
+	}));
+	const totalCommits = weeks.reduce((sum, entry) => sum + entry.commits, 0);
+
+	return {
+		totalCommits,
+		weeks,
+	};
+}
+
 export interface GitHubCommunityHealthFileFixture {
 	url: string;
 	html_url: string;
@@ -236,6 +300,19 @@ export interface GitHubRepositoryCommunityProfileOverrides
 	files?: Partial<GitHubRepositoryCommunityProfileFilesFixture>;
 }
 
+const DEFAULT_REPO_API_URL = "https://api.github.com/repos/octocat/hello-world";
+const DEFAULT_REPO_BLOB_URL =
+	"https://github.com/octocat/hello-world/blob/main";
+
+function createCommunityHealthFileFixture(
+	path: string,
+): GitHubCommunityHealthFileFixture {
+	return {
+		url: `${DEFAULT_REPO_API_URL}/contents/${path}`,
+		html_url: `${DEFAULT_REPO_BLOB_URL}/${path}`,
+	};
+}
+
 export function createGitHubRepositoryCommunityProfileFixture(
 	overrides: GitHubRepositoryCommunityProfileOverrides = {},
 ): GitHubRepositoryCommunityProfileFixture {
@@ -249,42 +326,27 @@ export function createGitHubRepositoryCommunityProfileFixture(
 			code_of_conduct: {
 				key: "contributor_covenant",
 				name: "Contributor Covenant",
-				url: "https://api.github.com/repos/octocat/hello-world/community/code_of_conduct",
-				html_url:
-					"https://github.com/octocat/hello-world/blob/main/CODE_OF_CONDUCT.md",
+				url: `${DEFAULT_REPO_API_URL}/community/code_of_conduct`,
+				html_url: `${DEFAULT_REPO_BLOB_URL}/CODE_OF_CONDUCT.md`,
 			},
-			code_of_conduct_file: {
-				url: "https://api.github.com/repos/octocat/hello-world/contents/CODE_OF_CONDUCT.md",
-				html_url:
-					"https://github.com/octocat/hello-world/blob/main/CODE_OF_CONDUCT.md",
-			},
+			code_of_conduct_file:
+				createCommunityHealthFileFixture("CODE_OF_CONDUCT.md"),
 			license: {
 				key: "mit",
 				name: "MIT License",
 				spdx_id: "MIT",
 				url: "https://api.github.com/licenses/mit",
 				node_id: "MDc6TGljZW5zZW1pdA==",
-				html_url: "https://github.com/octocat/hello-world/blob/main/LICENSE",
+				html_url: `${DEFAULT_REPO_BLOB_URL}/LICENSE`,
 			},
-			contributing: {
-				url: "https://api.github.com/repos/octocat/hello-world/contents/CONTRIBUTING.md",
-				html_url:
-					"https://github.com/octocat/hello-world/blob/main/CONTRIBUTING.md",
-			},
-			readme: {
-				url: "https://api.github.com/repos/octocat/hello-world/contents/README.md",
-				html_url: "https://github.com/octocat/hello-world/blob/main/README.md",
-			},
-			issue_template: {
-				url: "https://api.github.com/repos/octocat/hello-world/contents/.github/ISSUE_TEMPLATE.md",
-				html_url:
-					"https://github.com/octocat/hello-world/blob/main/.github/ISSUE_TEMPLATE.md",
-			},
-			pull_request_template: {
-				url: "https://api.github.com/repos/octocat/hello-world/contents/.github/PULL_REQUEST_TEMPLATE.md",
-				html_url:
-					"https://github.com/octocat/hello-world/blob/main/.github/PULL_REQUEST_TEMPLATE.md",
-			},
+			contributing: createCommunityHealthFileFixture("CONTRIBUTING.md"),
+			readme: createCommunityHealthFileFixture("README.md"),
+			issue_template: createCommunityHealthFileFixture(
+				".github/ISSUE_TEMPLATE.md",
+			),
+			pull_request_template: createCommunityHealthFileFixture(
+				".github/PULL_REQUEST_TEMPLATE.md",
+			),
 			...files,
 		},
 		updated_at: "2026-12-01T14:20:00Z",
@@ -292,42 +354,14 @@ export function createGitHubRepositoryCommunityProfileFixture(
 	};
 }
 
-export interface RepositoryHealthCodeOfConductFixture {
-	name: string;
-	url: string | null;
-}
-
-export interface RepositoryHealthLicenseFixture {
-	name: string;
-	spdxId: string | null;
-	url: string | null;
-}
-
-export interface RepositoryHealthFilesFixture {
-	readme: string | null;
-	contributing: string | null;
-	issueTemplate: string | null;
-	pullRequestTemplate: string | null;
-	codeOfConduct: RepositoryHealthCodeOfConductFixture | null;
-	license: RepositoryHealthLicenseFixture | null;
-}
-
-export interface RepositoryHealthFixture {
-	healthPercentage: number;
-	description: string | null;
-	documentation: string | null;
-	updatedAt: string | null;
-	files: RepositoryHealthFilesFixture;
-}
-
 export interface RepositoryHealthOverrides
-	extends Omit<Partial<RepositoryHealthFixture>, "files"> {
-	files?: Partial<RepositoryHealthFilesFixture>;
+	extends Omit<Partial<RepositoryHealth>, "files"> {
+	files?: Partial<RepositoryHealthFiles>;
 }
 
 export function createRepositoryHealthFixture(
 	overrides: RepositoryHealthOverrides = {},
-): RepositoryHealthFixture {
+): RepositoryHealth {
 	const { files, ...rest } = overrides;
 
 	return {
@@ -336,21 +370,18 @@ export function createRepositoryHealthFixture(
 		documentation: "https://octocat.github.io/hello-world",
 		updatedAt: "2026-12-01T14:20:00Z",
 		files: {
-			readme: "https://github.com/octocat/hello-world/blob/main/README.md",
-			contributing:
-				"https://github.com/octocat/hello-world/blob/main/CONTRIBUTING.md",
-			issueTemplate:
-				"https://github.com/octocat/hello-world/blob/main/.github/ISSUE_TEMPLATE.md",
-			pullRequestTemplate:
-				"https://github.com/octocat/hello-world/blob/main/.github/PULL_REQUEST_TEMPLATE.md",
+			readme: `${DEFAULT_REPO_BLOB_URL}/README.md`,
+			contributing: `${DEFAULT_REPO_BLOB_URL}/CONTRIBUTING.md`,
+			issueTemplate: `${DEFAULT_REPO_BLOB_URL}/.github/ISSUE_TEMPLATE.md`,
+			pullRequestTemplate: `${DEFAULT_REPO_BLOB_URL}/.github/PULL_REQUEST_TEMPLATE.md`,
 			codeOfConduct: {
 				name: "Contributor Covenant",
-				url: "https://github.com/octocat/hello-world/blob/main/CODE_OF_CONDUCT.md",
+				url: `${DEFAULT_REPO_BLOB_URL}/CODE_OF_CONDUCT.md`,
 			},
 			license: {
 				name: "MIT License",
 				spdxId: "MIT",
-				url: "https://github.com/octocat/hello-world/blob/main/LICENSE",
+				url: `${DEFAULT_REPO_BLOB_URL}/LICENSE`,
 			},
 			...files,
 		},

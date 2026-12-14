@@ -1,6 +1,7 @@
-import { HttpResponse, http } from "msw";
+import { HttpResponse, http, type JsonBodyType } from "msw";
 import {
 	createGitHubNotFoundFixture,
+	type GitHubRepositoryCommitActivityFixture,
 	type GitHubRepositoryCommunityProfileFixture,
 	type GitHubRepositoryFixture,
 	type GitHubRepositoryLanguagesFixture,
@@ -9,6 +10,8 @@ import {
 import { mockServer } from "../setup.ts";
 
 const GITHUB_API_BASE_URL = "https://api.github.com";
+const PUNCH_CARD_PATH = "/stats/punch_card";
+const COMMIT_ACTIVITY_PATH = "/stats/commit_activity";
 
 function mockGitHubRepositoryEndpoint(
 	fullName: string,
@@ -20,47 +23,67 @@ function mockGitHubRepositoryEndpoint(
 	);
 }
 
+function mockGitHubRepositoryJson(
+	fullName: string,
+	path: string,
+	body: JsonBodyType,
+	init?: ResponseInit,
+): void {
+	mockGitHubRepositoryEndpoint(fullName, path, () =>
+		HttpResponse.json(body, init),
+	);
+}
+
+function mockGitHubRepositoryNoContent(fullName: string, path: string): void {
+	mockGitHubRepositoryEndpoint(
+		fullName,
+		path,
+		() => new HttpResponse(null, { status: 204 }),
+	);
+}
+
 export function mockGitHubRepository(
 	repository: GitHubRepositoryFixture,
 ): void {
-	mockGitHubRepositoryEndpoint(repository.full_name, "", () =>
-		HttpResponse.json(repository),
-	);
+	mockGitHubRepositoryJson(repository.full_name, "", repository);
 }
 
 export function mockGitHubRepositoryLanguages(
 	fullName: string,
 	languages: GitHubRepositoryLanguagesFixture,
 ): void {
-	mockGitHubRepositoryEndpoint(fullName, "/languages", () =>
-		HttpResponse.json(languages),
-	);
+	mockGitHubRepositoryJson(fullName, "/languages", languages);
 }
 
 export function mockGitHubRepositoryPunchCard(
 	fullName: string,
 	punchCard: GitHubRepositoryPunchCardFixture,
 ): void {
-	mockGitHubRepositoryEndpoint(fullName, "/stats/punch_card", () =>
-		HttpResponse.json(punchCard),
-	);
+	mockGitHubRepositoryJson(fullName, PUNCH_CARD_PATH, punchCard);
 }
 
 export function mockGitHubRepositoryPunchCardEmpty(fullName: string): void {
-	mockGitHubRepositoryEndpoint(
-		fullName,
-		"/stats/punch_card",
-		() => new HttpResponse(null, { status: 204 }),
-	);
+	mockGitHubRepositoryNoContent(fullName, PUNCH_CARD_PATH);
+}
+
+export function mockGitHubRepositoryCommitActivity(
+	fullName: string,
+	commitActivity: GitHubRepositoryCommitActivityFixture,
+): void {
+	mockGitHubRepositoryJson(fullName, COMMIT_ACTIVITY_PATH, commitActivity);
+}
+
+export function mockGitHubRepositoryCommitActivityEmpty(
+	fullName: string,
+): void {
+	mockGitHubRepositoryNoContent(fullName, COMMIT_ACTIVITY_PATH);
 }
 
 export function mockGitHubRepositoryCommunityProfile(
 	fullName: string,
 	communityProfile: GitHubRepositoryCommunityProfileFixture,
 ): void {
-	mockGitHubRepositoryEndpoint(fullName, "/community/profile", () =>
-		HttpResponse.json(communityProfile),
-	);
+	mockGitHubRepositoryJson(fullName, "/community/profile", communityProfile);
 }
 
 export function mockGitHubRepositoryNotFound(
@@ -68,12 +91,12 @@ export function mockGitHubRepositoryNotFound(
 	path = "",
 	documentationUrl?: string,
 ): void {
-	mockGitHubRepositoryEndpoint(fullName, path, () =>
-		HttpResponse.json(
-			createGitHubNotFoundFixture(
-				documentationUrl ? { documentation_url: documentationUrl } : {},
-			),
-			{ status: 404 },
+	mockGitHubRepositoryJson(
+		fullName,
+		path,
+		createGitHubNotFoundFixture(
+			documentationUrl ? { documentation_url: documentationUrl } : {},
 		),
+		{ status: 404 },
 	);
 }
