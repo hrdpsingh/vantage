@@ -20,12 +20,20 @@ const REPOSITORY_ROUTES: ReadonlyArray<{
 	{ path: "/contributors", method: "getContributors" },
 ];
 
+function isDotSegment(value: string): boolean {
+	return value === "." || value === "..";
+}
+
 function createRepositoryHandler(
 	repositoryService: RepositoryService,
 	method: keyof RepositoryService,
 ): RequestHandler<RepositoryParams> {
 	return async (req, res) => {
 		const { owner, repository } = req.params;
+		if (isDotSegment(owner) || isDotSegment(repository)) {
+			res.status(400).json({ error: "Invalid repository parameters" });
+			return;
+		}
 		const resource = await repositoryService[method](owner, repository);
 		res.json(resource);
 	};
