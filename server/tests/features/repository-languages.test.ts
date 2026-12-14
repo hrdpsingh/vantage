@@ -1,39 +1,14 @@
-import { HttpResponse, http } from "msw";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.ts";
 import {
-	createGitHubNotFoundFixture,
 	createGitHubRepositoryLanguagesFixture,
 	createRepositoryLanguagesFixture,
-	type GitHubRepositoryLanguagesFixture,
 } from "../fixtures/repository.ts";
-import { mockServer } from "../setup.ts";
-
-function mockGitHubRepositoryLanguages(
-	fullName: string,
-	languages: GitHubRepositoryLanguagesFixture,
-): void {
-	mockServer.use(
-		http.get(`https://api.github.com/repos/${fullName}/languages`, () => {
-			return HttpResponse.json(languages);
-		}),
-	);
-}
-
-function mockGitHubRepositoryLanguagesNotFound(fullName: string): void {
-	mockServer.use(
-		http.get(`https://api.github.com/repos/${fullName}/languages`, () => {
-			return HttpResponse.json(
-				createGitHubNotFoundFixture({
-					documentation_url:
-						"https://docs.github.com/rest/repos/repos#list-repository-languages",
-				}),
-				{ status: 404 },
-			);
-		}),
-	);
-}
+import {
+	mockGitHubRepositoryLanguages,
+	mockGitHubRepositoryNotFound,
+} from "../helpers/github.ts";
 
 describe("GET /:owner/:repository/languages", () => {
 	const app = createApp();
@@ -94,7 +69,11 @@ describe("GET /:owner/:repository/languages", () => {
 	});
 
 	it("responds with repository not found when an incorrect owner and repository are provided", async () => {
-		mockGitHubRepositoryLanguagesNotFound("unknown-owner/unknown-repo");
+		mockGitHubRepositoryNotFound(
+			"unknown-owner/unknown-repo",
+			"/languages",
+			"https://docs.github.com/rest/repos/repos#list-repository-languages",
+		);
 
 		const response = await request(app).get(
 			"/unknown-owner/unknown-repo/languages",

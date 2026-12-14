@@ -1,30 +1,14 @@
-import { HttpResponse, http } from "msw";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.ts";
 import {
-	createGitHubNotFoundFixture,
 	createGitHubRepositoryFixture,
 	createRepositoryOverviewFixture,
-	type GitHubRepositoryFixture,
 } from "../fixtures/repository.ts";
-import { mockServer } from "../setup.ts";
-
-function mockGitHubRepository(repository: GitHubRepositoryFixture): void {
-	mockServer.use(
-		http.get(`https://api.github.com/repos/${repository.full_name}`, () => {
-			return HttpResponse.json(repository);
-		}),
-	);
-}
-
-function mockGitHubRepositoryNotFound(fullName: string): void {
-	mockServer.use(
-		http.get(`https://api.github.com/repos/${fullName}`, () => {
-			return HttpResponse.json(createGitHubNotFoundFixture(), { status: 404 });
-		}),
-	);
-}
+import {
+	mockGitHubRepository,
+	mockGitHubRepositoryNotFound,
+} from "../helpers/github.ts";
 
 describe("GET /:owner/:repository/overview", () => {
 	const app = createApp();

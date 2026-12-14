@@ -1,6 +1,10 @@
-import type {
-	RepositoryLanguages,
-	RepositoryOverview,
+import {
+	DAYS_OF_WEEK,
+	type DailyCommitFrequency,
+	HOURS_PER_DAY,
+	type RepositoryCommitFrequency,
+	type RepositoryLanguages,
+	type RepositoryOverview,
 } from "../../src/models/repository.ts";
 
 export interface GitHubRepositoryFixture {
@@ -132,32 +136,8 @@ export function createRepositoryLanguagesFixture(
 	};
 }
 
-const DAYS_OF_WEEK = [
-	"sunday",
-	"monday",
-	"tuesday",
-	"wednesday",
-	"thursday",
-	"friday",
-	"saturday",
-] as const;
-
-const HOURS_PER_DAY = 24;
-
-export type DayOfWeek = (typeof DAYS_OF_WEEK)[number];
-
 export type GitHubPunchCardEntry = [number, number, number];
 export type GitHubRepositoryPunchCardFixture = GitHubPunchCardEntry[];
-
-export interface DailyCommitFrequencyFixture {
-	day: DayOfWeek;
-	hours: number[];
-}
-
-export interface RepositoryCommitFrequencyFixture {
-	totalCommits: number;
-	days: DailyCommitFrequencyFixture[];
-}
 
 const DEFAULT_PUNCH_CARD_COUNTS: GitHubPunchCardEntry[] = [
 	[0, 9, 2],
@@ -189,8 +169,8 @@ export function createGitHubRepositoryPunchCardFixture(
 
 export function createRepositoryCommitFrequencyFixture(
 	entries: GitHubPunchCardEntry[] = DEFAULT_PUNCH_CARD_COUNTS,
-): RepositoryCommitFrequencyFixture {
-	const days: DailyCommitFrequencyFixture[] = DAYS_OF_WEEK.map((day) => ({
+): RepositoryCommitFrequency {
+	const days: DailyCommitFrequency[] = DAYS_OF_WEEK.map((day) => ({
 		day,
 		hours: Array.from({ length: HOURS_PER_DAY }, () => 0),
 	}));

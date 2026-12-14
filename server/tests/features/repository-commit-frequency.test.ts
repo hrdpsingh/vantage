@@ -1,38 +1,14 @@
-import { HttpResponse, http } from "msw";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.ts";
 import {
 	createGitHubRepositoryPunchCardFixture,
 	createRepositoryCommitFrequencyFixture,
-	type GitHubRepositoryPunchCardFixture,
 } from "../fixtures/repository.ts";
-import { mockServer } from "../setup.ts";
-
-function mockGitHubRepositoryPunchCard(
-	fullName: string,
-	punchCard: GitHubRepositoryPunchCardFixture,
-): void {
-	mockServer.use(
-		http.get(
-			`https://api.github.com/repos/${fullName}/stats/punch_card`,
-			() => {
-				return HttpResponse.json(punchCard);
-			},
-		),
-	);
-}
-
-function mockGitHubRepositoryPunchCardEmpty(fullName: string): void {
-	mockServer.use(
-		http.get(
-			`https://api.github.com/repos/${fullName}/stats/punch_card`,
-			() => {
-				return new HttpResponse(null, { status: 204 });
-			},
-		),
-	);
-}
+import {
+	mockGitHubRepositoryPunchCard,
+	mockGitHubRepositoryPunchCardEmpty,
+} from "../helpers/github.ts";
 
 describe("GET /:owner/:repository/commits/frequency", () => {
 	const app = createApp();
