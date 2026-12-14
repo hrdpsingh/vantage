@@ -3,6 +3,7 @@ import {
 	createGitHubNotFoundFixture,
 	type GitHubRepositoryCommitActivityFixture,
 	type GitHubRepositoryCommunityProfileFixture,
+	type GitHubRepositoryContributorsFixture,
 	type GitHubRepositoryFixture,
 	type GitHubRepositoryLanguagesFixture,
 	type GitHubRepositoryPunchCardFixture,
@@ -12,6 +13,7 @@ import { mockServer } from "../setup.ts";
 const GITHUB_API_BASE_URL = "https://api.github.com";
 const PUNCH_CARD_PATH = "/stats/punch_card";
 const COMMIT_ACTIVITY_PATH = "/stats/commit_activity";
+const CONTRIBUTORS_PATH = "/contributors";
 
 function mockGitHubRepositoryEndpoint(
 	fullName: string,
@@ -84,6 +86,17 @@ export function mockGitHubRepositoryCommunityProfile(
 	communityProfile: GitHubRepositoryCommunityProfileFixture,
 ): void {
 	mockGitHubRepositoryJson(fullName, "/community/profile", communityProfile);
+}
+
+export function mockGitHubRepositoryContributors(
+	fullName: string,
+	contributors: GitHubRepositoryContributorsFixture,
+): void {
+	mockGitHubRepositoryJson(fullName, CONTRIBUTORS_PATH, contributors);
+}
+
+export function mockGitHubRepositoryContributorsEmpty(fullName: string): void {
+	mockGitHubRepositoryNoContent(fullName, CONTRIBUTORS_PATH);
 }
 
 export function mockGitHubRepositoryNotFound(

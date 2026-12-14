@@ -389,6 +389,111 @@ export function createRepositoryHealthFixture(
 	};
 }
 
+export interface GitHubContributorFixture {
+	login?: string;
+	id?: number;
+	node_id?: string;
+	avatar_url?: string;
+	gravatar_id?: string | null;
+	url?: string;
+	html_url?: string;
+	type: string;
+	site_admin?: boolean;
+	contributions: number;
+}
+
+export type GitHubRepositoryContributorsFixture = GitHubContributorFixture[];
+
+export interface RepositoryContributorFixture {
+	username: string;
+	avatarUrl: string | null;
+	url: string | null;
+	type: string;
+	contributions: number;
+}
+
+export interface RepositoryContributorsFixture {
+	contributors: RepositoryContributorFixture[];
+}
+
+export function createGitHubContributorFixture(
+	overrides: Partial<GitHubContributorFixture> = {},
+): GitHubContributorFixture {
+	const login = overrides.login ?? "octocat";
+	const id = overrides.id ?? 583231;
+
+	return {
+		login,
+		id,
+		node_id: `MDQ6VXNlcj${id}`,
+		avatar_url: `https://avatars.githubusercontent.com/u/${id}?v=4`,
+		gravatar_id: "",
+		url: `https://api.github.com/users/${login}`,
+		html_url: `https://github.com/${login}`,
+		type: "User",
+		site_admin: false,
+		contributions: 120,
+		...overrides,
+	};
+}
+
+const DEFAULT_GITHUB_CONTRIBUTORS: GitHubRepositoryContributorsFixture = [
+	createGitHubContributorFixture({
+		login: "octocat",
+		id: 583231,
+		type: "User",
+		contributions: 120,
+	}),
+	createGitHubContributorFixture({
+		login: "hubot",
+		id: 480938,
+		type: "Bot",
+		contributions: 45,
+	}),
+	createGitHubContributorFixture({
+		login: "monalisa",
+		id: 90210,
+		type: "User",
+		contributions: 18,
+	}),
+];
+
+export function createGitHubRepositoryContributorsFixture(
+	contributors: GitHubRepositoryContributorsFixture = DEFAULT_GITHUB_CONTRIBUTORS,
+): GitHubRepositoryContributorsFixture {
+	return contributors.map((contributor) => ({ ...contributor }));
+}
+
+export function createRepositoryContributorsFixture(
+	contributors: RepositoryContributorFixture[] = [
+		{
+			username: "octocat",
+			avatarUrl: "https://avatars.githubusercontent.com/u/583231?v=4",
+			url: "https://github.com/octocat",
+			type: "User",
+			contributions: 120,
+		},
+		{
+			username: "hubot",
+			avatarUrl: "https://avatars.githubusercontent.com/u/480938?v=4",
+			url: "https://github.com/hubot",
+			type: "Bot",
+			contributions: 45,
+		},
+		{
+			username: "monalisa",
+			avatarUrl: "https://avatars.githubusercontent.com/u/90210?v=4",
+			url: "https://github.com/monalisa",
+			type: "User",
+			contributions: 18,
+		},
+	],
+): RepositoryContributorsFixture {
+	return {
+		contributors: contributors.map((contributor) => ({ ...contributor })),
+	};
+}
+
 export interface GitHubNotFoundFixture {
 	message: string;
 	documentation_url: string;
