@@ -53,7 +53,7 @@ Explain each command you run except the following:
 
 - Follow Conventional Commits
 - Group changes by type
-- Attribute yourself with `--trailer`
+- Use `--trailer` to declare yourself as co-author
 
 ## Forbidden
 
