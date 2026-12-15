@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { parseArgs } from "node:util";
 import {
 	OpenAPIRegistry,
 	OpenApiGeneratorV31,
@@ -15,7 +16,8 @@ import {
 } from "../src/models/repository.ts";
 import { REPOSITORY_ROUTES } from "../src/routes/repository.ts";
 
-const OUTPUT_PATH = resolve(import.meta.dirname, "../../openapi.json");
+const DEFAULT_OUTPUT_DIR = resolve(import.meta.dirname, "../..");
+const OPENAPI_FILENAME = "openapi.json";
 const OPENAPI_REPOSITORY_BASE_PATH = "/{owner}/{repository}";
 const OPENAPI_DOCUMENT_CONFIG = {
 	openapi: "3.1.0",
@@ -83,10 +85,28 @@ function createOpenApiDocument() {
 	return generator.generateDocument(OPENAPI_DOCUMENT_CONFIG);
 }
 
+function resolveOutputPath(args: string[]): string {
+	const { values } = parseArgs({
+		args,
+		options: {
+			"output-dir": {
+				type: "string",
+			},
+		},
+	});
+
+	const outputDir = values["output-dir"]
+		? resolve(values["output-dir"])
+		: DEFAULT_OUTPUT_DIR;
+
+	return resolve(outputDir, OPENAPI_FILENAME);
+}
+
+const outputPath = resolveOutputPath(process.argv.slice(2));
 const document = createOpenApiDocument();
 
 await writeFile(
-	OUTPUT_PATH,
+	outputPath,
 	`${JSON.stringify(document, null, "\t")}\n`,
 	"utf8",
 );
