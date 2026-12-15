@@ -8,6 +8,7 @@ A website that generates informative dashboards for public repositories using th
 ./.github
 ./.github/workflows
 ./server
+./server/scripts
 ./server/src
 ./server/src/config
 ./server/src/middleware
