@@ -4,7 +4,8 @@ import {
 	repositoryParamsSchema,
 } from "../models/repository.ts";
 
-const INVALID_REPOSITORY_PARAMS_MESSAGE = "Invalid repository parameters";
+export const INVALID_REPOSITORY_PARAMS_MESSAGE =
+	"Invalid repository parameters";
 
 export const validateRepositoryParams: RequestHandler<RepositoryParams> = (
 	req,

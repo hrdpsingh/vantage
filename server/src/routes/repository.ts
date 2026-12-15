@@ -1,20 +1,70 @@
 import { type RequestHandler, Router } from "express";
+import type { z } from "zod";
 import { validateRepositoryParams } from "../middleware/validate-repository-params.ts";
-import type { RepositoryParams } from "../models/repository.ts";
+import {
+	type RepositoryParams,
+	repositoryCommitActivitySchema,
+	repositoryCommitFrequencySchema,
+	repositoryContributorsSchema,
+	repositoryHealthSchema,
+	repositoryLanguagesSchema,
+	repositoryOverviewSchema,
+} from "../models/repository.ts";
 import type { RepositoryService } from "../services/repository.ts";
 
 const REPOSITORY_BASE_PATH = "/:owner/:repository";
 
-const REPOSITORY_ROUTES: ReadonlyArray<{
-	path: string;
-	method: keyof RepositoryService;
-}> = [
-	{ path: "/overview", method: "getOverview" },
-	{ path: "/languages", method: "getLanguages" },
-	{ path: "/commits/frequency", method: "getCommitFrequency" },
-	{ path: "/commits/activity", method: "getCommitActivity" },
-	{ path: "/health", method: "getHealth" },
-	{ path: "/contributors", method: "getContributors" },
+export interface RepositoryRouteDefinition {
+	readonly path: string;
+	readonly method: keyof RepositoryService;
+	readonly summary: string;
+	readonly responseSchemaName: string;
+	readonly responseSchema: z.ZodType;
+}
+
+export const REPOSITORY_ROUTES: readonly RepositoryRouteDefinition[] = [
+	{
+		path: "/overview",
+		method: "getOverview",
+		summary: "Get repository overview",
+		responseSchemaName: "RepositoryOverview",
+		responseSchema: repositoryOverviewSchema,
+	},
+	{
+		path: "/languages",
+		method: "getLanguages",
+		summary: "Get repository languages",
+		responseSchemaName: "RepositoryLanguages",
+		responseSchema: repositoryLanguagesSchema,
+	},
+	{
+		path: "/commits/frequency",
+		method: "getCommitFrequency",
+		summary: "Get repository commit frequency",
+		responseSchemaName: "RepositoryCommitFrequency",
+		responseSchema: repositoryCommitFrequencySchema,
+	},
+	{
+		path: "/commits/activity",
+		method: "getCommitActivity",
+		summary: "Get repository commit activity",
+		responseSchemaName: "RepositoryCommitActivity",
+		responseSchema: repositoryCommitActivitySchema,
+	},
+	{
+		path: "/health",
+		method: "getHealth",
+		summary: "Get repository health",
+		responseSchemaName: "RepositoryHealth",
+		responseSchema: repositoryHealthSchema,
+	},
+	{
+		path: "/contributors",
+		method: "getContributors",
+		summary: "Get repository contributors",
+		responseSchemaName: "RepositoryContributors",
+		responseSchema: repositoryContributorsSchema,
+	},
 ];
 
 function createRepositoryHandler(

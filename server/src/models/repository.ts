@@ -162,9 +162,17 @@ export type RepositoryContributors = z.infer<
 	typeof repositoryContributorsSchema
 >;
 
+export const errorResponseSchema = z.object({
+	error: z.string(),
+});
+
+export type ErrorResponse = z.infer<typeof errorResponseSchema>;
+
+export const REPOSITORY_NOT_FOUND_MESSAGE = "Repository not found";
+
 export class RepositoryNotFoundError extends Error {
 	constructor(cause?: unknown) {
-		super("Repository not found", { cause });
+		super(REPOSITORY_NOT_FOUND_MESSAGE, { cause });
 		this.name = "RepositoryNotFoundError";
 	}
 }
