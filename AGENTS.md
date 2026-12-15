@@ -73,6 +73,7 @@ Configure GitHub Actions
 - Node.js
 - Express.js
 - Octokit
+- Zod
 - Vitest
 - Supertest
 - Mock Service Worker
