@@ -1,8 +1,6 @@
 import { type RequestHandler, Router } from "express";
-import {
-	type RepositoryParams,
-	validateRepositoryParams,
-} from "../middleware/validate-repository-params.ts";
+import { validateRepositoryParams } from "../middleware/validate-repository-params.ts";
+import type { RepositoryParams } from "../models/repository.ts";
 import type { RepositoryService } from "../services/repository.ts";
 
 const REPOSITORY_BASE_PATH = "/:owner/:repository";

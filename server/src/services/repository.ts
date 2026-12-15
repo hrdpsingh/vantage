@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import {
 	type GitHubClient,
 	type GitHubReposClient,
@@ -13,6 +14,12 @@ import {
 	type RepositoryLanguages,
 	RepositoryNotFoundError,
 	type RepositoryOverview,
+	repositoryCommitActivitySchema,
+	repositoryCommitFrequencySchema,
+	repositoryContributorsSchema,
+	repositoryHealthSchema,
+	repositoryLanguagesSchema,
+	repositoryOverviewSchema,
 } from "../models/repository.ts";
 import {
 	mapRepositoryCommitActivity,
@@ -64,6 +71,7 @@ export function createRepositoryService(
 		<TEndpoint extends GitHubReposEndpointName, TResult>(
 			endpoint: TEndpoint,
 			mapData: (data: GitHubReposEndpointData<TEndpoint>) => TResult,
+			schema: z.ZodType<TResult>,
 		): RepositoryQuery<TResult> =>
 		async (owner, repository) => {
 			const data = await fetchRepositoryData(
@@ -72,27 +80,39 @@ export function createRepositoryService(
 				owner,
 				repository,
 			);
-			return mapData(data);
+			return schema.parse(mapData(data));
 		};
 
 	return {
-		getOverview: createOperation("get", mapRepositoryOverview),
-		getLanguages: createOperation("listLanguages", mapRepositoryLanguages),
+		getOverview: createOperation(
+			"get",
+			mapRepositoryOverview,
+			repositoryOverviewSchema,
+		),
+		getLanguages: createOperation(
+			"listLanguages",
+			mapRepositoryLanguages,
+			repositoryLanguagesSchema,
+		),
 		getCommitFrequency: createOperation(
 			"getPunchCardStats",
 			mapRepositoryCommitFrequency,
+			repositoryCommitFrequencySchema,
 		),
 		getCommitActivity: createOperation(
 			"getCommitActivityStats",
 			mapRepositoryCommitActivity,
+			repositoryCommitActivitySchema,
 		),
 		getHealth: createOperation(
 			"getCommunityProfileMetrics",
 			mapRepositoryHealth,
+			repositoryHealthSchema,
 		),
 		getContributors: createOperation(
 			"listContributors",
 			mapRepositoryContributors,
+			repositoryContributorsSchema,
 		),
 	};
 }

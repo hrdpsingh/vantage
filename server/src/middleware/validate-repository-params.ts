@@ -1,24 +1,19 @@
 import type { RequestHandler } from "express";
-
-export interface RepositoryParams {
-	owner: string;
-	repository: string;
-}
+import {
+	type RepositoryParams,
+	repositoryParamsSchema,
+} from "../models/repository.ts";
 
 const INVALID_REPOSITORY_PARAMS_MESSAGE = "Invalid repository parameters";
-
-function isDotSegment(value: string): boolean {
-	return value === "." || value === "..";
-}
 
 export const validateRepositoryParams: RequestHandler<RepositoryParams> = (
 	req,
 	res,
 	next,
 ) => {
-	const { owner, repository } = req.params;
+	const result = repositoryParamsSchema.safeParse(req.params);
 
-	if (isDotSegment(owner) || isDotSegment(repository)) {
+	if (!result.success) {
 		res.status(400).json({ error: INVALID_REPOSITORY_PARAMS_MESSAGE });
 		return;
 	}

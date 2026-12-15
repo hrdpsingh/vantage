@@ -1,36 +1,60 @@
-export interface RepositoryOverview {
-	name: string;
-	fullName: string;
-	owner: string;
-	ownerAvatarUrl: string;
-	description: string | null;
-	url: string;
-	homepage: string | null;
-	language: string | null;
-	topics: string[];
-	license: string | null;
-	defaultBranch: string;
-	stars: number;
-	forks: number;
-	watchers: number;
-	openIssues: number;
-	isArchived: boolean;
-	isFork: boolean;
-	createdAt: string;
-	updatedAt: string;
-	pushedAt: string;
-}
+import { z } from "zod";
 
-export interface LanguageUsage {
-	name: string;
-	bytes: number;
-	percentage: number;
-}
+const nullableStringSchema = z.string().nullable();
+const nonNegativeIntSchema = z.number().int().nonnegative();
+const percentageSchema = z.number().min(0).max(100);
 
-export interface RepositoryLanguages {
-	totalBytes: number;
-	languages: LanguageUsage[];
-}
+const repositoryPathSegmentSchema = z
+	.string()
+	.min(1)
+	.refine((value) => value !== "." && value !== "..");
+
+export const repositoryParamsSchema = z.object({
+	owner: repositoryPathSegmentSchema,
+	repository: repositoryPathSegmentSchema,
+});
+
+export type RepositoryParams = z.infer<typeof repositoryParamsSchema>;
+
+export const repositoryOverviewSchema = z.object({
+	name: z.string(),
+	fullName: z.string(),
+	owner: z.string(),
+	ownerAvatarUrl: z.string(),
+	description: nullableStringSchema,
+	url: z.string(),
+	homepage: nullableStringSchema,
+	language: nullableStringSchema,
+	topics: z.array(z.string()),
+	license: nullableStringSchema,
+	defaultBranch: z.string(),
+	stars: nonNegativeIntSchema,
+	forks: nonNegativeIntSchema,
+	watchers: nonNegativeIntSchema,
+	openIssues: nonNegativeIntSchema,
+	isArchived: z.boolean(),
+	isFork: z.boolean(),
+	createdAt: z.string(),
+	updatedAt: z.string(),
+	pushedAt: z.string(),
+});
+
+export type RepositoryOverview = z.infer<typeof repositoryOverviewSchema>;
+
+export const languageUsageSchema = z.object({
+	name: z.string(),
+	bytes: nonNegativeIntSchema,
+	percentage: percentageSchema,
+});
+
+export type LanguageUsage = z.infer<typeof languageUsageSchema>;
+
+export const repositoryLanguagesSchema = z.object({
+	totalBytes: nonNegativeIntSchema,
+	languages: z.array(languageUsageSchema),
+});
+
+export type RepositoryLanguages = z.infer<typeof repositoryLanguagesSchema>;
 
 export const DAYS_OF_WEEK = [
 	"sunday",
@@ -42,69 +66,101 @@ export const DAYS_OF_WEEK = [
 	"saturday",
 ] as const;
 
-export type DayOfWeek = (typeof DAYS_OF_WEEK)[number];
+export const dayOfWeekSchema = z.enum(DAYS_OF_WEEK);
+
+export type DayOfWeek = z.infer<typeof dayOfWeekSchema>;
 
 export const HOURS_PER_DAY = 24;
 
-export interface DailyCommitFrequency {
-	day: DayOfWeek;
-	hours: number[];
-}
+export const dailyCommitFrequencySchema = z.object({
+	day: dayOfWeekSchema,
+	hours: z.array(nonNegativeIntSchema).length(HOURS_PER_DAY),
+});
 
-export interface RepositoryCommitFrequency {
-	totalCommits: number;
-	days: DailyCommitFrequency[];
-}
+export type DailyCommitFrequency = z.infer<typeof dailyCommitFrequencySchema>;
 
-export interface WeeklyCommitActivity {
-	week: string;
-	commits: number;
-}
+export const repositoryCommitFrequencySchema = z.object({
+	totalCommits: nonNegativeIntSchema,
+	days: z.array(dailyCommitFrequencySchema).length(DAYS_OF_WEEK.length),
+});
 
-export interface RepositoryCommitActivity {
-	totalCommits: number;
-	weeks: WeeklyCommitActivity[];
-}
+export type RepositoryCommitFrequency = z.infer<
+	typeof repositoryCommitFrequencySchema
+>;
 
-export interface RepositoryHealthCodeOfConduct {
-	name: string;
-	url: string | null;
-}
+export const weeklyCommitActivitySchema = z.object({
+	week: z.string(),
+	commits: nonNegativeIntSchema,
+});
 
-export interface RepositoryHealthLicense {
-	name: string;
-	spdxId: string | null;
-	url: string | null;
-}
+export type WeeklyCommitActivity = z.infer<typeof weeklyCommitActivitySchema>;
 
-export interface RepositoryHealthFiles {
-	readme: string | null;
-	contributing: string | null;
-	issueTemplate: string | null;
-	pullRequestTemplate: string | null;
-	codeOfConduct: RepositoryHealthCodeOfConduct | null;
-	license: RepositoryHealthLicense | null;
-}
+export const repositoryCommitActivitySchema = z.object({
+	totalCommits: nonNegativeIntSchema,
+	weeks: z.array(weeklyCommitActivitySchema),
+});
 
-export interface RepositoryHealth {
-	healthPercentage: number;
-	description: string | null;
-	documentation: string | null;
-	updatedAt: string | null;
-	files: RepositoryHealthFiles;
-}
+export type RepositoryCommitActivity = z.infer<
+	typeof repositoryCommitActivitySchema
+>;
 
-export interface RepositoryContributor {
-	username: string;
-	avatarUrl: string | null;
-	url: string | null;
-	type: string;
-	contributions: number;
-}
+export const repositoryHealthCodeOfConductSchema = z.object({
+	name: z.string(),
+	url: nullableStringSchema,
+});
 
-export interface RepositoryContributors {
-	contributors: RepositoryContributor[];
-}
+export type RepositoryHealthCodeOfConduct = z.infer<
+	typeof repositoryHealthCodeOfConductSchema
+>;
+
+export const repositoryHealthLicenseSchema = z.object({
+	name: z.string(),
+	spdxId: nullableStringSchema,
+	url: nullableStringSchema,
+});
+
+export type RepositoryHealthLicense = z.infer<
+	typeof repositoryHealthLicenseSchema
+>;
+
+export const repositoryHealthFilesSchema = z.object({
+	readme: nullableStringSchema,
+	contributing: nullableStringSchema,
+	issueTemplate: nullableStringSchema,
+	pullRequestTemplate: nullableStringSchema,
+	codeOfConduct: repositoryHealthCodeOfConductSchema.nullable(),
+	license: repositoryHealthLicenseSchema.nullable(),
+});
+
+export type RepositoryHealthFiles = z.infer<typeof repositoryHealthFilesSchema>;
+
+export const repositoryHealthSchema = z.object({
+	healthPercentage: percentageSchema,
+	description: nullableStringSchema,
+	documentation: nullableStringSchema,
+	updatedAt: nullableStringSchema,
+	files: repositoryHealthFilesSchema,
+});
+
+export type RepositoryHealth = z.infer<typeof repositoryHealthSchema>;
+
+export const repositoryContributorSchema = z.object({
+	username: z.string(),
+	avatarUrl: nullableStringSchema,
+	url: nullableStringSchema,
+	type: z.string(),
+	contributions: nonNegativeIntSchema,
+});
+
+export type RepositoryContributor = z.infer<typeof repositoryContributorSchema>;
+
+export const repositoryContributorsSchema = z.object({
+	contributors: z.array(repositoryContributorSchema),
+});
+
+export type RepositoryContributors = z.infer<
+	typeof repositoryContributorsSchema
+>;
 
 export class RepositoryNotFoundError extends Error {
 	constructor(cause?: unknown) {
