@@ -1,20 +1,7 @@
-import BrandMark from "../components/BrandMark";
-
 export default function Dashboard() {
   return (
-    <div className="min-h-dvh bg-surface text-on-surface">
-      <header className="sticky top-0 z-10 border-b border-outline-variant bg-surface-container-low/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 lg:px-8">
-          <BrandMark size="sm" />
-          <h1 className="text-[1.375rem] leading-7 font-normal tracking-normal text-on-surface">
-            Dashboard
-          </h1>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <section className="min-h-[calc(100dvh-8rem)] rounded-md3-xl border border-outline-variant bg-surface-container-low p-6 shadow-elevation-1 sm:p-8" />
-      </main>
-    </div>
+    <main className="min-h-dvh bg-surface px-4 py-8 text-on-surface sm:px-6 lg:px-8">
+      <section className="mx-auto min-h-[calc(100dvh-4rem)] max-w-6xl rounded-md3-xl border border-outline-variant bg-surface-container-low p-6 shadow-elevation-1 sm:p-8" />
+    </main>
   );
 }
