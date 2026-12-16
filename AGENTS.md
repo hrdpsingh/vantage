@@ -37,13 +37,14 @@ A website that generates informative dashboards for public repositories using th
 
 ## Commands
 
-Explain each command you run except the following:
-
-- `npm run format`
-- `npm run lint`
-- `npm run typecheck`
-- `npm run test`
-- `npm run build`
+- Use `--prefix server` and `--prefix client` when needed
+- `format:check` is for CI only
+- Explain each command you run except the following:
+    - `npm run format`
+    - `npm run lint`
+    - `npm run typecheck`
+    - `npm run test`
+    - `npm run build`
 
 ## Tasks
 
@@ -105,10 +106,10 @@ Configure GitHub Actions
 
 - Command chaining
 - Package installation
-- Directory creation
 - Checking Git history
-- Environment probing
-- Reading Node.js modules
+- Directory creation
+- Exploration outside scoped directories
+- Interacting with `node_modules`
 
 ## Escalation
 
