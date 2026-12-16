@@ -71,7 +71,7 @@ Apply following principles:
 - Follow Material Design 3
 - Aim for a simple and functional look
 - Create light and dark theme
-- Place theme variables in `index.css`
+- Define themes inside `index.css`
 
 ### Git
 
