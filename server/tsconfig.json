@@ -1,17 +1,17 @@
 {
-	"compilerOptions": {
-		"noEmit": true,
-		"module": "nodenext",
-		"target": "esnext",
-		"types": ["node"],
-		"strict": true,
-		"erasableSyntaxOnly": true,
-		"verbatimModuleSyntax": true,
-		"isolatedModules": true,
-		"moduleDetection": "force",
-		"skipLibCheck": true,
-		"rewriteRelativeImportExtensions": true
-	},
-	"include": ["src/**/*", "scripts/**/*", "tests/**/*"],
-	"exclude": ["node_modules", "dist"]
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "nodenext",
+    "target": "esnext",
+    "types": ["node"],
+    "strict": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true,
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["src/**/*", "scripts/**/*", "tests/**/*"],
+  "exclude": ["node_modules", "dist"]
 }
