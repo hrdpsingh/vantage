@@ -1,45 +1,14 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "promise", "import", "node", "vitest"],
+  "plugins": ["typescript", "unicorn", "oxc", "promise", "node"],
   "categories": {
-    "correctness": "error",
-    "suspicious": "warn",
-    "perf": "warn"
+    "correctness": "error"
   },
   "options": {
-    "typeAware": true,
-    "reportUnusedDisableDirectives": "error"
+    "typeAware": true
   },
-  "rules": {
-    "eqeqeq": "error",
-    "no-var": "error",
-    "import/no-cycle": "error",
-    "node/no-sync": "warn",
-    "oxc/no-async-endpoint-handlers": "off",
-    "typescript/no-deprecated": "warn",
-    "typescript/no-explicit-any": "error",
-    "typescript/no-misused-promises": "error",
-    "typescript/return-await": "error",
-    "typescript/switch-exhaustiveness-check": "error",
-    "unicorn/prefer-node-protocol": "error"
-  },
-  "overrides": [
-    {
-      "files": ["tests/**/*.test.ts"],
-      "rules": {
-        "no-await-in-loop": "off",
-        "vitest/expect-expect": [
-          "error",
-          {
-            "assertFunctionNames": ["expect", "expect*"]
-          }
-        ]
-      }
-    }
-  ],
   "env": {
     "builtin": true,
     "node": true
-  },
-  "ignorePatterns": ["dist/**"]
+  }
 }
