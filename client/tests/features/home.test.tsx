@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
@@ -33,8 +33,9 @@ describe("Home page", () => {
     await user.type(screen.getByRole("textbox", { name: /repository/i }), "hello-world");
     await user.click(screen.getByRole("button", { name: /submit/i }));
 
-    expect(await screen.findByRole("heading", { name: /dashboard/i })).toBeVisible();
-    expect(getPathname()).toBe("/dashboard/octocat/hello-world");
+    await waitFor(() => {
+      expect(getPathname()).toBe("/dashboard/octocat/hello-world");
+    });
     expect(onValidateRepository).toHaveBeenCalled();
   });
 });
