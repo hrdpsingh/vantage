@@ -12,7 +12,7 @@
     "build": "vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "generate:types": "npx --yes openapi-typescript@latest ../openapi.json -o ./src/types/api.d.ts"
+    "generate:types": "npx --yes openapi-typescript@7.13.0 ../openapi.json -o ./src/types/api.d.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
