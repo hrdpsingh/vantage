@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { REPOSITORY_ROUTES } from "../../src/routes/repository.ts";
 import { expectBadRequestJsonResponse, getRepositoryEndpoint } from "../helpers/api.ts";
 import { spyOnGitHubRequests } from "../helpers/github.ts";
 
@@ -11,39 +12,37 @@ interface InvalidRepositoryParamsCase {
   repository: string;
 }
 
-function createOwnerCase(label: string, owner: string): InvalidRepositoryParamsCase {
-  return { label, owner, repository: VALID_REPOSITORY };
+function createSegmentCases(
+  segments: ReadonlyArray<readonly [description: string, segment: string]>,
+): InvalidRepositoryParamsCase[] {
+  return [
+    ...segments.map(([description, owner]) => ({
+      label: `${description} owner`,
+      owner,
+      repository: VALID_REPOSITORY,
+    })),
+    ...segments.map(([description, repository]) => ({
+      label: `${description} repository`,
+      owner: VALID_OWNER,
+      repository,
+    })),
+  ];
 }
 
-function createRepositoryCase(label: string, repository: string): InvalidRepositoryParamsCase {
-  return { label, owner: VALID_OWNER, repository };
-}
+const REPOSITORY_ENDPOINT_SUFFIXES = REPOSITORY_ROUTES.map((route) => route.path);
 
-const REPOSITORY_ENDPOINT_SUFFIXES = [
-  "/overview",
-  "/languages",
-  "/commits/frequency",
-  "/commits/activity",
-  "/health",
-  "/contributors",
-] as const;
-
-const ENCODED_DOT_SEGMENT_CASES: readonly InvalidRepositoryParamsCase[] = [
-  createOwnerCase("encoded single-dot owner", "%2e"),
-  createOwnerCase("encoded double-dot owner", "%2e%2e"),
-  createRepositoryCase("encoded single-dot repository", "%2e"),
-  createRepositoryCase("encoded double-dot repository", "%2e%2e"),
-];
+const ENCODED_DOT_SEGMENT_CASES: readonly InvalidRepositoryParamsCase[] = createSegmentCases([
+  ["encoded single-dot", "%2e"],
+  ["encoded double-dot", "%2e%2e"],
+]);
 
 const ALTERNATIVE_ENCODED_DOT_SEGMENT_CASES: readonly InvalidRepositoryParamsCase[] = [
-  createOwnerCase("uppercase encoded single-dot owner", "%2E"),
-  createOwnerCase("uppercase encoded double-dot owner", "%2E%2E"),
-  createOwnerCase("partially encoded double-dot owner (.%2e)", ".%2e"),
-  createOwnerCase("partially encoded double-dot owner (%2e.)", "%2e."),
-  createRepositoryCase("uppercase encoded single-dot repository", "%2E"),
-  createRepositoryCase("uppercase encoded double-dot repository", "%2E%2E"),
-  createRepositoryCase("partially encoded double-dot repository (.%2e)", ".%2e"),
-  createRepositoryCase("partially encoded double-dot repository (%2e.)", "%2e."),
+  ...createSegmentCases([
+    ["uppercase encoded single-dot", "%2E"],
+    ["uppercase encoded double-dot", "%2E%2E"],
+    ["partially encoded double-dot (.%2e)", ".%2e"],
+    ["partially encoded double-dot (%2e.)", "%2e."],
+  ]),
   {
     label: "encoded dot-segments for both owner and repository",
     owner: "%2e",

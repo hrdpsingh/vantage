@@ -49,19 +49,17 @@ function mockGitHubRepositoryJson(
   return mockGitHubRepositoryEndpoint(fullName, path, () => HttpResponse.json(body, init));
 }
 
-function mockGitHubRepositoryNoContent(fullName: string, path: string): void {
-  mockGitHubRepositoryEndpoint(fullName, path, () => new HttpResponse(null, { status: 204 }));
-}
+type RepositoryJsonMock<TBody extends JsonBodyType> = (fullName: string, body: TBody) => void;
 
-function createJsonMock<TBody extends JsonBodyType>(path: string) {
-  return (fullName: string, body: TBody): void => {
+function createJsonMock(path: string): RepositoryJsonMock<JsonBodyType> {
+  return (fullName, body) => {
     mockGitHubRepositoryJson(fullName, path, body);
   };
 }
 
-function createNoContentMock(path: string) {
-  return (fullName: string): void => {
-    mockGitHubRepositoryNoContent(fullName, path);
+function createNoContentMock(path: string): (fullName: string) => void {
+  return (fullName) => {
+    mockGitHubRepositoryEndpoint(fullName, path, () => new HttpResponse(null, { status: 204 }));
   };
 }
 
@@ -75,31 +73,28 @@ export function mockGitHubRepository(
   );
 }
 
-export const mockGitHubRepositoryLanguages = createJsonMock<GitHubRepositoryLanguagesFixture>(
-  GITHUB_REPOSITORY_PATHS.languages,
-);
+export const mockGitHubRepositoryLanguages: RepositoryJsonMock<GitHubRepositoryLanguagesFixture> =
+  createJsonMock(GITHUB_REPOSITORY_PATHS.languages);
 
-export const mockGitHubRepositoryPunchCard = createJsonMock<GitHubRepositoryPunchCardFixture>(
-  GITHUB_REPOSITORY_PATHS.punchCard,
-);
+export const mockGitHubRepositoryPunchCard: RepositoryJsonMock<GitHubRepositoryPunchCardFixture> =
+  createJsonMock(GITHUB_REPOSITORY_PATHS.punchCard);
 
 export const mockGitHubRepositoryPunchCardEmpty = createNoContentMock(
   GITHUB_REPOSITORY_PATHS.punchCard,
 );
 
-export const mockGitHubRepositoryCommitActivity =
-  createJsonMock<GitHubRepositoryCommitActivityFixture>(GITHUB_REPOSITORY_PATHS.commitActivity);
+export const mockGitHubRepositoryCommitActivity: RepositoryJsonMock<GitHubRepositoryCommitActivityFixture> =
+  createJsonMock(GITHUB_REPOSITORY_PATHS.commitActivity);
 
 export const mockGitHubRepositoryCommitActivityEmpty = createNoContentMock(
   GITHUB_REPOSITORY_PATHS.commitActivity,
 );
 
-export const mockGitHubRepositoryCommunityProfile =
-  createJsonMock<GitHubRepositoryCommunityProfileFixture>(GITHUB_REPOSITORY_PATHS.communityProfile);
+export const mockGitHubRepositoryCommunityProfile: RepositoryJsonMock<GitHubRepositoryCommunityProfileFixture> =
+  createJsonMock(GITHUB_REPOSITORY_PATHS.communityProfile);
 
-export const mockGitHubRepositoryContributors = createJsonMock<GitHubRepositoryContributorsFixture>(
-  GITHUB_REPOSITORY_PATHS.contributors,
-);
+export const mockGitHubRepositoryContributors: RepositoryJsonMock<GitHubRepositoryContributorsFixture> =
+  createJsonMock(GITHUB_REPOSITORY_PATHS.contributors);
 
 export const mockGitHubRepositoryContributorsEmpty = createNoContentMock(
   GITHUB_REPOSITORY_PATHS.contributors,
