@@ -56,7 +56,7 @@ export function mapRepositoryOverview(data: GitHubRepository): RepositoryOvervie
 }
 
 export function mapRepositoryLanguages(data: GitHubRepositoryLanguages): RepositoryLanguages {
-  const entries = Object.entries(data).sort(([, a], [, b]) => b - a);
+  const entries = Object.entries(data).toSorted(([, a], [, b]) => b - a);
   const totalBytes = entries.reduce((sum, [, bytes]) => sum + bytes, 0);
 
   const languages = entries.map(([name, bytes]) => ({
@@ -86,15 +86,21 @@ export function mapRepositoryCommitFrequency(
   data: GitHubRepositoryPunchCard | undefined,
 ): RepositoryCommitFrequency {
   const days = createDailyCommitBuckets();
+
+  if (!Array.isArray(data)) {
+    return {
+      totalCommits: 0,
+      days,
+    };
+  }
+
   let totalCommits = 0;
 
-  if (Array.isArray(data)) {
-    for (const [day, hour, commits] of data) {
-      const dayBucket = days[day];
-      if (dayBucket && isValidHour(hour)) {
-        dayBucket.hours[hour] += commits;
-        totalCommits += commits;
-      }
+  for (const [day, hour, commits] of data) {
+    const dayBucket = days[day];
+    if (dayBucket && isValidHour(hour)) {
+      dayBucket.hours[hour] += commits;
+      totalCommits += commits;
     }
   }
 
@@ -114,8 +120,8 @@ export function mapRepositoryCommitActivity(
     };
   }
 
-  const weeks: WeeklyCommitActivity[] = [...data]
-    .sort((a, b) => a.week - b.week)
+  const weeks: WeeklyCommitActivity[] = data
+    .toSorted((a, b) => a.week - b.week)
     .map((entry) => ({
       week: unixSecondsToIsoString(entry.week),
       commits: entry.total,
@@ -202,7 +208,7 @@ export function mapRepositoryContributors(
 
   const contributors = data
     .filter(hasContributorLogin)
-    .sort((a, b) => b.contributions - a.contributions)
+    .toSorted((a, b) => b.contributions - a.contributions)
     .slice(0, MAX_TOP_CONTRIBUTORS)
     .map(mapContributor);
 
