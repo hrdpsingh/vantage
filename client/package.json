@@ -7,8 +7,9 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",
-    "typecheck": "tsc -b --noEmit",
-    "build": "tsc -b tsconfig.build.json && vite build",
+    "typecheck": "tsc -b",
+    "test": "vitest",
+    "build": "vite build",
     "dev": "vite",
     "preview": "vite preview",
     "generate:types": "npx --yes openapi-typescript@latest ../openapi.json -o ./src/types/api.d.ts"
