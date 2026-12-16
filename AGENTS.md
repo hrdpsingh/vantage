@@ -86,6 +86,7 @@ Configure GitHub Actions
 - Directory creation
 - Checking Git history
 - Environment probing
+- Reading Node.js modules
 
 ## Escalation
 
