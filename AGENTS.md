@@ -37,8 +37,8 @@ A website that generates informative dashboards for public repositories using th
 
 ## Commands
 
-- Use `--prefix server` and `--prefix client` when needed
 - `format:check` is for CI only
+- Use `--prefix server` and `--prefix client` when needed
 - Explain each command you run except the following:
     - `npm run format`
     - `npm run lint`
@@ -72,10 +72,6 @@ Apply following principles:
 - Follow Conventional Commits
 - Group changes by type
 - Declare co-authorship with `--trailer`
-
-### CI
-
-Configure GitHub Actions
 
 ### Security
 
