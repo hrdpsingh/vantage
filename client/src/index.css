@@ -109,8 +109,6 @@
     --md-sys-color-inverse-surface: #e2e2e9;
     --md-sys-color-inverse-on-surface: #2e3036;
     --md-sys-color-inverse-primary: #2b5ea7;
-    --md-sys-color-scrim: #000000;
-    --md-sys-color-shadow: #000000;
 
     --md-sys-elevation-level1: 0 1px 3px 1px rgb(0 0 0 / 0.28), 0 1px 2px 0 rgb(0 0 0 / 0.42);
     --md-sys-elevation-level2: 0 2px 6px 2px rgb(0 0 0 / 0.32), 0 1px 2px 0 rgb(0 0 0 / 0.45);
@@ -173,9 +171,13 @@
 }
 
 @layer base {
-  html {
+  html,
+  body {
     background-color: var(--md-sys-color-surface);
     color: var(--md-sys-color-on-surface);
+  }
+
+  html {
     font-family: var(--md-sys-typescale-font-plain);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -184,7 +186,5 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    background-color: var(--md-sys-color-surface);
-    color: var(--md-sys-color-on-surface);
   }
 }
