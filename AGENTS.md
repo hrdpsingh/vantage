@@ -65,6 +65,13 @@ Apply following principles:
 - KISS
 - SOLID
 
+### Design
+
+- Modify appearance
+- Follow Material Design 3
+- Create light and dark theme
+- Place theme variables in `index.css`
+
 ### Git
 
 - Stage and commit changes
