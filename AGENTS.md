@@ -7,6 +7,19 @@ A website that generates informative dashboards for public repositories using th
 ```
 ./.github
 ./.github/workflows
+./client
+./client/public
+./client/src
+./client/src/assets
+./client/src/components
+./client/src/hooks
+./client/src/pages
+./client/src/types
+./client/src/utilities
+./client/tests
+./client/tests/features
+./client/tests/fixtures
+./client/tests/helpers
 ./server
 ./server/scripts
 ./server/src
@@ -26,11 +39,11 @@ A website that generates informative dashboards for public repositories using th
 
 Explain each command you run except the following:
 
-- `npm --prefix server run format`
-- `npm --prefix server run lint`
-- `npm --prefix server run typecheck`
-- `npm --prefix server run test`
-- `npm --prefix server run build`
+- `npm run format`
+- `npm run lint`
+- `npm run typecheck`
+- `npm run test`
+- `npm run build`
 
 ## Tasks
 
@@ -70,6 +83,15 @@ Configure GitHub Actions
 - Provide 1 Gherkin scenario to aid test design
 
 ## Stack
+
+### Client
+
+- React
+- Tailwind
+- Vitest
+- React Testing Library
+
+### Server
 
 - Node.js
 - Express.js
