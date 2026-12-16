@@ -55,7 +55,7 @@ A website that generates informative dashboards for public repositories using th
 ### Green
 
 - Pass failing tests
-- Write minimal code to pass tests
+- Write minimal possible code
 
 ### Refactor
 
@@ -69,6 +69,7 @@ Apply following principles:
 
 - Modify appearance
 - Follow Material Design 3
+- Aim for a simple and functional look
 - Create light and dark theme
 - Place theme variables in `index.css`
 
@@ -94,6 +95,7 @@ Apply following principles:
 - Tailwind
 - Vitest
 - React Testing Library
+- Mock Service Worker
 
 ### Server
 
