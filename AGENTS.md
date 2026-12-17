@@ -20,6 +20,7 @@ A website that generates informative dashboards for public repositories using th
 ./client/tests/features
 ./client/tests/fixtures
 ./client/tests/helpers
+./client/tests/infrastructure
 ./server
 ./server/scripts
 ./server/src
