@@ -1,6 +1,7 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
 
 import { joinClassNames } from "../utilities/classNames";
+import CircularProgress from "./CircularProgress";
 
 type ButtonVariant = "filled" | "outlined";
 type ButtonSize = "md" | "lg";
@@ -10,17 +11,20 @@ interface ButtonStyleProps {
   size?: ButtonSize;
 }
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & ButtonStyleProps;
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
+  ButtonStyleProps & {
+    loading?: boolean;
+  };
 type ExternalLinkButtonProps = AnchorHTMLAttributes<HTMLAnchorElement> & ButtonStyleProps;
 
 const BASE_CLASSES =
-  "inline-flex cursor-pointer items-center justify-center rounded-md3-full text-sm leading-5 font-medium tracking-[0.01em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+  "relative inline-flex items-center justify-center rounded-md3-full text-sm leading-5 font-medium tracking-[0.01em] not-disabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   filled:
-    "bg-primary text-on-primary transition-[background-color,box-shadow] duration-150 hover:bg-[color-mix(in_srgb,var(--md-sys-color-primary)_92%,var(--md-sys-color-on-primary))] hover:shadow-elevation-1 active:bg-[color-mix(in_srgb,var(--md-sys-color-primary)_88%,var(--md-sys-color-on-primary))]",
+    "bg-primary text-on-primary transition-[background-color,box-shadow,opacity] duration-150 not-disabled:hover:bg-[color-mix(in_srgb,var(--md-sys-color-primary)_92%,var(--md-sys-color-on-primary))] not-disabled:hover:shadow-elevation-1 not-disabled:active:bg-[color-mix(in_srgb,var(--md-sys-color-primary)_88%,var(--md-sys-color-on-primary))]",
   outlined:
-    "border border-outline text-primary transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--md-sys-color-primary)_8%,transparent)] active:bg-[color-mix(in_srgb,var(--md-sys-color-primary)_12%,transparent)]",
+    "border border-outline text-primary transition-[background-color,opacity] duration-150 not-disabled:hover:bg-[color-mix(in_srgb,var(--md-sys-color-primary)_8%,transparent)] not-disabled:active:bg-[color-mix(in_srgb,var(--md-sys-color-primary)_12%,transparent)]",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -36,13 +40,40 @@ export function Button({
   variant = "filled",
   size = "md",
   type = "button",
+  loading = false,
+  disabled = false,
   className,
   children,
   ...props
 }: ButtonProps) {
   return (
-    <button {...props} type={type} className={getButtonClassName(variant, size, className)}>
-      {children}
+    <button
+      {...props}
+      type={type}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={getButtonClassName(
+        variant,
+        size,
+        joinClassNames(
+          loading ? "disabled:cursor-wait" : "disabled:cursor-not-allowed disabled:opacity-40",
+          className,
+        ),
+      )}
+    >
+      <span
+        className={joinClassNames(
+          "inline-flex items-center justify-center transition-opacity duration-150",
+          loading && "opacity-0",
+        )}
+      >
+        {children}
+      </span>
+      {loading && (
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <CircularProgress size={size === "lg" ? "md" : "sm"} />
+        </span>
+      )}
     </button>
   );
 }

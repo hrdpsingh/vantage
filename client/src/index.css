@@ -188,3 +188,46 @@
     min-height: 100dvh;
   }
 }
+
+@keyframes md3-circular-rotate {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes md3-circular-dash {
+  0% {
+    stroke-dasharray: 2 60;
+    stroke-dashoffset: 0;
+  }
+
+  50% {
+    stroke-dasharray: 42 60;
+    stroke-dashoffset: -14;
+  }
+
+  100% {
+    stroke-dasharray: 2 60;
+    stroke-dashoffset: -56.55;
+  }
+}
+
+.md3-circular-progress {
+  animation: md3-circular-rotate 1.8s linear infinite;
+}
+
+.md3-circular-progress-indicator {
+  animation: md3-circular-dash 1.4s var(--md-sys-motion-easing-standard) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md3-circular-progress {
+    animation-duration: 4s;
+  }
+
+  .md3-circular-progress-indicator {
+    animation: none;
+    stroke-dasharray: 28 60;
+    stroke-dashoffset: 0;
+  }
+}

@@ -10,10 +10,15 @@ import { buildDashboardPath } from "../utilities/routes";
 export default function Home() {
   const [owner, setOwner] = useState("");
   const [repository, setRepository] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (isSubmitting) {
+      return;
+    }
 
     const trimmedOwner = owner.trim();
     const trimmedRepository = repository.trim();
@@ -22,10 +27,16 @@ export default function Home() {
       return;
     }
 
-    const isValid = await validateRepository(trimmedOwner, trimmedRepository);
+    setIsSubmitting(true);
 
-    if (isValid) {
-      await navigate(buildDashboardPath(trimmedOwner, trimmedRepository));
+    try {
+      const isValid = await validateRepository(trimmedOwner, trimmedRepository);
+
+      if (isValid) {
+        await navigate(buildDashboardPath(trimmedOwner, trimmedRepository));
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -54,7 +65,7 @@ export default function Home() {
             onChange={setRepository}
           />
 
-          <Button type="submit" size="lg" className="mt-2 w-full">
+          <Button type="submit" size="lg" loading={isSubmitting} className="mt-2 w-full">
             Submit
           </Button>
         </form>
