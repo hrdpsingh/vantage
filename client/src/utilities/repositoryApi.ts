@@ -7,12 +7,34 @@ function getApiBaseUrl(): string {
   return typeof apiUrl === "string" ? apiUrl.trim().replace(/\/+$/, "") : "";
 }
 
-function buildRepositoryOverviewUrl(owner: string, repository: string): string {
-  return `${getApiBaseUrl()}/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}/overview`;
+function buildRepositoryUrl(owner: string, repository: string, endpoint: string): string {
+  return `${getApiBaseUrl()}/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}/${endpoint}`;
+}
+
+async function requestRepositoryEndpoint(
+  owner: string,
+  repository: string,
+  endpoint: string,
+): Promise<Response> {
+  return fetch(buildRepositoryUrl(owner, repository, endpoint));
+}
+
+async function fetchRepositoryResource<T>(
+  owner: string,
+  repository: string,
+  endpoint: string,
+): Promise<T | null> {
+  const response = await requestRepositoryEndpoint(owner, repository, endpoint);
+
+  if (!response.ok) {
+    return null;
+  }
+
+  return (await response.json()) as T;
 }
 
 export async function validateRepository(owner: string, repository: string): Promise<boolean> {
-  const response = await fetch(buildRepositoryOverviewUrl(owner, repository));
+  const response = await requestRepositoryEndpoint(owner, repository, "overview");
 
   return response.ok;
 }
@@ -21,11 +43,5 @@ export async function fetchRepositoryOverview(
   owner: string,
   repository: string,
 ): Promise<RepositoryOverview | null> {
-  const response = await fetch(buildRepositoryOverviewUrl(owner, repository));
-
-  if (!response.ok) {
-    return null;
-  }
-
-  return (await response.json()) as RepositoryOverview;
+  return fetchRepositoryResource<RepositoryOverview>(owner, repository, "overview");
 }
