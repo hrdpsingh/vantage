@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "dev": "node --env-file=.env src/index.ts",
     "build": "tsc -p tsconfig.build.json",
     "generate:openapi": "node scripts/generate-openapi.ts"
   },
