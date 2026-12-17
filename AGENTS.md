@@ -33,6 +33,7 @@ A website that generates informative dashboards for public repositories using th
 ./server/tests/features
 ./server/tests/fixtures
 ./server/tests/helpers
+./server/tests/infrastructure
 ```
 
 ## Commands
