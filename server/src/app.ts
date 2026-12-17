@@ -1,14 +1,26 @@
 import express, { type Express } from "express";
 import { createGitHubClient } from "./config/github.ts";
+import { createCorsMiddleware } from "./middleware/cors.ts";
 import { errorHandler } from "./middleware/error-handler.ts";
 import { createRateLimiter } from "./middleware/rate-limiter.ts";
 import { createRepositoryRouter } from "./routes/repository.ts";
 import { createRepositoryService, type RepositoryService } from "./services/repository.ts";
 
-export function createApp(
-  repositoryService: RepositoryService = createRepositoryService(createGitHubClient()),
-): Express {
+export interface AppOptions {
+  corsOrigin?: string;
+  repositoryService?: RepositoryService;
+}
+
+export function createApp(options: AppOptions = {}): Express {
+  const {
+    corsOrigin = process.env.CORS_ORIGIN,
+    repositoryService = createRepositoryService(createGitHubClient()),
+  } = options;
   const app = express();
+
+  if (corsOrigin?.trim()) {
+    app.use(createCorsMiddleware(corsOrigin));
+  }
 
   app.use(createRateLimiter());
   app.use(createRepositoryRouter(repositoryService));
