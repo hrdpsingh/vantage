@@ -63,11 +63,11 @@ A website that generates informative dashboards for public repositories using th
 
 ### Refactor
 
-- Favor deletion over addition
+- Reduce line count
 - Reduce redundancy
 - Reduce coupling
-- Simplify logic
 - Break up large files
+- Simplify logic
 
 ### Design
 
