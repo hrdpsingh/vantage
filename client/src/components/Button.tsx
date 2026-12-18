@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
+import { ArrowUpRight } from "lucide-react";
 
 import { joinClassNames } from "../utilities/classNames";
 import CircularProgress from "./CircularProgress";
@@ -30,8 +31,8 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: "h-8 gap-1 px-3 text-xs leading-4",
-  md: "h-10 px-5 text-sm leading-5",
-  lg: "h-12 px-6 text-sm leading-5",
+  md: "h-10 gap-2 px-5 text-sm leading-5",
+  lg: "h-12 gap-2 px-6 text-sm leading-5",
 };
 
 function getButtonClassName(variant: ButtonVariant, size: ButtonSize, className?: string): string {
@@ -66,6 +67,7 @@ export function Button({
       <span
         className={joinClassNames(
           "inline-flex items-center justify-center transition-opacity duration-150",
+          size === "sm" ? "gap-1" : "gap-2",
           loading && "opacity-0",
         )}
       >
@@ -95,6 +97,10 @@ export function ExternalLinkButton({
       className={getButtonClassName(variant, size, className)}
     >
       {children}
+      <ArrowUpRight
+        aria-hidden="true"
+        className={joinClassNames("shrink-0", size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4")}
+      />
     </a>
   );
 }

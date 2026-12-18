@@ -1,3 +1,5 @@
+import { CircleCheck, CircleMinus, Clock, HeartPulse } from "lucide-react";
+
 import { joinClassNames } from "../utilities/classNames";
 import { formatDate } from "../utilities/formatDate";
 import type { RepositoryHealth as RepositoryHealthData } from "../utilities/repositoryApi";
@@ -18,54 +20,6 @@ interface HealthCheckItem {
 
 const STATUS_BADGE_CLASSES =
   "inline-flex items-center rounded-md3-full px-2.5 py-0.5 text-xs leading-4 font-medium tracking-[0.02em]";
-
-function PresentIcon() {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      aria-hidden="true"
-      className="mt-0.5 h-5 w-5 shrink-0 text-success"
-    >
-      <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.5" />
-      <path
-        d="M6.75 10.25L8.9 12.4L13.25 7.75"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function MissingIcon() {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      aria-hidden="true"
-      className="mt-0.5 h-5 w-5 shrink-0 text-on-surface-variant/60"
-    >
-      <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M7 10H13" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function ExternalLinkIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-3.5 w-3.5 shrink-0">
-      <path
-        d="M6 3.5H12.5V10M12.25 3.75L4 12"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 export default function RepositoryHealth({ health }: RepositoryHealthProps) {
   const clampedPercentage = Math.min(100, Math.max(0, health.healthPercentage));
@@ -119,7 +73,8 @@ export default function RepositoryHealth({ health }: RepositoryHealthProps) {
     <Card aria-label="Repository health" className="p-6 sm:p-8">
       <header className="flex flex-col gap-3.5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 className="text-xl leading-7 font-semibold tracking-[-0.01em] text-on-surface">
+          <h2 className="flex items-center gap-2 text-xl leading-7 font-semibold tracking-[-0.01em] text-on-surface">
+            <HeartPulse aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
             Repository health
           </h2>
           <p className="text-2xl leading-8 font-semibold text-on-surface tabular-nums">
@@ -150,7 +105,14 @@ export default function RepositoryHealth({ health }: RepositoryHealthProps) {
             )}
           >
             <div className="flex min-w-0 flex-1 items-start gap-3">
-              {item.present ? <PresentIcon /> : <MissingIcon />}
+              {item.present ? (
+                <CircleCheck aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-success" />
+              ) : (
+                <CircleMinus
+                  aria-hidden="true"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-on-surface-variant/60"
+                />
+              )}
 
               <div className="min-w-0">
                 <span
@@ -192,7 +154,6 @@ export default function RepositoryHealth({ health }: RepositoryHealthProps) {
               {item.url && (
                 <ExternalLinkButton href={item.url} variant="text" size="sm">
                   View
-                  <ExternalLinkIcon />
                 </ExternalLinkButton>
               )}
             </div>
@@ -202,6 +163,7 @@ export default function RepositoryHealth({ health }: RepositoryHealthProps) {
 
       {health.updatedAt && (
         <div className="mt-5 flex items-center gap-1.5 border-t border-outline-variant/80 pt-4 text-xs leading-4">
+          <Clock aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-on-surface-variant" />
           <span className="font-medium text-on-surface-variant">Updated</span>
           <time dateTime={health.updatedAt} className="font-medium text-on-surface tabular-nums">
             {formatDate(health.updatedAt)}

@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from "react";
+import { ArrowRight, BookMarked, User } from "lucide-react";
 import { useNavigate } from "react-router";
 
 import { Button } from "../components/Button";
@@ -53,6 +54,7 @@ export default function Home() {
             id="owner"
             label="Owner"
             placeholder="e.g. facebook"
+            icon={<User className="h-5 w-5" />}
             value={owner}
             onChange={setOwner}
           />
@@ -61,12 +63,14 @@ export default function Home() {
             id="repository"
             label="Repository"
             placeholder="e.g. react"
+            icon={<BookMarked className="h-5 w-5" />}
             value={repository}
             onChange={setRepository}
           />
 
           <Button type="submit" size="lg" loading={isSubmitting} className="mt-2 w-full">
             Submit
+            <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
           </Button>
         </form>
       </Card>
