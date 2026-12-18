@@ -72,7 +72,7 @@ function HealthCheckRow({ item }: { item: HealthCheckItem }) {
   return (
     <li
       className={joinClassNames(
-        "flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-md3-md border px-4 py-3.5",
+        "flex min-h-[3.25rem] flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-md3-md border px-4 py-2.5",
         item.present
           ? "border-outline-variant/60 bg-surface-container"
           : "border-outline-variant/50 bg-surface-container-low",
@@ -80,12 +80,9 @@ function HealthCheckRow({ item }: { item: HealthCheckItem }) {
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
         {item.present ? (
-          <CircleCheck aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-success" />
+          <CircleCheck aria-hidden="true" className="h-5 w-5 shrink-0 text-success" />
         ) : (
-          <CircleMinus
-            aria-hidden="true"
-            className="mt-0.5 h-5 w-5 shrink-0 text-on-surface-variant/60"
-          />
+          <CircleMinus aria-hidden="true" className="h-5 w-5 shrink-0 text-on-surface-variant/60" />
         )}
 
         <div className="min-w-0">
@@ -99,9 +96,11 @@ function HealthCheckRow({ item }: { item: HealthCheckItem }) {
           </span>
 
           {(item.name || item.spdxId) && (
-            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+            <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
               {item.name && (
-                <span className="text-xs leading-4 text-on-surface-variant">{item.name}</span>
+                <span className="text-xs leading-4 break-words text-on-surface-variant">
+                  {item.name}
+                </span>
               )}
               {item.spdxId && (
                 <span className="inline-flex items-center rounded-md3-xs border border-outline-variant bg-surface-container-low px-1.5 py-0.5 text-[11px] leading-4 font-medium tracking-[0.02em] text-on-surface-variant">
@@ -133,14 +132,14 @@ export default function RepositoryHealth({ health }: RepositoryHealthProps) {
   const items = buildHealthCheckItems(health);
 
   return (
-    <Card aria-label="Repository health" className="p-6 sm:p-8">
-      <header className="flex flex-col gap-3.5">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <Card aria-label="Repository health" className="flex flex-col p-6 sm:p-8">
+      <header className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-xl leading-7 font-semibold tracking-[-0.01em] text-on-surface">
             <HeartPulse aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
             Repository health
           </h2>
-          <p className="text-2xl leading-8 font-semibold text-on-surface tabular-nums">
+          <p className="shrink-0 text-2xl leading-8 font-semibold text-on-surface tabular-nums">
             {health.healthPercentage}%
           </p>
         </div>
@@ -156,14 +155,16 @@ export default function RepositoryHealth({ health }: RepositoryHealthProps) {
         </div>
       </header>
 
-      <ul className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
+      <ul className="mt-6 flex flex-col gap-2.5">
         {items.map((item) => (
           <HealthCheckRow key={item.label} item={item} />
         ))}
       </ul>
 
       {health.updatedAt && (
-        <TimestampList items={[{ label: "Updated", value: health.updatedAt, Icon: Clock }]} />
+        <div className="mt-auto">
+          <TimestampList items={[{ label: "Updated", value: health.updatedAt, Icon: Clock }]} />
+        </div>
       )}
     </Card>
   );
