@@ -1,39 +1,46 @@
 import { useEffect, useState } from "react";
 
+import {
+  fetchRepositoryResource,
+  type RepositoryResourceKey,
+  type RepositoryResourceMap,
+} from "../utilities/repositoryApi";
+
 interface ResourceState<T> {
   key: string;
   data: T | null;
 }
 
-export function useRepositoryResource<T>(
+export function useRepositoryResource<K extends RepositoryResourceKey>(
   owner: string | undefined,
   repository: string | undefined,
-  fetcher: (owner: string, repository: string) => Promise<T | null>,
-): T | null {
-  const key = owner && repository ? `${owner}/${repository}` : null;
-  const [state, setState] = useState<ResourceState<T> | null>(null);
+  resource: K,
+): RepositoryResourceMap[K] | null {
+  const key = owner && repository ? `${owner}/${repository}/${resource}` : null;
+  const [state, setState] = useState<ResourceState<RepositoryResourceMap[K]> | null>(null);
 
   useEffect(() => {
-    if (!owner || !repository || !key) {
+    if (!owner || !repository) {
       return;
     }
 
+    const requestKey = `${owner}/${repository}/${resource}`;
     let cancelled = false;
 
-    async function loadResource(repoOwner: string, repoName: string, requestKey: string) {
-      const data = await fetcher(repoOwner, repoName);
+    async function loadResource(repoOwner: string, repoName: string) {
+      const data = await fetchRepositoryResource(repoOwner, repoName, resource);
 
       if (!cancelled) {
         setState({ key: requestKey, data });
       }
     }
 
-    void loadResource(owner, repository, key);
+    void loadResource(owner, repository);
 
     return () => {
       cancelled = true;
     };
-  }, [owner, repository, key, fetcher]);
+  }, [owner, repository, resource]);
 
   return key !== null && state?.key === key ? state.data : null;
 }

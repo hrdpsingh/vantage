@@ -1,26 +1,22 @@
 import { ArrowUpRight, Bot, User, Users } from "lucide-react";
 
-import type { RepositoryContributors as RepositoryContributorsData } from "../utilities/repositoryApi";
-import Badge from "./Badge";
-import Card from "./Card";
+import type {
+  Contributor,
+  RepositoryContributors as RepositoryContributorsData,
+} from "../types/repository";
+import Badge, { type BadgeTone } from "./Badge";
+import DashboardCard from "./DashboardCard";
+import EmptyState from "./EmptyState";
+import LinearProgress from "./LinearProgress";
 
 interface RepositoryContributorsProps {
   contributors: RepositoryContributorsData;
 }
 
-type Contributor = RepositoryContributorsData["contributors"][number];
-
-function getTypeBadgeTone(type: string) {
-  if (type === "Bot") {
-    return "tertiary";
-  }
-
-  if (type === "Anonymous") {
-    return "neutral";
-  }
-
-  return "secondary";
-}
+const TYPE_BADGE_TONES: Record<string, BadgeTone> = {
+  Bot: "tertiary",
+  Anonymous: "neutral",
+};
 
 function ContributorAvatar({ contributor }: { contributor: Contributor }) {
   if (contributor.avatarUrl) {
@@ -52,10 +48,7 @@ function ContributorRow({
   contributor: Contributor;
   maxContributions: number;
 }) {
-  const barWidth =
-    maxContributions > 0
-      ? Math.min(100, Math.max(0, (contributor.contributions / maxContributions) * 100))
-      : 0;
+  const barWidth = maxContributions > 0 ? (contributor.contributions / maxContributions) * 100 : 0;
 
   return (
     <li className="flex items-center gap-3.5 rounded-md3-md border border-outline-variant/60 bg-surface-container px-4 py-3">
@@ -82,7 +75,9 @@ function ContributorRow({
                 {contributor.username}
               </span>
             )}
-            <Badge tone={getTypeBadgeTone(contributor.type)}>{contributor.type}</Badge>
+            <Badge tone={TYPE_BADGE_TONES[contributor.type] ?? "secondary"}>
+              {contributor.type}
+            </Badge>
           </div>
 
           <span className="shrink-0 text-xs leading-4 font-medium text-on-surface-variant tabular-nums">
@@ -91,15 +86,7 @@ function ContributorRow({
           </span>
         </div>
 
-        <div
-          aria-hidden="true"
-          className="mt-2 h-1.5 w-full overflow-hidden rounded-md3-full bg-secondary-container"
-        >
-          <div
-            className="h-full rounded-md3-full bg-primary transition-[width] duration-250 motion-reduce:transition-none"
-            style={{ width: `${barWidth}%` }}
-          />
-        </div>
+        <LinearProgress percentage={barWidth} size="sm" className="mt-2" />
       </div>
     </li>
   );
@@ -113,24 +100,9 @@ export default function RepositoryContributors({ contributors }: RepositoryContr
   );
 
   return (
-    <Card aria-label="Repository contributors" className="flex flex-col p-6 sm:p-8">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="flex items-center gap-2 text-xl leading-7 font-semibold tracking-[-0.01em] text-on-surface">
-          <Users aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
-          Contributors
-        </h2>
-      </header>
-
+    <DashboardCard label="Repository contributors" title="Contributors" Icon={Users}>
       {items.length === 0 ? (
-        <div className="mt-6 flex flex-1 flex-col items-center justify-center gap-2.5 rounded-md3-md border border-outline-variant/60 bg-surface-container px-6 py-10 text-center">
-          <span
-            aria-hidden="true"
-            className="flex h-10 w-10 items-center justify-center rounded-md3-full bg-surface-container-highest text-on-surface-variant"
-          >
-            <Users className="h-5 w-5" />
-          </span>
-          <p className="text-sm leading-5 text-on-surface-variant">No contributors found.</p>
-        </div>
+        <EmptyState Icon={Users} message="No contributors found." />
       ) : (
         <ul className="mt-6 flex flex-col gap-3">
           {items.map((contributor) => (
@@ -142,6 +114,6 @@ export default function RepositoryContributors({ contributors }: RepositoryContr
           ))}
         </ul>
       )}
-    </Card>
+    </DashboardCard>
   );
 }

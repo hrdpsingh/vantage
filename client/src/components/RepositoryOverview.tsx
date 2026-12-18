@@ -12,8 +12,8 @@ import {
   Star,
 } from "lucide-react";
 
+import type { RepositoryOverview as RepositoryOverviewData } from "../types/repository";
 import { joinClassNames } from "../utilities/classNames";
-import type { RepositoryOverview as RepositoryOverviewData } from "../utilities/repositoryApi";
 import Badge from "./Badge";
 import { ExternalLinkButton } from "./Button";
 import Card from "./Card";
@@ -87,23 +87,28 @@ function MetadataChips({ overview }: RepositoryOverviewProps) {
     },
   ];
 
+  const visibleChips = chips.filter((chip): chip is (typeof chips)[number] & { value: string } =>
+    Boolean(chip.value),
+  );
+
+  if (visibleChips.length === 0) {
+    return null;
+  }
+
   return (
     <div className="mt-5 flex flex-wrap items-center gap-2">
-      {chips.map(
-        ({ key, value, Icon, iconClassName }) =>
-          value && (
-            <span
-              key={key}
-              className="inline-flex items-center gap-1.5 rounded-md3-sm border border-outline-variant bg-surface-container px-3 py-1 text-xs leading-4 font-medium text-on-surface"
-            >
-              <Icon
-                aria-hidden="true"
-                className={joinClassNames("h-3.5 w-3.5 shrink-0", iconClassName)}
-              />
-              {value}
-            </span>
-          ),
-      )}
+      {visibleChips.map(({ key, value, Icon, iconClassName }) => (
+        <span
+          key={key}
+          className="inline-flex items-center gap-1.5 rounded-md3-sm border border-outline-variant bg-surface-container px-3 py-1 text-xs leading-4 font-medium text-on-surface"
+        >
+          <Icon
+            aria-hidden="true"
+            className={joinClassNames("h-3.5 w-3.5 shrink-0", iconClassName)}
+          />
+          {value}
+        </span>
+      ))}
     </div>
   );
 }

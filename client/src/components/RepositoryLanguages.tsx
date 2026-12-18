@@ -1,25 +1,20 @@
 import { Code2 } from "lucide-react";
 import { Pie, PieChart, Tooltip } from "recharts";
 
-import type { RepositoryLanguages as RepositoryLanguagesData } from "../utilities/repositoryApi";
-import Card from "./Card";
+import type {
+  RepositoryLanguage,
+  RepositoryLanguages as RepositoryLanguagesData,
+} from "../types/repository";
+import ChartTooltip from "./ChartTooltip";
+import DashboardCard from "./DashboardCard";
+import EmptyState from "./EmptyState";
 
 interface RepositoryLanguagesProps {
   languages: RepositoryLanguagesData;
 }
 
-interface LanguageChartItem {
-  name: string;
-  bytes: number;
-  percentage: number;
+interface LanguageChartItem extends RepositoryLanguage {
   fill: string;
-}
-
-interface LanguageTooltipProps {
-  active?: boolean;
-  payload?: readonly {
-    payload?: LanguageChartItem;
-  }[];
 }
 
 const CHART_COLORS = [
@@ -33,15 +28,9 @@ const CHART_COLORS = [
   "var(--md-sys-color-chart-8)",
 ];
 
-function LanguageTooltip({ active, payload }: LanguageTooltipProps) {
-  const item = payload?.[0]?.payload;
-
-  if (!active || !item) {
-    return null;
-  }
-
+function renderLanguageTooltip(item: LanguageChartItem) {
   return (
-    <div className="rounded-md3-sm border border-outline-variant bg-surface-container-highest px-3 py-2 text-xs leading-4 shadow-elevation-2">
+    <>
       <div className="flex items-center gap-2">
         <span
           aria-hidden="true"
@@ -51,7 +40,7 @@ function LanguageTooltip({ active, payload }: LanguageTooltipProps) {
         <span className="font-medium text-on-surface">{item.name}</span>
       </div>
       <p className="mt-0.5 text-on-surface-variant tabular-nums">{item.percentage}%</p>
-    </div>
+    </>
   );
 }
 
@@ -62,24 +51,9 @@ export default function RepositoryLanguages({ languages }: RepositoryLanguagesPr
   }));
 
   return (
-    <Card aria-label="Repository languages" className="flex flex-col p-6 sm:p-8">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h2 className="flex items-center gap-2 text-xl leading-7 font-semibold tracking-[-0.01em] text-on-surface">
-          <Code2 aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
-          Languages
-        </h2>
-      </header>
-
+    <DashboardCard label="Repository languages" title="Languages" Icon={Code2}>
       {chartData.length === 0 ? (
-        <div className="mt-6 flex flex-1 flex-col items-center justify-center gap-2.5 rounded-md3-md border border-outline-variant/60 bg-surface-container px-6 py-10 text-center">
-          <span
-            aria-hidden="true"
-            className="flex h-10 w-10 items-center justify-center rounded-md3-full bg-surface-container-highest text-on-surface-variant"
-          >
-            <Code2 className="h-5 w-5" />
-          </span>
-          <p className="text-sm leading-5 text-on-surface-variant">No languages found.</p>
-        </div>
+        <EmptyState Icon={Code2} message="No languages found." />
       ) : (
         <div className="mt-6 flex flex-1 flex-col items-center gap-6 sm:flex-row sm:items-center">
           <div className="flex shrink-0 items-center justify-center">
@@ -98,7 +72,7 @@ export default function RepositoryLanguages({ languages }: RepositoryLanguagesPr
                 strokeWidth={2}
                 isAnimationActive={false}
               />
-              <Tooltip content={<LanguageTooltip />} />
+              <Tooltip content={<ChartTooltip renderContent={renderLanguageTooltip} />} />
             </PieChart>
           </div>
 
@@ -126,6 +100,6 @@ export default function RepositoryLanguages({ languages }: RepositoryLanguagesPr
           </ul>
         </div>
       )}
-    </Card>
+    </DashboardCard>
   );
 }

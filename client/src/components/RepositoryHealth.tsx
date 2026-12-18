@@ -1,10 +1,11 @@
 import { CircleCheck, CircleMinus, Clock, HeartPulse } from "lucide-react";
 
+import type { RepositoryHealth as RepositoryHealthData } from "../types/repository";
 import { joinClassNames } from "../utilities/classNames";
-import type { RepositoryHealth as RepositoryHealthData } from "../utilities/repositoryApi";
 import Badge from "./Badge";
 import { ExternalLinkButton } from "./Button";
-import Card from "./Card";
+import DashboardCard from "./DashboardCard";
+import LinearProgress from "./LinearProgress";
 import TimestampList from "./TimestampList";
 
 interface RepositoryHealthProps {
@@ -21,37 +22,17 @@ interface HealthCheckItem {
 
 function buildHealthCheckItems(health: RepositoryHealthData): HealthCheckItem[] {
   const { files } = health;
+  const linkChecks: [string, string | null][] = [
+    ["Documentation", health.documentation],
+    ["README", files.readme],
+    ["Contributing", files.contributing],
+    ["Issue template", files.issueTemplate],
+    ["Pull request template", files.pullRequestTemplate],
+  ];
 
   return [
-    {
-      label: "Description",
-      present: health.description !== null,
-    },
-    {
-      label: "Documentation",
-      present: health.documentation !== null,
-      url: health.documentation,
-    },
-    {
-      label: "README",
-      present: files.readme !== null,
-      url: files.readme,
-    },
-    {
-      label: "Contributing",
-      present: files.contributing !== null,
-      url: files.contributing,
-    },
-    {
-      label: "Issue template",
-      present: files.issueTemplate !== null,
-      url: files.issueTemplate,
-    },
-    {
-      label: "Pull request template",
-      present: files.pullRequestTemplate !== null,
-      url: files.pullRequestTemplate,
-    },
+    { label: "Description", present: health.description !== null },
+    ...linkChecks.map(([label, url]) => ({ label, present: url !== null, url })),
     {
       label: "Code of conduct",
       present: files.codeOfConduct !== null,
@@ -128,33 +109,20 @@ function HealthCheckRow({ item }: { item: HealthCheckItem }) {
 }
 
 export default function RepositoryHealth({ health }: RepositoryHealthProps) {
-  const clampedPercentage = Math.min(100, Math.max(0, health.healthPercentage));
   const items = buildHealthCheckItems(health);
 
   return (
-    <Card aria-label="Repository health" className="flex flex-col p-6 sm:p-8">
-      <header className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-xl leading-7 font-semibold tracking-[-0.01em] text-on-surface">
-            <HeartPulse aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
-            Repository health
-          </h2>
-          <p className="shrink-0 text-2xl leading-8 font-semibold text-on-surface tabular-nums">
-            {health.healthPercentage}%
-          </p>
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="h-2 w-full overflow-hidden rounded-md3-full bg-secondary-container"
-        >
-          <div
-            className="h-full rounded-md3-full bg-primary transition-[width] duration-250 motion-reduce:transition-none"
-            style={{ width: `${clampedPercentage}%` }}
-          />
-        </div>
-      </header>
-
+    <DashboardCard
+      label="Repository health"
+      title="Repository health"
+      Icon={HeartPulse}
+      headerAction={
+        <p className="shrink-0 text-2xl leading-8 font-semibold text-on-surface tabular-nums">
+          {health.healthPercentage}%
+        </p>
+      }
+      headerContent={<LinearProgress percentage={health.healthPercentage} />}
+    >
       <ul className="mt-6 flex flex-col gap-2.5">
         {items.map((item) => (
           <HealthCheckRow key={item.label} item={item} />
@@ -166,6 +134,6 @@ export default function RepositoryHealth({ health }: RepositoryHealthProps) {
           <TimestampList items={[{ label: "Updated", value: health.updatedAt, Icon: Clock }]} />
         </div>
       )}
-    </Card>
+    </DashboardCard>
   );
 }

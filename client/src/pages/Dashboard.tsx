@@ -6,21 +6,14 @@ import RepositoryHourlyCommits from "../components/RepositoryHourlyCommits";
 import RepositoryLanguages from "../components/RepositoryLanguages";
 import RepositoryOverview from "../components/RepositoryOverview";
 import { useRepositoryResource } from "../hooks/useRepositoryResource";
-import {
-  fetchRepositoryCommitFrequency,
-  fetchRepositoryContributors,
-  fetchRepositoryHealth,
-  fetchRepositoryLanguages,
-  fetchRepositoryOverview,
-} from "../utilities/repositoryApi";
 
 export default function Dashboard() {
   const { owner, repository } = useParams();
-  const overview = useRepositoryResource(owner, repository, fetchRepositoryOverview);
-  const health = useRepositoryResource(owner, repository, fetchRepositoryHealth);
-  const contributors = useRepositoryResource(owner, repository, fetchRepositoryContributors);
-  const languages = useRepositoryResource(owner, repository, fetchRepositoryLanguages);
-  const commitFrequency = useRepositoryResource(owner, repository, fetchRepositoryCommitFrequency);
+  const overview = useRepositoryResource(owner, repository, "overview");
+  const health = useRepositoryResource(owner, repository, "health");
+  const contributors = useRepositoryResource(owner, repository, "contributors");
+  const languages = useRepositoryResource(owner, repository, "languages");
+  const commitFrequency = useRepositoryResource(owner, repository, "commitFrequency");
 
   return (
     <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8">

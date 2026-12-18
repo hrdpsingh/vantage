@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { joinClassNames } from "../utilities/classNames";
 
-type BadgeTone = "secondary" | "tertiary" | "success" | "neutral";
+export type BadgeTone = "secondary" | "tertiary" | "success" | "neutral";
 
 interface BadgeProps {
   tone: BadgeTone;
