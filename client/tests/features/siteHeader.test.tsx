@@ -18,6 +18,13 @@ function getSiteHeader() {
   return topLevelBanners[0]!;
 }
 
+function expectThemeToggleButton(header: HTMLElement) {
+  const themeToggleButton = within(header).getByRole("button", { name: /toggle theme/i });
+  expect(themeToggleButton).toBeVisible();
+
+  return themeToggleButton;
+}
+
 function expectSiteHeader() {
   const header = getSiteHeader();
   expect(header).toBeVisible();
@@ -80,5 +87,29 @@ describe("Site header", () => {
     const { homeLink } = expectSiteHeader();
 
     await expectNavigationHome(user, homeLink, getPathname);
+  });
+
+  it("displays a button to toggle theme in the site header on the home page", () => {
+    renderApp(["/"]);
+
+    expectThemeToggleButton(getSiteHeader());
+  });
+
+  it("displays a button to toggle theme in the site header on the dashboard page", async () => {
+    mockRepositoryApi();
+
+    await openRepositoryDashboard();
+
+    await screen.findByRole("heading", {
+      name: repositoryOverviewFixture.fullName,
+    });
+
+    expectThemeToggleButton(getSiteHeader());
+  });
+
+  it("displays a button to toggle theme in the site header on an unmatched route", () => {
+    renderApp(["/unknown-page"]);
+
+    expectThemeToggleButton(getSiteHeader());
   });
 });
