@@ -1,6 +1,7 @@
 import type { components } from "../types/api";
 
 export type RepositoryOverview = components["schemas"]["RepositoryOverview"];
+export type RepositoryHealth = components["schemas"]["RepositoryHealth"];
 
 function getApiBaseUrl(): string {
   const apiUrl: unknown = import.meta.env.VITE_API_URL;
@@ -24,13 +25,17 @@ async function fetchRepositoryResource<T>(
   repository: string,
   endpoint: string,
 ): Promise<T | null> {
-  const response = await requestRepositoryEndpoint(owner, repository, endpoint);
+  try {
+    const response = await requestRepositoryEndpoint(owner, repository, endpoint);
 
-  if (!response.ok) {
+    if (!response.ok) {
+      return null;
+    }
+
+    return (await response.json()) as T;
+  } catch {
     return null;
   }
-
-  return (await response.json()) as T;
 }
 
 export async function validateRepository(owner: string, repository: string): Promise<boolean> {
@@ -44,4 +49,11 @@ export async function fetchRepositoryOverview(
   repository: string,
 ): Promise<RepositoryOverview | null> {
   return fetchRepositoryResource<RepositoryOverview>(owner, repository, "overview");
+}
+
+export async function fetchRepositoryHealth(
+  owner: string,
+  repository: string,
+): Promise<RepositoryHealth | null> {
+  return fetchRepositoryResource<RepositoryHealth>(owner, repository, "health");
 }

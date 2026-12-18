@@ -24,6 +24,11 @@
   --md-sys-color-error-container: #ffdad6;
   --md-sys-color-on-error-container: #410002;
 
+  --md-sys-color-success: #1b6d38;
+  --md-sys-color-on-success: #ffffff;
+  --md-sys-color-success-container: #d4f4dc;
+  --md-sys-color-on-success-container: #063b19;
+
   --md-sys-color-surface: #f9f9ff;
   --md-sys-color-surface-dim: #d9d9e0;
   --md-sys-color-surface-bright: #f9f9ff;
@@ -92,6 +97,11 @@
     --md-sys-color-error-container: #93000a;
     --md-sys-color-on-error-container: #ffdad6;
 
+    --md-sys-color-success: #89d899;
+    --md-sys-color-on-success: #003917;
+    --md-sys-color-success-container: #14522a;
+    --md-sys-color-on-success-container: #c8f0d2;
+
     --md-sys-color-surface: #111318;
     --md-sys-color-surface-dim: #111318;
     --md-sys-color-surface-bright: #37393e;
@@ -136,6 +146,11 @@
   --color-on-error: var(--md-sys-color-on-error);
   --color-error-container: var(--md-sys-color-error-container);
   --color-on-error-container: var(--md-sys-color-on-error-container);
+
+  --color-success: var(--md-sys-color-success);
+  --color-on-success: var(--md-sys-color-on-success);
+  --color-success-container: var(--md-sys-color-success-container);
+  --color-on-success-container: var(--md-sys-color-on-success-container);
 
   --color-surface: var(--md-sys-color-surface);
   --color-surface-dim: var(--md-sys-color-surface-dim);
