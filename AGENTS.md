@@ -95,6 +95,7 @@ Apply following principles:
 - React
 - React Router
 - Tailwind
+- Lucide
 - Recharts
 - Vitest
 - React Testing Library
