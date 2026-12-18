@@ -1,6 +1,10 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import {
+  createRepositoryContributors,
+  type RepositoryContributor,
+} from "../fixtures/repositoryContributors";
 import { createRepositoryHealth, repositoryHealthFixture } from "../fixtures/repositoryHealth";
 import {
   createRepositoryOverview,
@@ -57,6 +61,49 @@ function expectMissingHealthCheck(healthSection: HTMLElement, label: RegExp) {
 
   expect(queries.getByText(/\bmissing\b/i)).toBeVisible();
   expect(queries.queryByRole("link")).not.toBeInTheDocument();
+}
+
+function getContributorItem(contributorsSection: HTMLElement, username: string): HTMLElement {
+  const items = within(contributorsSection).getAllByRole("listitem");
+  const match = items.find((item) => (item.textContent ?? "").includes(username));
+
+  expect(match).toBeDefined();
+
+  return match!;
+}
+
+function expectContributorDetails(
+  contributorsSection: HTMLElement,
+  contributor: RepositoryContributor,
+): HTMLElement {
+  const item = getContributorItem(contributorsSection, contributor.username);
+  const queries = within(item);
+
+  expect(queries.getByText(new RegExp(contributor.username))).toBeVisible();
+  expect(queries.getByText(new RegExp(`\\b${contributor.type}\\b`, "i"))).toBeVisible();
+  expect(queries.getByText(new RegExp(`\\b${contributor.contributions}\\b`))).toBeVisible();
+
+  if (contributor.avatarUrl === null) {
+    expect(queries.queryByRole("img")).not.toBeInTheDocument();
+  } else {
+    const avatar = queries.getByRole("img", { name: new RegExp(contributor.username, "i") });
+    expect(avatar).toBeVisible();
+    expect(avatar).toHaveAttribute("src", contributor.avatarUrl);
+  }
+
+  if (contributor.url === null) {
+    expect(queries.queryByRole("link")).not.toBeInTheDocument();
+  } else {
+    const profileLinks = queries.getAllByRole("link");
+    expect(profileLinks.length).toBeGreaterThan(0);
+
+    for (const link of profileLinks) {
+      expect(link).toBeVisible();
+      expect(link).toHaveAttribute("href", contributor.url);
+    }
+  }
+
+  return item;
 }
 
 describe("Dashboard page", () => {
@@ -294,6 +341,126 @@ describe("Dashboard page", () => {
         hasLink: false,
         details: ["Custom License"],
       });
+    });
+  });
+
+  describe("repository contributors", () => {
+    it("displays repository contributors on the right of the health check section after submitting a valid owner and repository", async () => {
+      const contributors = createRepositoryContributors({
+        contributors: [
+          {
+            username: "octocat",
+            avatarUrl: "https://avatars.githubusercontent.com/u/583231?v=4",
+            url: "https://github.com/octocat",
+            type: "User",
+            contributions: 128,
+          },
+          {
+            username: "hubot",
+            avatarUrl: "https://avatars.githubusercontent.com/u/480938?v=4",
+            url: "https://github.com/hubot",
+            type: "Bot",
+            contributions: 37,
+          },
+        ],
+      });
+
+      mockRepositoryApi({ contributors });
+      await openRepositoryDashboard();
+
+      const overviewSection = await screen.findByRole("region", { name: /overview/i });
+      const healthSection = await screen.findByRole("region", { name: /health/i });
+      const contributorsSection = await screen.findByRole("region", { name: /contributors/i });
+
+      expect(overviewSection).toBeVisible();
+      expect(healthSection).toBeVisible();
+      expect(contributorsSection).toBeVisible();
+      expect(
+        within(contributorsSection).getByRole("heading", { name: /contributors/i }),
+      ).toBeVisible();
+
+      expect(overviewSection).not.toContainElement(contributorsSection);
+      expect(healthSection).not.toContainElement(contributorsSection);
+      expect(contributorsSection).not.toContainElement(healthSection);
+      expectElementBefore(overviewSection, healthSection);
+      expectElementBefore(healthSection, contributorsSection);
+
+      const contributionLabels = within(contributorsSection).getAllByText(/contribution/i);
+      expect(contributionLabels.length).toBeGreaterThan(0);
+
+      for (const label of contributionLabels) {
+        expect(label).toBeVisible();
+      }
+
+      expect(within(contributorsSection).getAllByRole("listitem")).toHaveLength(2);
+
+      const firstContributor = expectContributorDetails(
+        contributorsSection,
+        contributors.contributors[0]!,
+      );
+      const secondContributor = expectContributorDetails(
+        contributorsSection,
+        contributors.contributors[1]!,
+      );
+
+      expectElementBefore(firstContributor, secondContributor);
+    });
+
+    it("displays contributor details without an avatar image or profile link when optional fields are null", async () => {
+      const contributors = createRepositoryContributors({
+        contributors: [
+          {
+            username: "external-author",
+            avatarUrl: null,
+            url: null,
+            type: "Anonymous",
+            contributions: 1,
+          },
+          {
+            username: "grace-hopper",
+            avatarUrl: null,
+            url: "https://github.com/grace-hopper",
+            type: "User",
+            contributions: 5,
+          },
+          {
+            username: "ada-lovelace",
+            avatarUrl: "https://avatars.githubusercontent.com/u/999?v=4",
+            url: null,
+            type: "User",
+            contributions: 3,
+          },
+        ],
+      });
+
+      mockRepositoryApi({ contributors });
+      await openRepositoryDashboard();
+
+      const contributorsSection = await screen.findByRole("region", { name: /contributors/i });
+
+      expect(within(contributorsSection).getAllByRole("listitem")).toHaveLength(3);
+
+      for (const contributor of contributors.contributors) {
+        expectContributorDetails(contributorsSection, contributor);
+      }
+    });
+
+    it("displays an empty state when the repository has no contributors", async () => {
+      const contributors = createRepositoryContributors({
+        contributors: [],
+      });
+
+      mockRepositoryApi({ contributors });
+      await openRepositoryDashboard();
+
+      const contributorsSection = await screen.findByRole("region", { name: /contributors/i });
+
+      expect(contributorsSection).toBeVisible();
+      expect(
+        within(contributorsSection).getByRole("heading", { name: /contributors/i }),
+      ).toBeVisible();
+      expect(within(contributorsSection).queryAllByRole("listitem")).toHaveLength(0);
+      expect(within(contributorsSection).getByText(/no contributors?/i)).toBeVisible();
     });
   });
 });

@@ -1,6 +1,10 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 
+import {
+  type RepositoryContributors,
+  repositoryContributorsFixture,
+} from "../fixtures/repositoryContributors";
 import { type RepositoryHealth, repositoryHealthFixture } from "../fixtures/repositoryHealth";
 import { type RepositoryOverview, repositoryOverviewFixture } from "../fixtures/repositoryOverview";
 
@@ -11,6 +15,7 @@ interface MockRepositoryApiOptions {
   repository?: string;
   overview?: RepositoryOverview;
   health?: RepositoryHealth;
+  contributors?: RepositoryContributors;
   onOverviewRequest?: () => void;
 }
 
@@ -19,6 +24,7 @@ export function mockRepositoryApi({
   repository = repositoryOverviewFixture.name,
   overview = repositoryOverviewFixture,
   health = repositoryHealthFixture,
+  contributors = repositoryContributorsFixture,
   onOverviewRequest,
 }: MockRepositoryApiOptions = {}) {
   server.use(
@@ -28,6 +34,9 @@ export function mockRepositoryApi({
     }),
     http.get(`*/${owner}/${repository}/health`, () => {
       return HttpResponse.json(health);
+    }),
+    http.get(`*/${owner}/${repository}/contributors`, () => {
+      return HttpResponse.json(contributors);
     }),
   );
 }
