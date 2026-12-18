@@ -10,7 +10,7 @@ if (!corsOrigin) {
 const DEFAULT_PORT = 3000;
 const port = Number(process.env.PORT) || DEFAULT_PORT;
 
-const app = createApp({ corsOrigin });
+const app = createApp({ corsOrigin, enableRequestLogging: true });
 
 app.listen(port, () => {
   console.log(`Server listening on port ${port}`);
