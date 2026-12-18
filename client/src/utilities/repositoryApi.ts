@@ -8,16 +8,14 @@ function getApiBaseUrl(): string {
   return typeof apiUrl === "string" ? apiUrl.trim().replace(/\/+$/, "") : "";
 }
 
-function buildRepositoryUrl(owner: string, repository: string, endpoint: string): string {
-  return `${getApiBaseUrl()}/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}/${endpoint}`;
-}
-
 async function requestRepositoryEndpoint(
   owner: string,
   repository: string,
   endpoint: string,
 ): Promise<Response> {
-  return fetch(buildRepositoryUrl(owner, repository, endpoint));
+  return fetch(
+    `${getApiBaseUrl()}/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}/${endpoint}`,
+  );
 }
 
 async function fetchRepositoryResource<T>(

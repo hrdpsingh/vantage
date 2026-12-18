@@ -42,7 +42,7 @@ export default function Home() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center bg-surface px-4 py-12 text-on-surface">
+    <main className="flex flex-1 items-center justify-center px-4 py-12">
       <Card className="w-full max-w-md p-8 sm:p-10">
         <form
           className="flex flex-col gap-5"
