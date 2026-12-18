@@ -1,6 +1,14 @@
 import { screen, waitFor, within } from "@testing-library/react";
+import type { UserEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
+import {
+  COMMIT_FREQUENCY_DAYS,
+  type CommitFrequencyDayName,
+  createCommitFrequencyDays,
+  createHourlyCounts,
+  createRepositoryCommitFrequency,
+} from "../fixtures/repositoryCommitFrequency";
 import {
   createRepositoryContributors,
   type RepositoryContributor,
@@ -217,6 +225,408 @@ function formatPercentagePattern(percentage: number): RegExp {
     : String(percentage).replace(".", "\\.");
 
   return new RegExp(`\\b${pattern}\\s*%`);
+}
+
+const SVG_PATH_TOKEN_PATTERN = /[MmLlHhVvAaZz]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g;
+
+interface BarRect {
+  element: SVGElement;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+interface BarChartBar {
+  element: SVGElement;
+  axisPosition: number;
+  magnitude: number;
+}
+
+function parseSvgNumber(value: string | null): number {
+  return value === null ? Number.NaN : Number.parseFloat(value);
+}
+
+function parseClosedPathBounds(
+  d: string,
+): { x: number; y: number; width: number; height: number } | null {
+  const tokens = d.match(SVG_PATH_TOKEN_PATTERN);
+
+  if (!tokens || tokens.length === 0) {
+    return null;
+  }
+
+  let index = 0;
+  let command = "";
+  let currentX = 0;
+  let currentY = 0;
+  let startX = 0;
+  let startY = 0;
+  let closed = false;
+  const xs: number[] = [];
+  const ys: number[] = [];
+
+  const recordPoint = (x: number, y: number) => {
+    xs.push(x);
+    ys.push(y);
+  };
+
+  const readNumber = (): number => {
+    const value = Number(tokens[index]);
+    index += 1;
+    return value;
+  };
+
+  while (index < tokens.length) {
+    const token = tokens[index]!;
+
+    if (/^[MmLlHhVvAaZz]$/.test(token)) {
+      command = token;
+      index += 1;
+
+      if (command === "Z" || command === "z") {
+        closed = true;
+        currentX = startX;
+        currentY = startY;
+      }
+
+      continue;
+    }
+
+    if (command === "M" || command === "m") {
+      const dx = readNumber();
+      const dy = readNumber();
+      currentX = command === "M" ? dx : currentX + dx;
+      currentY = command === "M" ? dy : currentY + dy;
+      startX = currentX;
+      startY = currentY;
+      recordPoint(currentX, currentY);
+      command = command === "M" ? "L" : "l";
+    } else if (command === "L" || command === "l") {
+      const dx = readNumber();
+      const dy = readNumber();
+      currentX = command === "L" ? dx : currentX + dx;
+      currentY = command === "L" ? dy : currentY + dy;
+      recordPoint(currentX, currentY);
+    } else if (command === "H" || command === "h") {
+      const dx = readNumber();
+      currentX = command === "H" ? dx : currentX + dx;
+      recordPoint(currentX, currentY);
+    } else if (command === "V" || command === "v") {
+      const dy = readNumber();
+      currentY = command === "V" ? dy : currentY + dy;
+      recordPoint(currentX, currentY);
+    } else if (command === "A" || command === "a") {
+      index += 5;
+      const dx = readNumber();
+      const dy = readNumber();
+      currentX = command === "A" ? dx : currentX + dx;
+      currentY = command === "A" ? dy : currentY + dy;
+      recordPoint(currentX, currentY);
+    } else {
+      return null;
+    }
+  }
+
+  if (
+    !closed ||
+    xs.length < 4 ||
+    xs.some((x) => !Number.isFinite(x)) ||
+    ys.some((y) => !Number.isFinite(y))
+  ) {
+    return null;
+  }
+
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const width = maxX - minX;
+  const height = maxY - minY;
+
+  if (width <= 0 || height <= 0) {
+    return null;
+  }
+
+  return { x: minX, y: minY, width, height };
+}
+
+function getBarRect(element: SVGElement, svg: SVGSVGElement): BarRect | null {
+  if (element.closest("defs, clipPath, mask, pattern") !== null) {
+    return null;
+  }
+
+  const fill = element.getAttribute("fill") ?? svg.getAttribute("fill");
+
+  if (fill === "none" || fill === "transparent") {
+    return null;
+  }
+
+  const tagName = element.tagName.toLowerCase();
+
+  if (tagName === "rect") {
+    const x = parseSvgNumber(element.getAttribute("x") ?? "0");
+    const y = parseSvgNumber(element.getAttribute("y") ?? "0");
+    const width = parseSvgNumber(element.getAttribute("width"));
+    const height = parseSvgNumber(element.getAttribute("height"));
+
+    if (!Number.isFinite(x) || !Number.isFinite(y) || width <= 0 || height <= 0) {
+      return null;
+    }
+
+    return { element, x, y, width, height };
+  }
+
+  if (tagName === "path") {
+    const d = element.getAttribute("d") ?? "";
+
+    if (!/[Zz]\s*$/.test(d)) {
+      return null;
+    }
+
+    const attrX = parseSvgNumber(element.getAttribute("x"));
+    const attrY = parseSvgNumber(element.getAttribute("y"));
+    const attrWidth = parseSvgNumber(element.getAttribute("width"));
+    const attrHeight = parseSvgNumber(element.getAttribute("height"));
+
+    if (
+      Number.isFinite(attrX) &&
+      Number.isFinite(attrY) &&
+      Number.isFinite(attrWidth) &&
+      Number.isFinite(attrHeight) &&
+      attrWidth > 0 &&
+      attrHeight > 0
+    ) {
+      return { element, x: attrX, y: attrY, width: attrWidth, height: attrHeight };
+    }
+
+    if (isDonutSectorPath(element as SVGPathElement, svg)) {
+      return null;
+    }
+
+    const bounds = parseClosedPathBounds(d);
+
+    if (!bounds) {
+      return null;
+    }
+
+    return { element, ...bounds };
+  }
+
+  return null;
+}
+
+function groupAlignedBars(
+  rects: BarRect[],
+  getBaseline: (rect: BarRect) => number,
+  getAxisPosition: (rect: BarRect) => number,
+  getMagnitude: (rect: BarRect) => number,
+): BarChartBar[] {
+  let bestGroup: BarRect[] = [];
+
+  for (const anchor of rects) {
+    const anchorBaseline = getBaseline(anchor);
+    const aligned = rects.filter((rect) => Math.abs(getBaseline(rect) - anchorBaseline) <= 2);
+
+    if (aligned.length > bestGroup.length) {
+      bestGroup = aligned;
+    }
+  }
+
+  return bestGroup
+    .map((rect) => ({
+      element: rect.element,
+      axisPosition: getAxisPosition(rect),
+      magnitude: getMagnitude(rect),
+    }))
+    .sort((first, second) => first.axisPosition - second.axisPosition);
+}
+
+function getBarChart(section: HTMLElement): {
+  svg: SVGSVGElement;
+  bars: BarChartBar[];
+} | null {
+  const svgs = Array.from(section.querySelectorAll("svg"));
+
+  for (const svg of svgs) {
+    const svgWidth = parseSvgNumber(svg.getAttribute("width"));
+    const svgHeight = parseSvgNumber(svg.getAttribute("height"));
+
+    if (
+      Number.isFinite(svgWidth) &&
+      Number.isFinite(svgHeight) &&
+      svgWidth <= 32 &&
+      svgHeight <= 32
+    ) {
+      continue;
+    }
+
+    const candidates = Array.from(svg.querySelectorAll<SVGElement>("rect, path"))
+      .map((element) => getBarRect(element, svg))
+      .filter((rect): rect is BarRect => rect !== null)
+      .filter(
+        (rect) =>
+          !(
+            Number.isFinite(svgWidth) &&
+            Number.isFinite(svgHeight) &&
+            rect.width >= svgWidth * 0.85 &&
+            rect.height >= svgHeight * 0.85
+          ),
+      );
+
+    if (candidates.length === 0) {
+      continue;
+    }
+
+    if (candidates.length === 1) {
+      const only = candidates[0]!;
+      return {
+        svg,
+        bars: [
+          {
+            element: only.element,
+            axisPosition: only.x + only.width / 2,
+            magnitude: only.height,
+          },
+        ],
+      };
+    }
+
+    const verticalBars = groupAlignedBars(
+      candidates,
+      (rect) => rect.y + rect.height,
+      (rect) => rect.x + rect.width / 2,
+      (rect) => rect.height,
+    );
+    const horizontalBars = groupAlignedBars(
+      candidates,
+      (rect) => rect.x,
+      (rect) => rect.y + rect.height / 2,
+      (rect) => rect.width,
+    );
+
+    const bars = verticalBars.length >= horizontalBars.length ? verticalBars : horizontalBars;
+
+    if (bars.length > 0) {
+      return { svg, bars };
+    }
+  }
+
+  return null;
+}
+
+function parseDayName(text: string | null | undefined): CommitFrequencyDayName | null {
+  const normalized = (text ?? "").trim().toLowerCase();
+
+  return (
+    COMMIT_FREQUENCY_DAYS.find((day) => new RegExp(`\\b${day}\\b`, "i").test(normalized)) ?? null
+  );
+}
+
+function getSelectedDayName(dayDropdown: HTMLElement): CommitFrequencyDayName | null {
+  if (dayDropdown instanceof HTMLSelectElement) {
+    const selectedOption = dayDropdown.selectedOptions[0];
+    return parseDayName(selectedOption?.textContent) ?? parseDayName(dayDropdown.value);
+  }
+
+  return parseDayName(dayDropdown.textContent);
+}
+
+async function getAvailableDayOptions(
+  user: UserEvent,
+  dayDropdown: HTMLElement,
+): Promise<CommitFrequencyDayName[]> {
+  if (dayDropdown instanceof HTMLSelectElement) {
+    const options = within(dayDropdown).getAllByRole("option");
+
+    return options
+      .map(
+        (option) => parseDayName(option.textContent) ?? parseDayName(option.getAttribute("value")),
+      )
+      .filter((day): day is CommitFrequencyDayName => day !== null);
+  }
+
+  await user.click(dayDropdown);
+  const options = await screen.findAllByRole("option");
+  const days = options
+    .map((option) => parseDayName(option.textContent))
+    .filter((day): day is CommitFrequencyDayName => day !== null);
+  await user.keyboard("{Escape}");
+
+  return days;
+}
+
+async function selectDayOption(
+  user: UserEvent,
+  dayDropdown: HTMLElement,
+  day: CommitFrequencyDayName,
+) {
+  const dayPattern = new RegExp(`\\b${day}\\b`, "i");
+
+  if (dayDropdown instanceof HTMLSelectElement) {
+    const options = within(dayDropdown).getAllByRole("option");
+    const targetOption = options.find(
+      (option) =>
+        dayPattern.test((option.textContent ?? "").trim()) ||
+        dayPattern.test(option.getAttribute("value") ?? ""),
+    );
+
+    expect(targetOption).toBeDefined();
+    await user.selectOptions(dayDropdown, targetOption!);
+    return;
+  }
+
+  await user.click(dayDropdown);
+  const option = await screen.findByRole("option", { name: dayPattern });
+  await user.click(option);
+}
+
+function expectBarChartMatchesHours(section: HTMLElement, hours: readonly number[]) {
+  const nonZeroEntries = hours
+    .map((commits, hour) => ({ hour, commits }))
+    .filter((entry) => entry.commits > 0);
+
+  const barChart = getBarChart(section);
+
+  if (nonZeroEntries.length === 0) {
+    expect(barChart?.bars ?? []).toHaveLength(0);
+    return null;
+  }
+
+  expect(barChart).not.toBeNull();
+  expect(barChart!.svg).toBeVisible();
+  expect(barChart!.bars).toHaveLength(nonZeroEntries.length);
+
+  let maxIndex = 0;
+
+  for (let index = 1; index < nonZeroEntries.length; index += 1) {
+    if (nonZeroEntries[index]!.commits > nonZeroEntries[maxIndex]!.commits) {
+      maxIndex = index;
+    }
+  }
+
+  const maxEntry = nonZeroEntries[maxIndex]!;
+  const maxBar = barChart!.bars[maxIndex]!;
+
+  expect(maxBar.magnitude).toBeGreaterThan(0);
+
+  for (let index = 0; index < nonZeroEntries.length; index += 1) {
+    const currentBar = barChart!.bars[index]!;
+    const currentEntry = nonZeroEntries[index]!;
+
+    if (index > 0) {
+      expect(currentBar.axisPosition).toBeGreaterThan(barChart!.bars[index - 1]!.axisPosition);
+    }
+
+    expect(currentBar.magnitude).toBeGreaterThan(0);
+
+    const expectedRatio = currentEntry.commits / maxEntry.commits;
+    const actualRatio = currentBar.magnitude / maxBar.magnitude;
+
+    expect(Math.abs(actualRatio - expectedRatio)).toBeLessThan(0.1);
+  }
+
+  return barChart!;
 }
 
 describe("Dashboard page", () => {
@@ -686,6 +1096,157 @@ describe("Dashboard page", () => {
       expect(within(languagesSection).getByRole("heading", { name: /languages/i })).toBeVisible();
       expect(within(languagesSection).getByText(/no languages?/i)).toBeVisible();
       expect(getDonutChart(languagesSection)).toBeNull();
+    });
+  });
+
+  describe("hourly commits", () => {
+    it("displays hourly commits with a day selector dropdown and a bar chart after submitting a valid owner and repository", async () => {
+      const commitFrequency = createRepositoryCommitFrequency();
+
+      mockRepositoryApi({ commitFrequency });
+      const { user } = await openRepositoryDashboard();
+
+      const overviewSection = await screen.findByRole("region", { name: /overview/i });
+      const healthSection = await screen.findByRole("region", { name: /health/i });
+      const contributorsSection = await screen.findByRole("region", { name: /contributors/i });
+      const languagesSection = await screen.findByRole("region", { name: /languages/i });
+      const hourlyCommitsSection = await screen.findByRole("region", { name: /hourly commits/i });
+
+      expect(hourlyCommitsSection).toBeVisible();
+      expect(
+        within(hourlyCommitsSection).getByRole("heading", { name: /hourly commits/i }),
+      ).toBeVisible();
+
+      expect(overviewSection).not.toContainElement(hourlyCommitsSection);
+      expect(healthSection).not.toContainElement(hourlyCommitsSection);
+      expect(contributorsSection).not.toContainElement(hourlyCommitsSection);
+      expect(languagesSection).not.toContainElement(hourlyCommitsSection);
+      expect(hourlyCommitsSection).not.toContainElement(overviewSection);
+      expect(hourlyCommitsSection).not.toContainElement(healthSection);
+      expect(hourlyCommitsSection).not.toContainElement(contributorsSection);
+      expect(hourlyCommitsSection).not.toContainElement(languagesSection);
+      expectElementBefore(overviewSection, hourlyCommitsSection);
+
+      const dayDropdown = within(hourlyCommitsSection).getByRole("combobox", { name: /day/i });
+      expect(dayDropdown).toBeVisible();
+
+      const initialDay = getSelectedDayName(dayDropdown);
+      expect(initialDay).not.toBeNull();
+
+      const initialDayData = commitFrequency.days.find((entry) => entry.day === initialDay);
+      expect(initialDayData).toBeDefined();
+
+      await waitFor(() => {
+        expectBarChartMatchesHours(hourlyCommitsSection, initialDayData!.hours);
+      });
+
+      const availableDays = await getAvailableDayOptions(user, dayDropdown);
+
+      for (const day of COMMIT_FREQUENCY_DAYS) {
+        expect(availableDays).toContain(day);
+      }
+    });
+
+    it("updates the hourly commits bar chart when selecting different days from the dropdown", async () => {
+      const mondayHours = createHourlyCounts({ 2: 4, 4: 8, 20: 12 });
+      const wednesdayHours = createHourlyCounts({ 1: 10, 9: 5, 14: 2, 22: 8 });
+      const fridayHours = createHourlyCounts({ 9: 3, 15: 9, 21: 6 });
+
+      const commitFrequency = createRepositoryCommitFrequency({
+        days: createCommitFrequencyDays({
+          sunday: createHourlyCounts({ 10: 5 }),
+          monday: mondayHours,
+          tuesday: createHourlyCounts({ 12: 4 }),
+          wednesday: wednesdayHours,
+          thursday: createHourlyCounts({ 14: 3 }),
+          friday: fridayHours,
+          saturday: createHourlyCounts({ 16: 6 }),
+        }),
+      });
+
+      mockRepositoryApi({ commitFrequency });
+      const { user } = await openRepositoryDashboard();
+
+      const hourlyCommitsSection = await screen.findByRole("region", { name: /hourly commits/i });
+      const dayDropdown = within(hourlyCommitsSection).getByRole("combobox", { name: /day/i });
+
+      await selectDayOption(user, dayDropdown, "wednesday");
+      expect(getSelectedDayName(dayDropdown)).toBe("wednesday");
+
+      await waitFor(() => {
+        expectBarChartMatchesHours(hourlyCommitsSection, wednesdayHours);
+      });
+
+      await selectDayOption(user, dayDropdown, "monday");
+      expect(getSelectedDayName(dayDropdown)).toBe("monday");
+
+      await waitFor(() => {
+        const barChart = expectBarChartMatchesHours(hourlyCommitsSection, mondayHours);
+        const [barAt2, barAt4, barAt20] = barChart!.bars;
+
+        expect(barAt20!.axisPosition - barAt4!.axisPosition).toBeGreaterThan(
+          (barAt4!.axisPosition - barAt2!.axisPosition) * 3,
+        );
+      });
+
+      await selectDayOption(user, dayDropdown, "friday");
+      expect(getSelectedDayName(dayDropdown)).toBe("friday");
+
+      await waitFor(() => {
+        expectBarChartMatchesHours(hourlyCommitsSection, fridayHours);
+      });
+    });
+
+    it("handles selecting a day with no commits when other days have commits", async () => {
+      const sundayHours = createHourlyCounts();
+      const mondayHours = createHourlyCounts({ 9: 4, 15: 12 });
+
+      const commitFrequency = createRepositoryCommitFrequency({
+        days: createCommitFrequencyDays({
+          sunday: sundayHours,
+          monday: mondayHours,
+        }),
+      });
+
+      mockRepositoryApi({ commitFrequency });
+      const { user } = await openRepositoryDashboard();
+
+      const hourlyCommitsSection = await screen.findByRole("region", { name: /hourly commits/i });
+      const dayDropdown = within(hourlyCommitsSection).getByRole("combobox", { name: /day/i });
+
+      await selectDayOption(user, dayDropdown, "sunday");
+      expect(getSelectedDayName(dayDropdown)).toBe("sunday");
+      expect(dayDropdown).toBeVisible();
+
+      await waitFor(() => {
+        expectBarChartMatchesHours(hourlyCommitsSection, sundayHours);
+      });
+
+      await selectDayOption(user, dayDropdown, "monday");
+      expect(getSelectedDayName(dayDropdown)).toBe("monday");
+
+      await waitFor(() => {
+        expectBarChartMatchesHours(hourlyCommitsSection, mondayHours);
+      });
+    });
+
+    it("displays an empty state without a bar chart when the repository has no commits", async () => {
+      const commitFrequency = createRepositoryCommitFrequency({
+        totalCommits: 0,
+        days: createCommitFrequencyDays(),
+      });
+
+      mockRepositoryApi({ commitFrequency });
+      await openRepositoryDashboard();
+
+      const hourlyCommitsSection = await screen.findByRole("region", { name: /hourly commits/i });
+
+      expect(hourlyCommitsSection).toBeVisible();
+      expect(
+        within(hourlyCommitsSection).getByRole("heading", { name: /hourly commits/i }),
+      ).toBeVisible();
+      expect(within(hourlyCommitsSection).getByText(/no (?:hourly )?commits?/i)).toBeVisible();
+      expect(getBarChart(hourlyCommitsSection)).toBeNull();
     });
   });
 });

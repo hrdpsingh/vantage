@@ -2,6 +2,10 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 
 import {
+  type RepositoryCommitFrequency,
+  repositoryCommitFrequencyFixture,
+} from "../fixtures/repositoryCommitFrequency";
+import {
   type RepositoryContributors,
   repositoryContributorsFixture,
 } from "../fixtures/repositoryContributors";
@@ -19,6 +23,7 @@ interface MockRepositoryApiOptions {
   repository?: string;
   overview?: RepositoryOverview;
   languages?: RepositoryLanguages;
+  commitFrequency?: RepositoryCommitFrequency;
   health?: RepositoryHealth;
   contributors?: RepositoryContributors;
   onOverviewRequest?: () => void;
@@ -29,6 +34,7 @@ export function mockRepositoryApi({
   repository = repositoryOverviewFixture.name,
   overview = repositoryOverviewFixture,
   languages = repositoryLanguagesFixture,
+  commitFrequency = repositoryCommitFrequencyFixture,
   health = repositoryHealthFixture,
   contributors = repositoryContributorsFixture,
   onOverviewRequest,
@@ -40,6 +46,9 @@ export function mockRepositoryApi({
     }),
     http.get(`*/${owner}/${repository}/languages`, () => {
       return HttpResponse.json(languages);
+    }),
+    http.get(`*/${owner}/${repository}/commits/frequency`, () => {
+      return HttpResponse.json(commitFrequency);
     }),
     http.get(`*/${owner}/${repository}/health`, () => {
       return HttpResponse.json(health);
