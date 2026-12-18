@@ -2,16 +2,21 @@ import { describe, it } from "vitest";
 import {
   createGitHubRepositoryPunchCardFixture,
   createRepositoryCommitFrequencyFixture,
-} from "../fixtures/repository.ts";
+} from "../fixtures/repository-commits.ts";
 import { expectOkJsonResponse, getRepositoryEndpoint } from "../helpers/api.ts";
 import {
-  mockGitHubRepositoryPunchCard,
-  mockGitHubRepositoryPunchCardEmpty,
+  GITHUB_REPOSITORY_PATHS,
+  mockGitHubRepositoryJson,
+  mockGitHubRepositoryNoContent,
 } from "../helpers/github.ts";
 
 describe("GET /:owner/:repository/commits/frequency", () => {
   it("returns hourly commit frequency grouped into seven daily buckets when a valid owner and repository are provided", async () => {
-    mockGitHubRepositoryPunchCard("octocat/hello-world", createGitHubRepositoryPunchCardFixture());
+    mockGitHubRepositoryJson(
+      "octocat/hello-world",
+      GITHUB_REPOSITORY_PATHS.punchCard,
+      createGitHubRepositoryPunchCardFixture(),
+    );
 
     const response = await getRepositoryEndpoint("/octocat/hello-world/commits/frequency");
 
@@ -19,7 +24,7 @@ describe("GET /:owner/:repository/commits/frequency", () => {
   });
 
   it("places commit counts into the matching day and hour buckets regardless of tuple order", async () => {
-    mockGitHubRepositoryPunchCard("octocat/unordered-repo", [
+    mockGitHubRepositoryJson("octocat/unordered-repo", GITHUB_REPOSITORY_PATHS.punchCard, [
       [6, 23, 4],
       [0, 0, 2],
       [3, 12, 7],
@@ -38,7 +43,7 @@ describe("GET /:owner/:repository/commits/frequency", () => {
   });
 
   it("returns zeroed hourly commit buckets when a repository has no commits", async () => {
-    mockGitHubRepositoryPunchCardEmpty("octocat/empty-repo");
+    mockGitHubRepositoryNoContent("octocat/empty-repo", GITHUB_REPOSITORY_PATHS.punchCard);
 
     const response = await getRepositoryEndpoint("/octocat/empty-repo/commits/frequency");
 

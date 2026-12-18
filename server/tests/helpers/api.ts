@@ -14,7 +14,7 @@ export function createRepositoryClient(): (path: string) => Promise<Response> {
 
 export const getRepositoryEndpoint = createRepositoryClient();
 
-export function expectJsonResponse(response: Response, status: number, body: unknown): void {
+function expectJsonResponse(response: Response, status: number, body: unknown): void {
   expect(response.status).toBe(status);
   expect(response.headers["content-type"]).toMatch(JSON_CONTENT_TYPE_PATTERN);
   expect(response.body).toEqual(body);

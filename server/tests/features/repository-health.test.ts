@@ -1,15 +1,18 @@
 import { describe, it } from "vitest";
 import {
+  buildGitHubRepositoryBlobUrl,
+  createGitHubCommunityHealthFileFixture,
   createGitHubRepositoryCommunityProfileFixture,
   createRepositoryHealthFixture,
-} from "../fixtures/repository.ts";
+} from "../fixtures/repository-health.ts";
 import { expectOkJsonResponse, getRepositoryEndpoint } from "../helpers/api.ts";
-import { mockGitHubRepositoryCommunityProfile } from "../helpers/github.ts";
+import { GITHUB_REPOSITORY_PATHS, mockGitHubRepositoryJson } from "../helpers/github.ts";
 
 describe("GET /:owner/:repository/health", () => {
   it("returns a repository health check when a valid owner and repository are provided", async () => {
-    mockGitHubRepositoryCommunityProfile(
+    mockGitHubRepositoryJson(
       "octocat/hello-world",
+      GITHUB_REPOSITORY_PATHS.communityProfile,
       createGitHubRepositoryCommunityProfileFixture(),
     );
 
@@ -19,8 +22,9 @@ describe("GET /:owner/:repository/health", () => {
   });
 
   it("returns null for missing optional fields and community health files", async () => {
-    mockGitHubRepositoryCommunityProfile(
+    mockGitHubRepositoryJson(
       "octocat/minimal-repo",
+      GITHUB_REPOSITORY_PATHS.communityProfile,
       createGitHubRepositoryCommunityProfileFixture({
         health_percentage: 0,
         description: null,
@@ -60,26 +64,26 @@ describe("GET /:owner/:repository/health", () => {
   });
 
   it("falls back to the code of conduct file url and handles an omitted license url", async () => {
-    mockGitHubRepositoryCommunityProfile(
-      "octocat/partial-repo",
+    const fullName = "octocat/partial-repo";
+
+    mockGitHubRepositoryJson(
+      fullName,
+      GITHUB_REPOSITORY_PATHS.communityProfile,
       createGitHubRepositoryCommunityProfileFixture({
         health_percentage: 62,
         documentation: null,
         files: {
-          readme: {
-            url: "https://api.github.com/repos/octocat/partial-repo/contents/README.md",
-            html_url: "https://github.com/octocat/partial-repo/blob/main/README.md",
-          },
+          readme: createGitHubCommunityHealthFileFixture("README.md", fullName),
           code_of_conduct: {
             key: "other",
             name: "Other",
-            url: "https://api.github.com/repos/octocat/partial-repo/community/code_of_conduct",
+            url: `https://api.github.com/repos/${fullName}/community/code_of_conduct`,
             html_url: null,
           },
-          code_of_conduct_file: {
-            url: "https://api.github.com/repos/octocat/partial-repo/contents/CODE_OF_CONDUCT.md",
-            html_url: "https://github.com/octocat/partial-repo/blob/main/CODE_OF_CONDUCT.md",
-          },
+          code_of_conduct_file: createGitHubCommunityHealthFileFixture(
+            "CODE_OF_CONDUCT.md",
+            fullName,
+          ),
           license: {
             key: "other",
             name: "Other",
@@ -94,7 +98,7 @@ describe("GET /:owner/:repository/health", () => {
       }),
     );
 
-    const response = await getRepositoryEndpoint("/octocat/partial-repo/health");
+    const response = await getRepositoryEndpoint(`/${fullName}/health`);
 
     expectOkJsonResponse(
       response,
@@ -102,13 +106,13 @@ describe("GET /:owner/:repository/health", () => {
         healthPercentage: 62,
         documentation: null,
         files: {
-          readme: "https://github.com/octocat/partial-repo/blob/main/README.md",
+          readme: buildGitHubRepositoryBlobUrl("README.md", fullName),
           contributing: null,
           issueTemplate: null,
           pullRequestTemplate: null,
           codeOfConduct: {
             name: "Other",
-            url: "https://github.com/octocat/partial-repo/blob/main/CODE_OF_CONDUCT.md",
+            url: buildGitHubRepositoryBlobUrl("CODE_OF_CONDUCT.md", fullName),
           },
           license: {
             name: "Other",

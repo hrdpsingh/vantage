@@ -1,19 +1,21 @@
 import { describe, it } from "vitest";
-import { MILLISECONDS_PER_SECOND } from "../../src/utilities/time.ts";
 import {
   createGitHubRepositoryCommitActivityFixture,
   createRepositoryCommitActivityFixture,
-} from "../fixtures/repository.ts";
+  toUnixSeconds,
+} from "../fixtures/repository-commits.ts";
 import { expectOkJsonResponse, getRepositoryEndpoint } from "../helpers/api.ts";
 import {
-  mockGitHubRepositoryCommitActivity,
-  mockGitHubRepositoryCommitActivityEmpty,
+  GITHUB_REPOSITORY_PATHS,
+  mockGitHubRepositoryJson,
+  mockGitHubRepositoryNoContent,
 } from "../helpers/github.ts";
 
 describe("GET /:owner/:repository/commits/activity", () => {
   it("returns weekly commit counts over the previous year when a valid owner and repository are provided", async () => {
-    mockGitHubRepositoryCommitActivity(
+    mockGitHubRepositoryJson(
       "octocat/hello-world",
+      GITHUB_REPOSITORY_PATHS.commitActivity,
       createGitHubRepositoryCommitActivityFixture(),
     );
 
@@ -23,21 +25,21 @@ describe("GET /:owner/:repository/commits/activity", () => {
   });
 
   it("returns weekly commit counts sorted chronologically by week", async () => {
-    mockGitHubRepositoryCommitActivity("octocat/unordered-repo", [
+    mockGitHubRepositoryJson("octocat/unordered-repo", GITHUB_REPOSITORY_PATHS.commitActivity, [
       {
         days: [2, 1, 0, 1, 0, 0, 0],
         total: 4,
-        week: Date.UTC(2026, 11, 13) / MILLISECONDS_PER_SECOND,
+        week: toUnixSeconds(Date.UTC(2026, 11, 13)),
       },
       {
         days: [0, 0, 0, 0, 0, 0, 0],
         total: 0,
-        week: Date.UTC(2026, 10, 29) / MILLISECONDS_PER_SECOND,
+        week: toUnixSeconds(Date.UTC(2026, 10, 29)),
       },
       {
         days: [0, 2, 3, 0, 1, 1, 0],
         total: 7,
-        week: Date.UTC(2026, 11, 6) / MILLISECONDS_PER_SECOND,
+        week: toUnixSeconds(Date.UTC(2026, 11, 6)),
       },
     ]);
 
@@ -54,7 +56,7 @@ describe("GET /:owner/:repository/commits/activity", () => {
   });
 
   it("returns an empty weekly commit activity when a repository has no commits", async () => {
-    mockGitHubRepositoryCommitActivityEmpty("octocat/empty-repo");
+    mockGitHubRepositoryNoContent("octocat/empty-repo", GITHUB_REPOSITORY_PATHS.commitActivity);
 
     const response = await getRepositoryEndpoint("/octocat/empty-repo/commits/activity");
 

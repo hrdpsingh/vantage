@@ -4,17 +4,19 @@ import {
   createGitHubRepositoryContributorsFixture,
   createRepositoryContributorFixture,
   createRepositoryContributorsFixture,
-} from "../fixtures/repository.ts";
+} from "../fixtures/repository-contributors.ts";
 import { expectOkJsonResponse, getRepositoryEndpoint } from "../helpers/api.ts";
 import {
-  mockGitHubRepositoryContributors,
-  mockGitHubRepositoryContributorsEmpty,
+  GITHUB_REPOSITORY_PATHS,
+  mockGitHubRepositoryJson,
+  mockGitHubRepositoryNoContent,
 } from "../helpers/github.ts";
 
 describe("GET /:owner/:repository/contributors", () => {
   it("returns top contributors and their details sorted by contributions descending when a valid owner and repository are provided", async () => {
-    mockGitHubRepositoryContributors(
+    mockGitHubRepositoryJson(
       "octocat/hello-world",
+      GITHUB_REPOSITORY_PATHS.contributors,
       createGitHubRepositoryContributorsFixture(),
     );
 
@@ -33,7 +35,11 @@ describe("GET /:owner/:repository/contributors", () => {
       }),
     );
 
-    mockGitHubRepositoryContributors("octocat/popular-repo", githubContributors);
+    mockGitHubRepositoryJson(
+      "octocat/popular-repo",
+      GITHUB_REPOSITORY_PATHS.contributors,
+      githubContributors,
+    );
 
     const response = await getRepositoryEndpoint("/octocat/popular-repo/contributors");
 
@@ -65,7 +71,7 @@ describe("GET /:owner/:repository/contributors", () => {
   });
 
   it("returns null for omitted optional contributor details and excludes entries without a username", async () => {
-    mockGitHubRepositoryContributors("octocat/partial-repo", [
+    mockGitHubRepositoryJson("octocat/partial-repo", GITHUB_REPOSITORY_PATHS.contributors, [
       {
         login: "octocat",
         type: "User",
@@ -93,7 +99,7 @@ describe("GET /:owner/:repository/contributors", () => {
   });
 
   it("returns an empty contributors list when a repository has no commits", async () => {
-    mockGitHubRepositoryContributorsEmpty("octocat/empty-repo");
+    mockGitHubRepositoryNoContent("octocat/empty-repo", GITHUB_REPOSITORY_PATHS.contributors);
 
     const response = await getRepositoryEndpoint("/octocat/empty-repo/contributors");
 

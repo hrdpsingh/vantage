@@ -8,11 +8,16 @@ import {
   expectRepositoryNotFoundResponse,
   getRepositoryEndpoint,
 } from "../helpers/api.ts";
-import { mockGitHubRepository, mockGitHubRepositoryNotFound } from "../helpers/github.ts";
+import {
+  GITHUB_REPOSITORY_PATHS,
+  mockGitHubRepositoryJson,
+  mockGitHubRepositoryNotFound,
+} from "../helpers/github.ts";
 
 describe("GET /:owner/:repository/overview", () => {
   it("returns a high-level overview when a valid owner and repository are provided", async () => {
-    mockGitHubRepository(createGitHubRepositoryFixture());
+    const repository = createGitHubRepositoryFixture();
+    mockGitHubRepositoryJson(repository.full_name, GITHUB_REPOSITORY_PATHS.overview, repository);
 
     const response = await getRepositoryEndpoint("/octocat/hello-world/overview");
 
@@ -20,20 +25,19 @@ describe("GET /:owner/:repository/overview", () => {
   });
 
   it("returns null for unset optional repository fields", async () => {
-    mockGitHubRepository(
-      createGitHubRepositoryFixture({
-        name: "minimal-repo",
-        full_name: "octocat/minimal-repo",
-        html_url: "https://github.com/octocat/minimal-repo",
-        description: null,
-        homepage: null,
-        language: null,
-        license: null,
-        topics: [],
-        archived: true,
-        fork: true,
-      }),
-    );
+    const repository = createGitHubRepositoryFixture({
+      name: "minimal-repo",
+      full_name: "octocat/minimal-repo",
+      html_url: "https://github.com/octocat/minimal-repo",
+      description: null,
+      homepage: null,
+      language: null,
+      license: null,
+      topics: [],
+      archived: true,
+      fork: true,
+    });
+    mockGitHubRepositoryJson(repository.full_name, GITHUB_REPOSITORY_PATHS.overview, repository);
 
     const response = await getRepositoryEndpoint("/octocat/minimal-repo/overview");
 
