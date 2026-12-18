@@ -2,20 +2,11 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 
+import { createMatchMedia } from "./helpers/matchMedia";
 import { server } from "./helpers/msw";
 
-function createDefaultMatchMedia(): typeof window.matchMedia {
-  return (query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  });
-}
+const DEFAULT_OBSERVER_WIDTH = 400;
+const DEFAULT_OBSERVER_HEIGHT = 300;
 
 function createDefaultResizeObserver(): typeof ResizeObserver {
   return class DefaultResizeObserver implements ResizeObserver {
@@ -37,23 +28,26 @@ function createDefaultResizeObserver(): typeof ResizeObserver {
         const rect = {
           x: 0,
           y: 0,
-          width: 400,
-          height: 300,
+          width: DEFAULT_OBSERVER_WIDTH,
+          height: DEFAULT_OBSERVER_HEIGHT,
           top: 0,
-          right: 400,
-          bottom: 300,
+          right: DEFAULT_OBSERVER_WIDTH,
+          bottom: DEFAULT_OBSERVER_HEIGHT,
           left: 0,
           toJSON: () => ({}),
         } as DOMRectReadOnly;
+        const boxSize = [
+          { blockSize: DEFAULT_OBSERVER_HEIGHT, inlineSize: DEFAULT_OBSERVER_WIDTH },
+        ];
 
         this.callback(
           [
             {
               target,
               contentRect: rect,
-              borderBoxSize: [{ blockSize: 300, inlineSize: 400 }],
-              contentBoxSize: [{ blockSize: 300, inlineSize: 400 }],
-              devicePixelContentBoxSize: [{ blockSize: 300, inlineSize: 400 }],
+              borderBoxSize: boxSize,
+              contentBoxSize: boxSize,
+              devicePixelContentBoxSize: boxSize,
             },
           ],
           this,
@@ -71,24 +65,23 @@ function createDefaultResizeObserver(): typeof ResizeObserver {
   };
 }
 
+function defineWindowFallback<K extends "matchMedia" | "ResizeObserver">(
+  property: K,
+  createValue: () => (typeof window)[K],
+) {
+  if (typeof window !== "undefined" && typeof window[property] !== "function") {
+    Object.defineProperty(window, property, {
+      writable: true,
+      configurable: true,
+      value: createValue(),
+    });
+  }
+}
+
 beforeAll(() => {
   server.listen();
-
-  if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
-    Object.defineProperty(window, "matchMedia", {
-      writable: true,
-      configurable: true,
-      value: createDefaultMatchMedia(),
-    });
-  }
-
-  if (typeof window !== "undefined" && typeof window.ResizeObserver !== "function") {
-    Object.defineProperty(window, "ResizeObserver", {
-      writable: true,
-      configurable: true,
-      value: createDefaultResizeObserver(),
-    });
-  }
+  defineWindowFallback("matchMedia", createMatchMedia);
+  defineWindowFallback("ResizeObserver", createDefaultResizeObserver);
 });
 
 afterEach(() => {

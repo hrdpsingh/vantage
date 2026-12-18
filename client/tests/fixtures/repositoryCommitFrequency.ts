@@ -1,8 +1,7 @@
 import type { components } from "../../src/types/api";
 
 export type RepositoryCommitFrequency = components["schemas"]["RepositoryCommitFrequency"];
-export type RepositoryCommitFrequencyDay = RepositoryCommitFrequency["days"][number];
-export type CommitFrequencyDayName = RepositoryCommitFrequencyDay["day"];
+export type CommitFrequencyDayName = RepositoryCommitFrequency["days"][number]["day"];
 
 export const COMMIT_FREQUENCY_DAYS: readonly CommitFrequencyDayName[] = [
   "sunday",

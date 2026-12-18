@@ -8,19 +8,36 @@ import {
   createCommitFrequencyDays,
   createHourlyCounts,
   createRepositoryCommitFrequency,
+  repositoryCommitFrequencyFixture,
 } from "../fixtures/repositoryCommitFrequency";
 import {
   createRepositoryContributors,
   type RepositoryContributor,
+  repositoryContributorsFixture,
 } from "../fixtures/repositoryContributors";
 import { createRepositoryHealth, repositoryHealthFixture } from "../fixtures/repositoryHealth";
-import { createRepositoryLanguages } from "../fixtures/repositoryLanguages";
+import {
+  createRepositoryLanguages,
+  repositoryLanguagesFixture,
+} from "../fixtures/repositoryLanguages";
 import {
   createRepositoryOverview,
   repositoryOverviewFixture,
 } from "../fixtures/repositoryOverview";
-import { expectElementBefore } from "../helpers/dom";
-import { mockRepositoryApi } from "../helpers/msw";
+import {
+  expectBarChartMatchesHours,
+  expectDonutChart,
+  getBarChart,
+  getDonutChart,
+} from "../helpers/charts";
+import {
+  expectDisjointElements,
+  expectElementBefore,
+  expectElementsInOrder,
+  expectVisibleText,
+  findListItem,
+} from "../helpers/dom";
+import { mockRepositoryApi, type MockRepositoryApiOptions } from "../helpers/msw";
 import { openRepositoryDashboard } from "../helpers/navigation";
 
 type HealthCheckLinkExpectation =
@@ -32,13 +49,18 @@ type PresentHealthCheckOptions = HealthCheckLinkExpectation & {
   details?: Array<string | RegExp>;
 };
 
-function getHealthCheckItem(healthSection: HTMLElement, label: RegExp): HTMLElement {
-  const items = within(healthSection).getAllByRole("listitem");
-  const match = items.find((item) => label.test(item.textContent ?? ""));
+async function openDashboardWith(options?: MockRepositoryApiOptions) {
+  mockRepositoryApi(options);
+  return openRepositoryDashboard();
+}
 
-  expect(match).toBeDefined();
+async function findTitledSection(name: RegExp): Promise<HTMLElement> {
+  const section = await screen.findByRole("region", { name });
 
-  return match!;
+  expect(section).toBeVisible();
+  expect(within(section).getByRole("heading", { name })).toBeVisible();
+
+  return section;
 }
 
 function expectPresentHealthCheck(
@@ -46,7 +68,7 @@ function expectPresentHealthCheck(
   label: RegExp,
   options: PresentHealthCheckOptions = {},
 ) {
-  const item = getHealthCheckItem(healthSection, label);
+  const item = findListItem(healthSection, label);
   const queries = within(item);
 
   expect(queries.getByText(/\bpresent\b/i)).toBeVisible();
@@ -65,27 +87,18 @@ function expectPresentHealthCheck(
 }
 
 function expectMissingHealthCheck(healthSection: HTMLElement, label: RegExp) {
-  const item = getHealthCheckItem(healthSection, label);
+  const item = findListItem(healthSection, label);
   const queries = within(item);
 
   expect(queries.getByText(/\bmissing\b/i)).toBeVisible();
   expect(queries.queryByRole("link")).not.toBeInTheDocument();
 }
 
-function getContributorItem(contributorsSection: HTMLElement, username: string): HTMLElement {
-  const items = within(contributorsSection).getAllByRole("listitem");
-  const match = items.find((item) => (item.textContent ?? "").includes(username));
-
-  expect(match).toBeDefined();
-
-  return match!;
-}
-
 function expectContributorDetails(
   contributorsSection: HTMLElement,
   contributor: RepositoryContributor,
 ): HTMLElement {
-  const item = getContributorItem(contributorsSection, contributor.username);
+  const item = findListItem(contributorsSection, contributor.username);
   const queries = within(item);
 
   expect(queries.getByText(new RegExp(contributor.username))).toBeVisible();
@@ -115,404 +128,12 @@ function expectContributorDetails(
   return item;
 }
 
-const SVG_ARC_RADII_PATTERN =
-  /[Aa]\s*([0-9]*\.?[0-9]+(?:[eE][+-]?[0-9]+)?)[\s,]+([0-9]*\.?[0-9]+(?:[eE][+-]?[0-9]+)?)/g;
-
-function isDonutSectorPath(path: SVGPathElement, svg: SVGSVGElement): boolean {
-  const fill = path.getAttribute("fill") ?? svg.getAttribute("fill");
-
-  if (fill === "none" || fill === "transparent") {
-    return false;
-  }
-
-  const d = path.getAttribute("d") ?? "";
-  const radii = new Set<number>();
-
-  for (const match of d.matchAll(SVG_ARC_RADII_PATTERN)) {
-    const rx = Number(match[1]);
-    const ry = Number(match[2]);
-
-    if (rx > 0 && ry > 0) {
-      radii.add(Number(rx.toFixed(2)));
-    }
-  }
-
-  return radii.size >= 2;
-}
-
-function hasStrokeDashArray(circle: SVGCircleElement): boolean {
-  return Boolean(circle.getAttribute("stroke-dasharray")) || Boolean(circle.style.strokeDasharray);
-}
-
-function isDonutRingCircle(circle: SVGCircleElement, svg: SVGSVGElement): boolean {
-  const fill = circle.getAttribute("fill") ?? svg.getAttribute("fill");
-
-  if (fill !== "none" && fill !== "transparent") {
-    return false;
-  }
-
-  const radius = Number(circle.getAttribute("r"));
-
-  if (!Number.isFinite(radius) || radius <= 0) {
-    return false;
-  }
-
-  const stroke = circle.getAttribute("stroke") ?? svg.getAttribute("stroke");
-
-  if (!stroke || stroke === "none" || stroke === "transparent" || stroke === "currentColor") {
-    return false;
-  }
-
-  const strokeWidthAttr =
-    circle.getAttribute("stroke-width") ??
-    circle.style.strokeWidth ??
-    svg.getAttribute("stroke-width");
-  const strokeWidth = strokeWidthAttr ? Number.parseFloat(strokeWidthAttr) : Number.NaN;
-
-  if (Number.isFinite(strokeWidth) && (strokeWidth <= 0 || strokeWidth >= radius * 2)) {
-    return false;
-  }
-
-  return hasStrokeDashArray(circle) || (Number.isFinite(strokeWidth) && strokeWidth > 2);
-}
-
-function getDonutChart(languagesSection: HTMLElement): {
-  svg: SVGSVGElement;
-  segments: SVGElement[];
-} | null {
-  const svgs = Array.from(languagesSection.querySelectorAll("svg"));
-
-  for (const svg of svgs) {
-    const pathSegments = Array.from(svg.querySelectorAll("path")).filter((path) =>
-      isDonutSectorPath(path, svg),
-    );
-
-    if (pathSegments.length > 0) {
-      return { svg, segments: pathSegments };
-    }
-
-    const ringCircles = Array.from(svg.querySelectorAll("circle")).filter((circle) =>
-      isDonutRingCircle(circle, svg),
-    );
-
-    if (ringCircles.length > 0) {
-      const dashedCircles = ringCircles.filter(hasStrokeDashArray);
-
-      return {
-        svg,
-        segments: dashedCircles.length > 0 ? dashedCircles : ringCircles,
-      };
-    }
-  }
-
-  return null;
-}
-
-function expectVisibleText(container: HTMLElement, text: RegExp): HTMLElement {
-  const matches = within(container).getAllByText(text);
-  expect(matches.length).toBeGreaterThan(0);
-
-  for (const match of matches) {
-    expect(match).toBeVisible();
-  }
-
-  return matches[0]!;
-}
-
 function formatPercentagePattern(percentage: number): RegExp {
   const pattern = Number.isInteger(percentage)
     ? `${percentage}(?:\\.0)?`
     : String(percentage).replace(".", "\\.");
 
   return new RegExp(`\\b${pattern}\\s*%`);
-}
-
-const SVG_PATH_TOKEN_PATTERN = /[MmLlHhVvAaZz]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g;
-
-interface BarRect {
-  element: SVGElement;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-interface BarChartBar {
-  element: SVGElement;
-  axisPosition: number;
-  magnitude: number;
-}
-
-function parseSvgNumber(value: string | null): number {
-  return value === null ? Number.NaN : Number.parseFloat(value);
-}
-
-function parseClosedPathBounds(
-  d: string,
-): { x: number; y: number; width: number; height: number } | null {
-  const tokens = d.match(SVG_PATH_TOKEN_PATTERN);
-
-  if (!tokens || tokens.length === 0) {
-    return null;
-  }
-
-  let index = 0;
-  let command = "";
-  let currentX = 0;
-  let currentY = 0;
-  let startX = 0;
-  let startY = 0;
-  let closed = false;
-  const xs: number[] = [];
-  const ys: number[] = [];
-
-  const recordPoint = (x: number, y: number) => {
-    xs.push(x);
-    ys.push(y);
-  };
-
-  const readNumber = (): number => {
-    const value = Number(tokens[index]);
-    index += 1;
-    return value;
-  };
-
-  while (index < tokens.length) {
-    const token = tokens[index]!;
-
-    if (/^[MmLlHhVvAaZz]$/.test(token)) {
-      command = token;
-      index += 1;
-
-      if (command === "Z" || command === "z") {
-        closed = true;
-        currentX = startX;
-        currentY = startY;
-      }
-
-      continue;
-    }
-
-    if (command === "M" || command === "m") {
-      const dx = readNumber();
-      const dy = readNumber();
-      currentX = command === "M" ? dx : currentX + dx;
-      currentY = command === "M" ? dy : currentY + dy;
-      startX = currentX;
-      startY = currentY;
-      recordPoint(currentX, currentY);
-      command = command === "M" ? "L" : "l";
-    } else if (command === "L" || command === "l") {
-      const dx = readNumber();
-      const dy = readNumber();
-      currentX = command === "L" ? dx : currentX + dx;
-      currentY = command === "L" ? dy : currentY + dy;
-      recordPoint(currentX, currentY);
-    } else if (command === "H" || command === "h") {
-      const dx = readNumber();
-      currentX = command === "H" ? dx : currentX + dx;
-      recordPoint(currentX, currentY);
-    } else if (command === "V" || command === "v") {
-      const dy = readNumber();
-      currentY = command === "V" ? dy : currentY + dy;
-      recordPoint(currentX, currentY);
-    } else if (command === "A" || command === "a") {
-      index += 5;
-      const dx = readNumber();
-      const dy = readNumber();
-      currentX = command === "A" ? dx : currentX + dx;
-      currentY = command === "A" ? dy : currentY + dy;
-      recordPoint(currentX, currentY);
-    } else {
-      return null;
-    }
-  }
-
-  if (
-    !closed ||
-    xs.length < 4 ||
-    xs.some((x) => !Number.isFinite(x)) ||
-    ys.some((y) => !Number.isFinite(y))
-  ) {
-    return null;
-  }
-
-  const minX = Math.min(...xs);
-  const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
-  const width = maxX - minX;
-  const height = maxY - minY;
-
-  if (width <= 0 || height <= 0) {
-    return null;
-  }
-
-  return { x: minX, y: minY, width, height };
-}
-
-function getBarRect(element: SVGElement, svg: SVGSVGElement): BarRect | null {
-  if (element.closest("defs, clipPath, mask, pattern") !== null) {
-    return null;
-  }
-
-  const fill = element.getAttribute("fill") ?? svg.getAttribute("fill");
-
-  if (fill === "none" || fill === "transparent") {
-    return null;
-  }
-
-  const tagName = element.tagName.toLowerCase();
-
-  if (tagName === "rect") {
-    const x = parseSvgNumber(element.getAttribute("x") ?? "0");
-    const y = parseSvgNumber(element.getAttribute("y") ?? "0");
-    const width = parseSvgNumber(element.getAttribute("width"));
-    const height = parseSvgNumber(element.getAttribute("height"));
-
-    if (!Number.isFinite(x) || !Number.isFinite(y) || width <= 0 || height <= 0) {
-      return null;
-    }
-
-    return { element, x, y, width, height };
-  }
-
-  if (tagName === "path") {
-    const d = element.getAttribute("d") ?? "";
-
-    if (!/[Zz]\s*$/.test(d)) {
-      return null;
-    }
-
-    const attrX = parseSvgNumber(element.getAttribute("x"));
-    const attrY = parseSvgNumber(element.getAttribute("y"));
-    const attrWidth = parseSvgNumber(element.getAttribute("width"));
-    const attrHeight = parseSvgNumber(element.getAttribute("height"));
-
-    if (
-      Number.isFinite(attrX) &&
-      Number.isFinite(attrY) &&
-      Number.isFinite(attrWidth) &&
-      Number.isFinite(attrHeight) &&
-      attrWidth > 0 &&
-      attrHeight > 0
-    ) {
-      return { element, x: attrX, y: attrY, width: attrWidth, height: attrHeight };
-    }
-
-    if (isDonutSectorPath(element as SVGPathElement, svg)) {
-      return null;
-    }
-
-    const bounds = parseClosedPathBounds(d);
-
-    if (!bounds) {
-      return null;
-    }
-
-    return { element, ...bounds };
-  }
-
-  return null;
-}
-
-function groupAlignedBars(
-  rects: BarRect[],
-  getBaseline: (rect: BarRect) => number,
-  getAxisPosition: (rect: BarRect) => number,
-  getMagnitude: (rect: BarRect) => number,
-): BarChartBar[] {
-  let bestGroup: BarRect[] = [];
-
-  for (const anchor of rects) {
-    const anchorBaseline = getBaseline(anchor);
-    const aligned = rects.filter((rect) => Math.abs(getBaseline(rect) - anchorBaseline) <= 2);
-
-    if (aligned.length > bestGroup.length) {
-      bestGroup = aligned;
-    }
-  }
-
-  return bestGroup
-    .map((rect) => ({
-      element: rect.element,
-      axisPosition: getAxisPosition(rect),
-      magnitude: getMagnitude(rect),
-    }))
-    .sort((first, second) => first.axisPosition - second.axisPosition);
-}
-
-function getBarChart(section: HTMLElement): {
-  svg: SVGSVGElement;
-  bars: BarChartBar[];
-} | null {
-  const svgs = Array.from(section.querySelectorAll("svg"));
-
-  for (const svg of svgs) {
-    const svgWidth = parseSvgNumber(svg.getAttribute("width"));
-    const svgHeight = parseSvgNumber(svg.getAttribute("height"));
-
-    if (
-      Number.isFinite(svgWidth) &&
-      Number.isFinite(svgHeight) &&
-      svgWidth <= 32 &&
-      svgHeight <= 32
-    ) {
-      continue;
-    }
-
-    const candidates = Array.from(svg.querySelectorAll<SVGElement>("rect, path"))
-      .map((element) => getBarRect(element, svg))
-      .filter((rect): rect is BarRect => rect !== null)
-      .filter(
-        (rect) =>
-          !(
-            Number.isFinite(svgWidth) &&
-            Number.isFinite(svgHeight) &&
-            rect.width >= svgWidth * 0.85 &&
-            rect.height >= svgHeight * 0.85
-          ),
-      );
-
-    if (candidates.length === 0) {
-      continue;
-    }
-
-    if (candidates.length === 1) {
-      const only = candidates[0]!;
-      return {
-        svg,
-        bars: [
-          {
-            element: only.element,
-            axisPosition: only.x + only.width / 2,
-            magnitude: only.height,
-          },
-        ],
-      };
-    }
-
-    const verticalBars = groupAlignedBars(
-      candidates,
-      (rect) => rect.y + rect.height,
-      (rect) => rect.x + rect.width / 2,
-      (rect) => rect.height,
-    );
-    const horizontalBars = groupAlignedBars(
-      candidates,
-      (rect) => rect.x,
-      (rect) => rect.y + rect.height / 2,
-      (rect) => rect.width,
-    );
-
-    const bars = verticalBars.length >= horizontalBars.length ? verticalBars : horizontalBars;
-
-    if (bars.length > 0) {
-      return { svg, bars };
-    }
-  }
-
-  return null;
 }
 
 function parseDayName(text: string | null | undefined): CommitFrequencyDayName | null {
@@ -537,9 +158,8 @@ async function getAvailableDayOptions(
   dayDropdown: HTMLElement,
 ): Promise<CommitFrequencyDayName[]> {
   if (dayDropdown instanceof HTMLSelectElement) {
-    const options = within(dayDropdown).getAllByRole("option");
-
-    return options
+    return within(dayDropdown)
+      .getAllByRole("option")
       .map(
         (option) => parseDayName(option.textContent) ?? parseDayName(option.getAttribute("value")),
       )
@@ -564,12 +184,13 @@ async function selectDayOption(
   const dayPattern = new RegExp(`\\b${day}\\b`, "i");
 
   if (dayDropdown instanceof HTMLSelectElement) {
-    const options = within(dayDropdown).getAllByRole("option");
-    const targetOption = options.find(
-      (option) =>
-        dayPattern.test((option.textContent ?? "").trim()) ||
-        dayPattern.test(option.getAttribute("value") ?? ""),
-    );
+    const targetOption = within(dayDropdown)
+      .getAllByRole("option")
+      .find(
+        (option) =>
+          dayPattern.test((option.textContent ?? "").trim()) ||
+          dayPattern.test(option.getAttribute("value") ?? ""),
+      );
 
     expect(targetOption).toBeDefined();
     await user.selectOptions(dayDropdown, targetOption!);
@@ -581,52 +202,21 @@ async function selectDayOption(
   await user.click(option);
 }
 
-function expectBarChartMatchesHours(section: HTMLElement, hours: readonly number[]) {
-  const nonZeroEntries = hours
-    .map((commits, hour) => ({ hour, commits }))
-    .filter((entry) => entry.commits > 0);
+async function selectDayAndExpectBarChart(
+  user: UserEvent,
+  section: HTMLElement,
+  dayDropdown: HTMLElement,
+  day: CommitFrequencyDayName,
+  hours: readonly number[],
+  assertChart?: (barChart: ReturnType<typeof expectBarChartMatchesHours>) => void,
+) {
+  await selectDayOption(user, dayDropdown, day);
+  expect(getSelectedDayName(dayDropdown)).toBe(day);
 
-  const barChart = getBarChart(section);
-
-  if (nonZeroEntries.length === 0) {
-    expect(barChart?.bars ?? []).toHaveLength(0);
-    return null;
-  }
-
-  expect(barChart).not.toBeNull();
-  expect(barChart!.svg).toBeVisible();
-  expect(barChart!.bars).toHaveLength(nonZeroEntries.length);
-
-  let maxIndex = 0;
-
-  for (let index = 1; index < nonZeroEntries.length; index += 1) {
-    if (nonZeroEntries[index]!.commits > nonZeroEntries[maxIndex]!.commits) {
-      maxIndex = index;
-    }
-  }
-
-  const maxEntry = nonZeroEntries[maxIndex]!;
-  const maxBar = barChart!.bars[maxIndex]!;
-
-  expect(maxBar.magnitude).toBeGreaterThan(0);
-
-  for (let index = 0; index < nonZeroEntries.length; index += 1) {
-    const currentBar = barChart!.bars[index]!;
-    const currentEntry = nonZeroEntries[index]!;
-
-    if (index > 0) {
-      expect(currentBar.axisPosition).toBeGreaterThan(barChart!.bars[index - 1]!.axisPosition);
-    }
-
-    expect(currentBar.magnitude).toBeGreaterThan(0);
-
-    const expectedRatio = currentEntry.commits / maxEntry.commits;
-    const actualRatio = currentBar.magnitude / maxBar.magnitude;
-
-    expect(Math.abs(actualRatio - expectedRatio)).toBeLessThan(0.1);
-  }
-
-  return barChart!;
+  await waitFor(() => {
+    const barChart = expectBarChartMatchesHours(section, hours);
+    assertChart?.(barChart);
+  });
 }
 
 describe("Dashboard page", () => {
@@ -639,8 +229,7 @@ describe("Dashboard page", () => {
         pushedAt: "2026-03-10T12:00:00Z",
       });
 
-      mockRepositoryApi({ overview });
-      await openRepositoryDashboard();
+      await openDashboardWith({ overview });
 
       const overviewSection = await screen.findByRole("region", { name: /overview/i });
       const overviewQueries = within(overviewSection);
@@ -692,8 +281,7 @@ describe("Dashboard page", () => {
         isFork: true,
       });
 
-      mockRepositoryApi({ overview });
-      await openRepositoryDashboard();
+      await openDashboardWith({ overview });
 
       const overviewSection = await screen.findByRole("region", { name: /overview/i });
       const overviewQueries = within(overviewSection);
@@ -719,8 +307,7 @@ describe("Dashboard page", () => {
         topics: [],
       });
 
-      mockRepositoryApi({ overview });
-      await openRepositoryDashboard();
+      await openDashboardWith({ overview });
 
       const overviewSection = await screen.findByRole("region", { name: /overview/i });
       const overviewQueries = within(overviewSection);
@@ -750,18 +337,14 @@ describe("Dashboard page", () => {
         },
       });
 
-      mockRepositoryApi({ health });
-      await openRepositoryDashboard();
+      await openDashboardWith({ health });
 
       const overviewHeading = await screen.findByRole("heading", {
         name: repositoryOverviewFixture.fullName,
       });
-      const healthSection = await screen.findByRole("region", { name: /health/i });
+      const healthSection = await findTitledSection(/health/i);
 
       expect(overviewHeading).toBeVisible();
-      expect(healthSection).toBeVisible();
-      expect(within(healthSection).getByRole("heading", { name: /health/i })).toBeVisible();
-
       expectElementBefore(overviewHeading, healthSection);
       expectElementBefore(screen.getByText(/pushed/i), healthSection);
 
@@ -810,8 +393,7 @@ describe("Dashboard page", () => {
         },
       });
 
-      mockRepositoryApi({ health });
-      await openRepositoryDashboard();
+      await openDashboardWith({ health });
 
       const healthSection = await screen.findByRole("region", { name: /health/i });
 
@@ -851,8 +433,7 @@ describe("Dashboard page", () => {
         },
       });
 
-      mockRepositoryApi({ health });
-      await openRepositoryDashboard();
+      await openDashboardWith({ health });
 
       const healthSection = await screen.findByRole("region", { name: /health/i });
 
@@ -869,64 +450,30 @@ describe("Dashboard page", () => {
 
   describe("repository contributors", () => {
     it("displays repository contributors on the right of the health check section after submitting a valid owner and repository", async () => {
-      const contributors = createRepositoryContributors({
-        contributors: [
-          {
-            username: "octocat",
-            avatarUrl: "https://avatars.githubusercontent.com/u/583231?v=4",
-            url: "https://github.com/octocat",
-            type: "User",
-            contributions: 128,
-          },
-          {
-            username: "hubot",
-            avatarUrl: "https://avatars.githubusercontent.com/u/480938?v=4",
-            url: "https://github.com/hubot",
-            type: "Bot",
-            contributions: 37,
-          },
-        ],
-      });
+      const contributors = repositoryContributorsFixture;
 
-      mockRepositoryApi({ contributors });
-      await openRepositoryDashboard();
+      await openDashboardWith({ contributors });
 
       const overviewSection = await screen.findByRole("region", { name: /overview/i });
       const healthSection = await screen.findByRole("region", { name: /health/i });
-      const contributorsSection = await screen.findByRole("region", { name: /contributors/i });
+      const contributorsSection = await findTitledSection(/contributors/i);
 
       expect(overviewSection).toBeVisible();
       expect(healthSection).toBeVisible();
-      expect(contributorsSection).toBeVisible();
-      expect(
-        within(contributorsSection).getByRole("heading", { name: /contributors/i }),
-      ).toBeVisible();
 
-      expect(overviewSection).not.toContainElement(contributorsSection);
-      expect(healthSection).not.toContainElement(contributorsSection);
-      expect(contributorsSection).not.toContainElement(healthSection);
-      expectElementBefore(overviewSection, healthSection);
-      expectElementBefore(healthSection, contributorsSection);
+      expectDisjointElements(contributorsSection, [overviewSection, healthSection]);
+      expectElementsInOrder([overviewSection, healthSection, contributorsSection]);
 
-      const contributionLabels = within(contributorsSection).getAllByText(/contribution/i);
-      expect(contributionLabels.length).toBeGreaterThan(0);
-
-      for (const label of contributionLabels) {
-        expect(label).toBeVisible();
-      }
-
-      expect(within(contributorsSection).getAllByRole("listitem")).toHaveLength(2);
-
-      const firstContributor = expectContributorDetails(
-        contributorsSection,
-        contributors.contributors[0]!,
-      );
-      const secondContributor = expectContributorDetails(
-        contributorsSection,
-        contributors.contributors[1]!,
+      expectVisibleText(contributorsSection, /contribution/i);
+      expect(within(contributorsSection).getAllByRole("listitem")).toHaveLength(
+        contributors.contributors.length,
       );
 
-      expectElementBefore(firstContributor, secondContributor);
+      const contributorItems = contributors.contributors.map((contributor) =>
+        expectContributorDetails(contributorsSection, contributor),
+      );
+
+      expectElementsInOrder(contributorItems);
     });
 
     it("displays contributor details without an avatar image or profile link when optional fields are null", async () => {
@@ -956,8 +503,7 @@ describe("Dashboard page", () => {
         ],
       });
 
-      mockRepositoryApi({ contributors });
-      await openRepositoryDashboard();
+      await openDashboardWith({ contributors });
 
       const contributorsSection = await screen.findByRole("region", { name: /contributors/i });
 
@@ -969,19 +515,12 @@ describe("Dashboard page", () => {
     });
 
     it("displays an empty state when the repository has no contributors", async () => {
-      const contributors = createRepositoryContributors({
-        contributors: [],
+      await openDashboardWith({
+        contributors: createRepositoryContributors({ contributors: [] }),
       });
 
-      mockRepositoryApi({ contributors });
-      await openRepositoryDashboard();
+      const contributorsSection = await findTitledSection(/contributors/i);
 
-      const contributorsSection = await screen.findByRole("region", { name: /contributors/i });
-
-      expect(contributorsSection).toBeVisible();
-      expect(
-        within(contributorsSection).getByRole("heading", { name: /contributors/i }),
-      ).toBeVisible();
       expect(within(contributorsSection).queryAllByRole("listitem")).toHaveLength(0);
       expect(within(contributorsSection).getByText(/no contributors?/i)).toBeVisible();
     });
@@ -989,52 +528,23 @@ describe("Dashboard page", () => {
 
   describe("repository languages", () => {
     it("displays repository languages with a donut chart after submitting a valid owner and repository", async () => {
-      const languages = createRepositoryLanguages({
-        totalBytes: 10000,
-        languages: [
-          {
-            name: "TypeScript",
-            bytes: 6540,
-            percentage: 65.4,
-          },
-          {
-            name: "CSS",
-            bytes: 2460,
-            percentage: 24.6,
-          },
-          {
-            name: "HTML",
-            bytes: 1000,
-            percentage: 10,
-          },
-        ],
-      });
+      const languages = repositoryLanguagesFixture;
 
-      mockRepositoryApi({ languages });
-      await openRepositoryDashboard();
+      await openDashboardWith({ languages });
 
       const overviewSection = await screen.findByRole("region", { name: /overview/i });
       const healthSection = await screen.findByRole("region", { name: /health/i });
       const contributorsSection = await screen.findByRole("region", { name: /contributors/i });
-      const languagesSection = await screen.findByRole("region", { name: /languages/i });
+      const languagesSection = await findTitledSection(/languages/i);
 
-      expect(languagesSection).toBeVisible();
-      expect(within(languagesSection).getByRole("heading", { name: /languages/i })).toBeVisible();
-
-      expect(overviewSection).not.toContainElement(languagesSection);
-      expect(healthSection).not.toContainElement(languagesSection);
-      expect(contributorsSection).not.toContainElement(languagesSection);
-      expect(languagesSection).not.toContainElement(overviewSection);
-      expect(languagesSection).not.toContainElement(healthSection);
-      expect(languagesSection).not.toContainElement(contributorsSection);
+      expectDisjointElements(languagesSection, [
+        overviewSection,
+        healthSection,
+        contributorsSection,
+      ]);
       expectElementBefore(overviewSection, languagesSection);
 
-      await waitFor(() => {
-        const donutChart = getDonutChart(languagesSection);
-        expect(donutChart).not.toBeNull();
-        expect(donutChart!.svg).toBeVisible();
-        expect(donutChart!.segments).toHaveLength(languages.languages.length);
-      });
+      await expectDonutChart(languagesSection, languages.languages.length);
 
       const languageElements = languages.languages.map((language) => {
         const nameElement = expectVisibleText(
@@ -1046,8 +556,7 @@ describe("Dashboard page", () => {
         return nameElement;
       });
 
-      expectElementBefore(languageElements[0]!, languageElements[1]!);
-      expectElementBefore(languageElements[1]!, languageElements[2]!);
+      expectElementsInOrder(languageElements);
     });
 
     it("displays a single-language repository with a donut chart", async () => {
@@ -1062,38 +571,22 @@ describe("Dashboard page", () => {
         ],
       });
 
-      mockRepositoryApi({ languages });
-      await openRepositoryDashboard();
+      await openDashboardWith({ languages });
 
-      const languagesSection = await screen.findByRole("region", { name: /languages/i });
+      const languagesSection = await findTitledSection(/languages/i);
 
-      expect(languagesSection).toBeVisible();
-      expect(within(languagesSection).getByRole("heading", { name: /languages/i })).toBeVisible();
-
-      await waitFor(() => {
-        const donutChart = getDonutChart(languagesSection);
-        expect(donutChart).not.toBeNull();
-        expect(donutChart!.svg).toBeVisible();
-        expect(donutChart!.segments).toHaveLength(1);
-      });
-
+      await expectDonutChart(languagesSection, 1);
       expectVisibleText(languagesSection, /\bRust\b/);
       expectVisibleText(languagesSection, formatPercentagePattern(100));
     });
 
     it("displays an empty state without a donut chart when the repository has no languages", async () => {
-      const languages = createRepositoryLanguages({
-        totalBytes: 0,
-        languages: [],
+      await openDashboardWith({
+        languages: createRepositoryLanguages({ totalBytes: 0, languages: [] }),
       });
 
-      mockRepositoryApi({ languages });
-      await openRepositoryDashboard();
+      const languagesSection = await findTitledSection(/languages/i);
 
-      const languagesSection = await screen.findByRole("region", { name: /languages/i });
-
-      expect(languagesSection).toBeVisible();
-      expect(within(languagesSection).getByRole("heading", { name: /languages/i })).toBeVisible();
       expect(within(languagesSection).getByText(/no languages?/i)).toBeVisible();
       expect(getDonutChart(languagesSection)).toBeNull();
     });
@@ -1101,30 +594,22 @@ describe("Dashboard page", () => {
 
   describe("hourly commits", () => {
     it("displays hourly commits with a day selector dropdown and a bar chart after submitting a valid owner and repository", async () => {
-      const commitFrequency = createRepositoryCommitFrequency();
+      const commitFrequency = repositoryCommitFrequencyFixture;
 
-      mockRepositoryApi({ commitFrequency });
-      const { user } = await openRepositoryDashboard();
+      const { user } = await openDashboardWith({ commitFrequency });
 
       const overviewSection = await screen.findByRole("region", { name: /overview/i });
       const healthSection = await screen.findByRole("region", { name: /health/i });
       const contributorsSection = await screen.findByRole("region", { name: /contributors/i });
       const languagesSection = await screen.findByRole("region", { name: /languages/i });
-      const hourlyCommitsSection = await screen.findByRole("region", { name: /hourly commits/i });
+      const hourlyCommitsSection = await findTitledSection(/hourly commits/i);
 
-      expect(hourlyCommitsSection).toBeVisible();
-      expect(
-        within(hourlyCommitsSection).getByRole("heading", { name: /hourly commits/i }),
-      ).toBeVisible();
-
-      expect(overviewSection).not.toContainElement(hourlyCommitsSection);
-      expect(healthSection).not.toContainElement(hourlyCommitsSection);
-      expect(contributorsSection).not.toContainElement(hourlyCommitsSection);
-      expect(languagesSection).not.toContainElement(hourlyCommitsSection);
-      expect(hourlyCommitsSection).not.toContainElement(overviewSection);
-      expect(hourlyCommitsSection).not.toContainElement(healthSection);
-      expect(hourlyCommitsSection).not.toContainElement(contributorsSection);
-      expect(hourlyCommitsSection).not.toContainElement(languagesSection);
+      expectDisjointElements(hourlyCommitsSection, [
+        overviewSection,
+        healthSection,
+        contributorsSection,
+        languagesSection,
+      ]);
       expectElementBefore(overviewSection, hourlyCommitsSection);
 
       const dayDropdown = within(hourlyCommitsSection).getByRole("combobox", { name: /day/i });
@@ -1164,37 +649,41 @@ describe("Dashboard page", () => {
         }),
       });
 
-      mockRepositoryApi({ commitFrequency });
-      const { user } = await openRepositoryDashboard();
+      const { user } = await openDashboardWith({ commitFrequency });
 
       const hourlyCommitsSection = await screen.findByRole("region", { name: /hourly commits/i });
       const dayDropdown = within(hourlyCommitsSection).getByRole("combobox", { name: /day/i });
 
-      await selectDayOption(user, dayDropdown, "wednesday");
-      expect(getSelectedDayName(dayDropdown)).toBe("wednesday");
+      await selectDayAndExpectBarChart(
+        user,
+        hourlyCommitsSection,
+        dayDropdown,
+        "wednesday",
+        wednesdayHours,
+      );
 
-      await waitFor(() => {
-        expectBarChartMatchesHours(hourlyCommitsSection, wednesdayHours);
-      });
+      await selectDayAndExpectBarChart(
+        user,
+        hourlyCommitsSection,
+        dayDropdown,
+        "monday",
+        mondayHours,
+        (barChart) => {
+          const [barAt2, barAt4, barAt20] = barChart!.bars;
 
-      await selectDayOption(user, dayDropdown, "monday");
-      expect(getSelectedDayName(dayDropdown)).toBe("monday");
+          expect(barAt20!.axisPosition - barAt4!.axisPosition).toBeGreaterThan(
+            (barAt4!.axisPosition - barAt2!.axisPosition) * 3,
+          );
+        },
+      );
 
-      await waitFor(() => {
-        const barChart = expectBarChartMatchesHours(hourlyCommitsSection, mondayHours);
-        const [barAt2, barAt4, barAt20] = barChart!.bars;
-
-        expect(barAt20!.axisPosition - barAt4!.axisPosition).toBeGreaterThan(
-          (barAt4!.axisPosition - barAt2!.axisPosition) * 3,
-        );
-      });
-
-      await selectDayOption(user, dayDropdown, "friday");
-      expect(getSelectedDayName(dayDropdown)).toBe("friday");
-
-      await waitFor(() => {
-        expectBarChartMatchesHours(hourlyCommitsSection, fridayHours);
-      });
+      await selectDayAndExpectBarChart(
+        user,
+        hourlyCommitsSection,
+        dayDropdown,
+        "friday",
+        fridayHours,
+      );
     });
 
     it("handles selecting a day with no commits when other days have commits", async () => {
@@ -1208,43 +697,39 @@ describe("Dashboard page", () => {
         }),
       });
 
-      mockRepositoryApi({ commitFrequency });
-      const { user } = await openRepositoryDashboard();
+      const { user } = await openDashboardWith({ commitFrequency });
 
       const hourlyCommitsSection = await screen.findByRole("region", { name: /hourly commits/i });
       const dayDropdown = within(hourlyCommitsSection).getByRole("combobox", { name: /day/i });
 
-      await selectDayOption(user, dayDropdown, "sunday");
-      expect(getSelectedDayName(dayDropdown)).toBe("sunday");
+      await selectDayAndExpectBarChart(
+        user,
+        hourlyCommitsSection,
+        dayDropdown,
+        "sunday",
+        sundayHours,
+      );
       expect(dayDropdown).toBeVisible();
 
-      await waitFor(() => {
-        expectBarChartMatchesHours(hourlyCommitsSection, sundayHours);
-      });
-
-      await selectDayOption(user, dayDropdown, "monday");
-      expect(getSelectedDayName(dayDropdown)).toBe("monday");
-
-      await waitFor(() => {
-        expectBarChartMatchesHours(hourlyCommitsSection, mondayHours);
-      });
+      await selectDayAndExpectBarChart(
+        user,
+        hourlyCommitsSection,
+        dayDropdown,
+        "monday",
+        mondayHours,
+      );
     });
 
     it("displays an empty state without a bar chart when the repository has no commits", async () => {
-      const commitFrequency = createRepositoryCommitFrequency({
-        totalCommits: 0,
-        days: createCommitFrequencyDays(),
+      await openDashboardWith({
+        commitFrequency: createRepositoryCommitFrequency({
+          totalCommits: 0,
+          days: createCommitFrequencyDays(),
+        }),
       });
 
-      mockRepositoryApi({ commitFrequency });
-      await openRepositoryDashboard();
+      const hourlyCommitsSection = await findTitledSection(/hourly commits/i);
 
-      const hourlyCommitsSection = await screen.findByRole("region", { name: /hourly commits/i });
-
-      expect(hourlyCommitsSection).toBeVisible();
-      expect(
-        within(hourlyCommitsSection).getByRole("heading", { name: /hourly commits/i }),
-      ).toBeVisible();
       expect(within(hourlyCommitsSection).getByText(/no (?:hourly )?commits?/i)).toBeVisible();
       expect(getBarChart(hourlyCommitsSection)).toBeNull();
     });

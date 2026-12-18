@@ -1,7 +1,6 @@
 import type { components } from "../../src/types/api";
 
 export type RepositoryLanguages = components["schemas"]["RepositoryLanguages"];
-export type RepositoryLanguage = RepositoryLanguages["languages"][number];
 
 export const repositoryLanguagesFixture = {
   totalBytes: 10000,

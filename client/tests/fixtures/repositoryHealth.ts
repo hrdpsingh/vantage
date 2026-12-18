@@ -25,7 +25,7 @@ export const repositoryHealthFixture = {
   },
 } satisfies RepositoryHealth;
 
-export interface RepositoryHealthOverrides extends Partial<Omit<RepositoryHealth, "files">> {
+interface RepositoryHealthOverrides extends Partial<Omit<RepositoryHealth, "files">> {
   files?: Partial<RepositoryHealth["files"]>;
 }
 

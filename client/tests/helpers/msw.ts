@@ -18,7 +18,7 @@ import { type RepositoryOverview, repositoryOverviewFixture } from "../fixtures/
 
 export const server = setupServer();
 
-interface MockRepositoryApiOptions {
+export interface MockRepositoryApiOptions {
   owner?: string;
   repository?: string;
   overview?: RepositoryOverview;
@@ -39,22 +39,16 @@ export function mockRepositoryApi({
   contributors = repositoryContributorsFixture,
   onOverviewRequest,
 }: MockRepositoryApiOptions = {}) {
+  const basePath = `*/${owner}/${repository}`;
+
   server.use(
-    http.get(`*/${owner}/${repository}/overview`, () => {
+    http.get(`${basePath}/overview`, () => {
       onOverviewRequest?.();
       return HttpResponse.json(overview);
     }),
-    http.get(`*/${owner}/${repository}/languages`, () => {
-      return HttpResponse.json(languages);
-    }),
-    http.get(`*/${owner}/${repository}/commits/frequency`, () => {
-      return HttpResponse.json(commitFrequency);
-    }),
-    http.get(`*/${owner}/${repository}/health`, () => {
-      return HttpResponse.json(health);
-    }),
-    http.get(`*/${owner}/${repository}/contributors`, () => {
-      return HttpResponse.json(contributors);
-    }),
+    http.get(`${basePath}/languages`, () => HttpResponse.json(languages)),
+    http.get(`${basePath}/commits/frequency`, () => HttpResponse.json(commitFrequency)),
+    http.get(`${basePath}/health`, () => HttpResponse.json(health)),
+    http.get(`${basePath}/contributors`, () => HttpResponse.json(contributors)),
   );
 }

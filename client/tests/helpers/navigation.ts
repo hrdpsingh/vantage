@@ -5,6 +5,19 @@ import { expect } from "vitest";
 import { repositoryOverviewFixture } from "../fixtures/repositoryOverview";
 import { renderApp } from "./renderApp";
 
+export function getDashboardPath(
+  owner = repositoryOverviewFixture.owner,
+  repository = repositoryOverviewFixture.name,
+): string {
+  return `/dashboard/${owner}/${repository}`;
+}
+
+export async function waitForPathname(getPathname: () => string, expectedPathname: string) {
+  await waitFor(() => {
+    expect(getPathname()).toBe(expectedPathname);
+  });
+}
+
 export async function submitRepositoryForm(
   user: UserEvent,
   owner = repositoryOverviewFixture.owner,
@@ -19,13 +32,10 @@ export async function openRepositoryDashboard(
   owner = repositoryOverviewFixture.owner,
   repository = repositoryOverviewFixture.name,
 ) {
-  const result = renderApp(["/"]);
+  const result = renderApp();
 
   await submitRepositoryForm(result.user, owner, repository);
-
-  await waitFor(() => {
-    expect(result.getPathname()).toBe(`/dashboard/${owner}/${repository}`);
-  });
+  await waitForPathname(result.getPathname, getDashboardPath(owner, repository));
 
   return result;
 }
