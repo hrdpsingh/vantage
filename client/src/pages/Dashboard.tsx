@@ -32,8 +32,12 @@ export default function Dashboard() {
             {contributors && <RepositoryContributors contributors={contributors} />}
           </div>
         )}
-        {languages && <RepositoryLanguages languages={languages} />}
-        {commitFrequency && <RepositoryHourlyCommits commitFrequency={commitFrequency} />}
+        {(languages || commitFrequency) && (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {languages && <RepositoryLanguages languages={languages} />}
+            {commitFrequency && <RepositoryHourlyCommits commitFrequency={commitFrequency} />}
+          </div>
+        )}
       </div>
     </main>
   );
