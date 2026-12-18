@@ -1,11 +1,11 @@
 import { screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import type { UserEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
-import { repositoryHealthFixture } from "../fixtures/repositoryHealth";
 import { repositoryOverviewFixture } from "../fixtures/repositoryOverview";
-import { server } from "../helpers/msw";
+import { expectElementBefore } from "../helpers/dom";
+import { mockRepositoryApi } from "../helpers/msw";
+import { openRepositoryDashboard } from "../helpers/navigation";
 import { renderApp } from "../helpers/renderApp";
 
 function getSiteHeader() {
@@ -33,9 +33,22 @@ function expectSiteHeaderAbove(content: HTMLElement) {
   const { header, homeLink } = expectSiteHeader();
 
   expect(header).not.toContainElement(content);
-  expect(header.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expectElementBefore(header, content);
 
   return { header, homeLink };
+}
+
+async function expectNavigationHome(
+  user: UserEvent,
+  homeLink: HTMLElement,
+  getPathname: () => string,
+) {
+  await user.click(homeLink);
+
+  await waitFor(() => {
+    expect(getPathname()).toBe("/");
+  });
+  expect(screen.getByRole("textbox", { name: /owner/i })).toBeVisible();
 }
 
 describe("Site header", () => {
@@ -48,26 +61,9 @@ describe("Site header", () => {
   });
 
   it("displays the site header above the dashboard content and navigates home when clicked", async () => {
-    const user = userEvent.setup();
+    mockRepositoryApi();
 
-    server.use(
-      http.get("*/octocat/hello-world/overview", () => {
-        return HttpResponse.json(repositoryOverviewFixture);
-      }),
-      http.get("*/octocat/hello-world/health", () => {
-        return HttpResponse.json(repositoryHealthFixture);
-      }),
-    );
-
-    const { getPathname } = renderApp(["/"]);
-
-    await user.type(screen.getByRole("textbox", { name: /owner/i }), "octocat");
-    await user.type(screen.getByRole("textbox", { name: /repository/i }), "hello-world");
-    await user.click(screen.getByRole("button", { name: /submit/i }));
-
-    await waitFor(() => {
-      expect(getPathname()).toBe("/dashboard/octocat/hello-world");
-    });
+    const { getPathname, user } = await openRepositoryDashboard();
 
     const dashboardHeading = await screen.findByRole("heading", {
       name: repositoryOverviewFixture.fullName,
@@ -75,25 +71,14 @@ describe("Site header", () => {
 
     const { homeLink } = expectSiteHeaderAbove(dashboardHeading);
 
-    await user.click(homeLink);
-
-    await waitFor(() => {
-      expect(getPathname()).toBe("/");
-    });
-    expect(screen.getByRole("textbox", { name: /owner/i })).toBeVisible();
+    await expectNavigationHome(user, homeLink, getPathname);
   });
 
   it("displays the site header with a link to home on an unmatched route", async () => {
-    const user = userEvent.setup();
-    const { getPathname } = renderApp(["/unknown-page"]);
+    const { getPathname, user } = renderApp(["/unknown-page"]);
 
     const { homeLink } = expectSiteHeader();
 
-    await user.click(homeLink);
-
-    await waitFor(() => {
-      expect(getPathname()).toBe("/");
-    });
-    expect(screen.getByRole("textbox", { name: /owner/i })).toBeVisible();
+    await expectNavigationHome(user, homeLink, getPathname);
   });
 });

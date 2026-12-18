@@ -1,8 +1,8 @@
 import type { components } from "../../src/types/api";
 
-type RepositoryOverview = components["schemas"]["RepositoryOverview"];
+export type RepositoryOverview = components["schemas"]["RepositoryOverview"];
 
-export const repositoryOverviewFixture: RepositoryOverview = {
+export const repositoryOverviewFixture = {
   name: "hello-world",
   fullName: "octocat/hello-world",
   owner: "octocat",
@@ -23,4 +23,13 @@ export const repositoryOverviewFixture: RepositoryOverview = {
   createdAt: "2011-01-26T19:01:12Z",
   updatedAt: "2026-01-01T00:00:00Z",
   pushedAt: "2026-01-01T00:00:00Z",
-};
+} satisfies RepositoryOverview;
+
+export function createRepositoryOverview(
+  overrides: Partial<RepositoryOverview> = {},
+): RepositoryOverview {
+  return {
+    ...repositoryOverviewFixture,
+    ...overrides,
+  };
+}

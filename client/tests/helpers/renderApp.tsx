@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { MemoryRouter, useLocation } from "react-router";
 
@@ -20,20 +21,21 @@ function LocationTracker({ onChange }: LocationTrackerProps) {
 
 export function renderApp(initialEntries: string[] = ["/"]) {
   let pathname = initialEntries[0] ?? "/";
+  const user = userEvent.setup();
+  const handleLocationChange = (nextPathname: string) => {
+    pathname = nextPathname;
+  };
 
   const result = render(
     <MemoryRouter initialEntries={initialEntries}>
-      <LocationTracker
-        onChange={(nextPathname) => {
-          pathname = nextPathname;
-        }}
-      />
+      <LocationTracker onChange={handleLocationChange} />
       <App />
     </MemoryRouter>,
   );
 
   return {
     ...result,
+    user,
     getPathname: () => pathname,
   };
 }

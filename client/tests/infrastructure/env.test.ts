@@ -3,7 +3,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { build, createServer } from "vite";
+import { build, createServer, type InlineConfig } from "vite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const clientRoot = path.resolve(import.meta.dirname, "../..");
@@ -11,13 +11,19 @@ const viteConfigPath = path.resolve(clientRoot, "vite.config.ts");
 const MISSING_API_URL_ERROR =
   /VITE_API_URL.*(not configured|not set|unset|missing|required|must be)|(not configured|not set|unset|missing|required|must be).*VITE_API_URL/i;
 
-async function runDev(envDir: string): Promise<void> {
-  const server = await createServer({
+function createBaseViteConfig(envDir: string): InlineConfig {
+  return {
     configFile: viteConfigPath,
     root: clientRoot,
     envDir,
-    mode: "development",
     logLevel: "silent",
+  };
+}
+
+async function runDev(envDir: string): Promise<void> {
+  const server = await createServer({
+    ...createBaseViteConfig(envDir),
+    mode: "development",
     server: {
       port: 0,
     },
@@ -32,15 +38,16 @@ async function runDev(envDir: string): Promise<void> {
 
 async function runBuild(envDir: string): Promise<void> {
   await build({
-    configFile: viteConfigPath,
-    root: clientRoot,
-    envDir,
+    ...createBaseViteConfig(envDir),
     mode: "production",
-    logLevel: "silent",
     build: {
       write: false,
     },
   });
+}
+
+async function writeEnvFile(envDir: string, content: string): Promise<void> {
+  await writeFile(path.join(envDir, ".env"), content);
 }
 
 describe("VITE_API_URL configuration", () => {
@@ -63,35 +70,24 @@ describe("VITE_API_URL configuration", () => {
     await rm(tempEnvDir, { recursive: true, force: true });
   });
 
-  it("fails dev startup and states the reason when .env is missing", async () => {
-    await expect(runDev(tempEnvDir)).rejects.toThrow(MISSING_API_URL_ERROR);
-  });
+  describe.each([
+    { label: "dev startup", run: runDev },
+    { label: "build", run: runBuild },
+  ])("$label", ({ label, run }) => {
+    it(`fails ${label} and states the reason when .env is missing`, async () => {
+      await expect(run(tempEnvDir)).rejects.toThrow(MISSING_API_URL_ERROR);
+    });
 
-  it("fails dev startup and states the reason when VITE_API_URL is blank in .env", async () => {
-    await writeFile(path.join(tempEnvDir, ".env"), "VITE_API_URL=   \n");
+    it(`fails ${label} and states the reason when VITE_API_URL is blank in .env`, async () => {
+      await writeEnvFile(tempEnvDir, "VITE_API_URL=   \n");
 
-    await expect(runDev(tempEnvDir)).rejects.toThrow(MISSING_API_URL_ERROR);
-  });
+      await expect(run(tempEnvDir)).rejects.toThrow(MISSING_API_URL_ERROR);
+    });
 
-  it("allows dev startup when VITE_API_URL is configured in .env", async () => {
-    await writeFile(path.join(tempEnvDir, ".env"), "VITE_API_URL=http://localhost:3000\n");
+    it(`allows ${label} when VITE_API_URL is configured in .env`, async () => {
+      await writeEnvFile(tempEnvDir, "VITE_API_URL=http://localhost:3000\n");
 
-    await expect(runDev(tempEnvDir)).resolves.toBeUndefined();
-  });
-
-  it("fails build and states the reason when .env is missing", async () => {
-    await expect(runBuild(tempEnvDir)).rejects.toThrow(MISSING_API_URL_ERROR);
-  });
-
-  it("fails build and states the reason when VITE_API_URL is blank in .env", async () => {
-    await writeFile(path.join(tempEnvDir, ".env"), "VITE_API_URL=   \n");
-
-    await expect(runBuild(tempEnvDir)).rejects.toThrow(MISSING_API_URL_ERROR);
-  });
-
-  it("allows build when VITE_API_URL is configured in .env", async () => {
-    await writeFile(path.join(tempEnvDir, ".env"), "VITE_API_URL=http://localhost:3000\n");
-
-    await expect(runBuild(tempEnvDir)).resolves.toBeUndefined();
+      await expect(run(tempEnvDir)).resolves.toBeUndefined();
+    });
   });
 });
