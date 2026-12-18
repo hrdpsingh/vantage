@@ -39,13 +39,13 @@ A website that generates informative dashboards for public repositories using th
 
 ## Commands
 
-- `format:check` is for CI only
-- Explain each command you run except the following:
-    - `npm --prefix <client|server> run format`
-    - `npm --prefix <client|server> run lint`
-    - `npm --prefix <client|server> run typecheck`
-    - `npm --prefix <client|server> run test`
-    - `npm --prefix <client|server> run build`
+- `npm --prefix <client|server> run format`
+- `npm --prefix <client|server> run lint`
+- `npm --prefix <client|server> run typecheck`
+- `npm --prefix <client|server> run test`
+- `npm --prefix <client|server> run build`
+
+**Note:** `npm run format:check` is for CI only
 
 ## Tasks
 
@@ -62,12 +62,10 @@ A website that generates informative dashboards for public repositories using th
 
 ### Refactor
 
-Apply following principles:
-
-- DRY
-- KISS
-- YAGNI
-- SRP
+- Reduce redundancy
+- Reduce coupling
+- Simplify logic
+- Break up large files
 
 ### Design
 
