@@ -72,7 +72,7 @@ Apply following principles:
 - Modify appearance
 - Follow Material Design 3
 - Aim for a simple and functional look
-- Create light and dark theme
+- Create light and dark themes
 - Define themes inside `index.css`
 
 ### Git
@@ -95,6 +95,7 @@ Apply following principles:
 - React
 - React Router
 - Tailwind
+- Recharts
 - Vitest
 - React Testing Library
 - Mock Service Worker
@@ -105,6 +106,7 @@ Apply following principles:
 - Express.js
 - Octokit
 - Zod
+- Morgan
 - Vitest
 - Supertest
 - Mock Service Worker
