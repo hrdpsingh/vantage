@@ -52,7 +52,8 @@ A website that generates informative dashboards for public repositories using th
 ### Red
 
 - Write failing tests
-- Tests must dictate behaviour
+- Tests should dictate correct behaviour
+- Do not make assumptions about the implementation
 
 ### Green
 
