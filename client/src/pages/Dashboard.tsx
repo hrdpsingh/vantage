@@ -11,7 +11,7 @@ export default function Dashboard() {
   const health = useRepositoryHealth(owner, repository);
 
   return (
-    <main className="min-h-dvh bg-surface px-4 py-8 text-on-surface sm:px-6 lg:px-8">
+    <main className="flex-1 bg-surface px-4 py-8 text-on-surface sm:px-6 lg:px-8">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
         {overview && <RepositoryOverview overview={overview} />}
         {health && <RepositoryHealth health={health} />}
