@@ -1,7 +1,6 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { repositoryOverviewFixture } from "../fixtures/repositoryOverview";
 import { mockRepositoryApi } from "../helpers/msw";
 import { getDashboardPath, submitRepositoryForm, waitForPathname } from "../helpers/navigation";
 import { renderApp } from "../helpers/renderApp";
@@ -22,11 +21,7 @@ describe("Home page", () => {
 
     const { getPathname, user } = renderApp();
 
-    await submitRepositoryForm(
-      user,
-      repositoryOverviewFixture.owner,
-      repositoryOverviewFixture.name,
-    );
+    await submitRepositoryForm(user);
 
     await waitForPathname(getPathname, getDashboardPath());
     expect(onValidateRepository).toHaveBeenCalled();

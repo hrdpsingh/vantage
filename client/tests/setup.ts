@@ -4,66 +4,7 @@ import { afterAll, afterEach, beforeAll, vi } from "vitest";
 
 import { createMatchMedia } from "./helpers/matchMedia";
 import { server } from "./helpers/msw";
-
-const DEFAULT_OBSERVER_WIDTH = 400;
-const DEFAULT_OBSERVER_HEIGHT = 300;
-
-function createDefaultResizeObserver(): typeof ResizeObserver {
-  return class DefaultResizeObserver implements ResizeObserver {
-    private readonly callback: ResizeObserverCallback;
-    private readonly observedTargets = new Set<Element>();
-
-    constructor(callback: ResizeObserverCallback) {
-      this.callback = callback;
-    }
-
-    observe(target: Element) {
-      this.observedTargets.add(target);
-
-      queueMicrotask(() => {
-        if (!this.observedTargets.has(target)) {
-          return;
-        }
-
-        const rect = {
-          x: 0,
-          y: 0,
-          width: DEFAULT_OBSERVER_WIDTH,
-          height: DEFAULT_OBSERVER_HEIGHT,
-          top: 0,
-          right: DEFAULT_OBSERVER_WIDTH,
-          bottom: DEFAULT_OBSERVER_HEIGHT,
-          left: 0,
-          toJSON: () => ({}),
-        } as DOMRectReadOnly;
-        const boxSize = [
-          { blockSize: DEFAULT_OBSERVER_HEIGHT, inlineSize: DEFAULT_OBSERVER_WIDTH },
-        ];
-
-        this.callback(
-          [
-            {
-              target,
-              contentRect: rect,
-              borderBoxSize: boxSize,
-              contentBoxSize: boxSize,
-              devicePixelContentBoxSize: boxSize,
-            },
-          ],
-          this,
-        );
-      });
-    }
-
-    unobserve(target: Element) {
-      this.observedTargets.delete(target);
-    }
-
-    disconnect() {
-      this.observedTargets.clear();
-    }
-  };
-}
+import { createResizeObserver } from "./helpers/resizeObserver";
 
 function defineWindowFallback<K extends "matchMedia" | "ResizeObserver">(
   property: K,
@@ -81,7 +22,7 @@ function defineWindowFallback<K extends "matchMedia" | "ResizeObserver">(
 beforeAll(() => {
   server.listen();
   defineWindowFallback("matchMedia", createMatchMedia);
-  defineWindowFallback("ResizeObserver", createDefaultResizeObserver);
+  defineWindowFallback("ResizeObserver", createResizeObserver);
 });
 
 afterEach(() => {

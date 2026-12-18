@@ -3,28 +3,23 @@ import type { UserEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { repositoryOverviewFixture } from "../fixtures/repositoryOverview";
-import { expectElementBefore } from "../helpers/dom";
+import { openDashboard } from "../helpers/dashboard";
+import { expectElementBefore, expectVisibleLink } from "../helpers/dom";
 import { createMatchMedia } from "../helpers/matchMedia";
 import { mockRepositoryApi } from "../helpers/msw";
-import {
-  getDashboardPath,
-  openRepositoryDashboard,
-  submitRepositoryForm,
-  waitForPathname,
-} from "../helpers/navigation";
+import { getDashboardPath, submitRepositoryForm, waitForPathname } from "../helpers/navigation";
 import { renderApp } from "../helpers/renderApp";
 
 type Theme = "light" | "dark";
 type PreferredColorScheme = Theme | "no-preference";
 
 function mockPreferredColorScheme(scheme: PreferredColorScheme) {
+  const schemePattern =
+    scheme === "no-preference" ? null : new RegExp(`\\(prefers-color-scheme:\\s*${scheme}\\)`, "i");
+
   vi.stubGlobal(
     "matchMedia",
-    createMatchMedia(
-      (query) =>
-        (scheme === "dark" && /\(prefers-color-scheme:\s*dark\)/i.test(query)) ||
-        (scheme === "light" && /\(prefers-color-scheme:\s*light\)/i.test(query)),
-    ),
+    createMatchMedia((query) => schemePattern?.test(query) ?? false),
   );
 }
 
@@ -66,8 +61,7 @@ function expectSiteHeader() {
   expect(header).toBeVisible();
 
   const homeLink = within(header).getByRole("link", { name: /vantage/i });
-  expect(homeLink).toBeVisible();
-  expect(homeLink).toHaveAttribute("href", "/");
+  expectVisibleLink(homeLink, "/");
 
   return { header, homeLink };
 }
@@ -102,9 +96,7 @@ describe("Site header", () => {
   });
 
   it("displays the site header above the dashboard content and navigates home when clicked", async () => {
-    mockRepositoryApi();
-
-    const { getPathname, user } = await openRepositoryDashboard();
+    const { getPathname, user } = await openDashboard();
 
     const dashboardHeading = await screen.findByRole("heading", {
       name: repositoryOverviewFixture.fullName,
@@ -123,26 +115,32 @@ describe("Site header", () => {
     await expectNavigationHome(user, homeLink, getPathname);
   });
 
-  it("displays a button to toggle theme in the site header on the home page", () => {
-    renderApp();
-
-    expectThemeToggleButton(getSiteHeader());
-  });
-
-  it("displays a button to toggle theme in the site header on the dashboard page", async () => {
-    mockRepositoryApi();
-
-    await openRepositoryDashboard();
-
-    await screen.findByRole("heading", {
-      name: repositoryOverviewFixture.fullName,
-    });
-
-    expectThemeToggleButton(getSiteHeader());
-  });
-
-  it("displays a button to toggle theme in the site header on an unmatched route", () => {
-    renderApp(["/unknown-page"]);
+  it.each<{ label: string; renderPage: () => Promise<void> }>([
+    {
+      label: "the home page",
+      renderPage: () => {
+        renderApp();
+        return Promise.resolve();
+      },
+    },
+    {
+      label: "the dashboard page",
+      renderPage: async () => {
+        await openDashboard();
+        await screen.findByRole("heading", {
+          name: repositoryOverviewFixture.fullName,
+        });
+      },
+    },
+    {
+      label: "an unmatched route",
+      renderPage: () => {
+        renderApp(["/unknown-page"]);
+        return Promise.resolve();
+      },
+    },
+  ])("displays a button to toggle theme in the site header on $label", async ({ renderPage }) => {
+    await renderPage();
 
     expectThemeToggleButton(getSiteHeader());
   });
