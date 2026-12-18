@@ -65,7 +65,8 @@ Apply following principles:
 
 - DRY
 - KISS
-- SOLID
+- YAGNI
+- SRP
 
 ### Design
 
