@@ -2,11 +2,13 @@ import { useParams } from "react-router";
 
 import RepositoryContributors from "../components/RepositoryContributors";
 import RepositoryHealth from "../components/RepositoryHealth";
+import RepositoryLanguages from "../components/RepositoryLanguages";
 import RepositoryOverview from "../components/RepositoryOverview";
 import { useRepositoryResource } from "../hooks/useRepositoryResource";
 import {
   fetchRepositoryContributors,
   fetchRepositoryHealth,
+  fetchRepositoryLanguages,
   fetchRepositoryOverview,
 } from "../utilities/repositoryApi";
 
@@ -15,6 +17,7 @@ export default function Dashboard() {
   const overview = useRepositoryResource(owner, repository, fetchRepositoryOverview);
   const health = useRepositoryResource(owner, repository, fetchRepositoryHealth);
   const contributors = useRepositoryResource(owner, repository, fetchRepositoryContributors);
+  const languages = useRepositoryResource(owner, repository, fetchRepositoryLanguages);
 
   return (
     <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8">
@@ -26,6 +29,7 @@ export default function Dashboard() {
             {contributors && <RepositoryContributors contributors={contributors} />}
           </div>
         )}
+        {languages && <RepositoryLanguages languages={languages} />}
       </div>
     </main>
   );

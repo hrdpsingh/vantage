@@ -3,6 +3,7 @@ import type { components } from "../types/api";
 export type RepositoryOverview = components["schemas"]["RepositoryOverview"];
 export type RepositoryHealth = components["schemas"]["RepositoryHealth"];
 export type RepositoryContributors = components["schemas"]["RepositoryContributors"];
+export type RepositoryLanguages = components["schemas"]["RepositoryLanguages"];
 
 function getApiBaseUrl(): string {
   const apiUrl: unknown = import.meta.env.VITE_API_URL;
@@ -62,4 +63,11 @@ export async function fetchRepositoryContributors(
   repository: string,
 ): Promise<RepositoryContributors | null> {
   return fetchRepositoryResource<RepositoryContributors>(owner, repository, "contributors");
+}
+
+export async function fetchRepositoryLanguages(
+  owner: string,
+  repository: string,
+): Promise<RepositoryLanguages | null> {
+  return fetchRepositoryResource<RepositoryLanguages>(owner, repository, "languages");
 }
