@@ -8,6 +8,7 @@ A website that generates informative dashboards for public repositories using th
 ./.github
 ./.github/workflows
 ./client
+./client/api
 ./client/public
 ./client/src
 ./client/src/assets
@@ -45,7 +46,7 @@ A website that generates informative dashboards for public repositories using th
 - `npm --prefix <client|server> run test`
 - `npm --prefix <client|server> run build`
 
-**Note:** `npm run format:check` is for CI only
+**Note:** `format:check` is for CI only
 
 ## Tasks
 
@@ -62,6 +63,7 @@ A website that generates informative dashboards for public repositories using th
 
 ### Refactor
 
+- Favor deletion over addition
 - Reduce redundancy
 - Reduce coupling
 - Simplify logic
