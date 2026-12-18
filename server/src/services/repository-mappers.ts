@@ -3,6 +3,7 @@ import {
   DAYS_OF_WEEK,
   type DailyCommitFrequency,
   HOURS_PER_DAY,
+  type LanguageUsage,
   type RepositoryCommitActivity,
   type RepositoryCommitFrequency,
   type RepositoryContributor,
@@ -14,10 +15,11 @@ import {
   type RepositoryOverview,
   type WeeklyCommitActivity,
 } from "../models/repository.ts";
-import { calculatePercentage } from "../utilities/percentage.ts";
+import { calculatePercentage, PERCENTAGE_SCALE } from "../utilities/percentage.ts";
 import { unixSecondsToIsoString } from "../utilities/time.ts";
 
 const MAX_TOP_CONTRIBUTORS = 10;
+const OTHER_LANGUAGE_NAME = "Other";
 
 type GitHubRepository = GitHubReposEndpointData<"get">;
 type GitHubRepositoryLanguages = GitHubReposEndpointData<"listLanguages">;
@@ -55,15 +57,32 @@ export function mapRepositoryOverview(data: GitHubRepository): RepositoryOvervie
   };
 }
 
+function createLanguageUsage(name: string, bytes: number, totalBytes: number): LanguageUsage {
+  return {
+    name,
+    bytes,
+    percentage: calculatePercentage(bytes, totalBytes),
+  };
+}
+
 export function mapRepositoryLanguages(data: GitHubRepositoryLanguages): RepositoryLanguages {
   const entries = Object.entries(data).toSorted(([, a], [, b]) => b - a);
   const totalBytes = entries.reduce((sum, [, bytes]) => sum + bytes, 0);
 
-  const languages = entries.map(([name, bytes]) => ({
-    name,
-    bytes,
-    percentage: calculatePercentage(bytes, totalBytes),
-  }));
+  const languages: LanguageUsage[] = [];
+  let otherBytes = 0;
+
+  for (const [name, bytes] of entries) {
+    if (bytes * PERCENTAGE_SCALE < totalBytes) {
+      otherBytes += bytes;
+    } else {
+      languages.push(createLanguageUsage(name, bytes, totalBytes));
+    }
+  }
+
+  if (otherBytes > 0) {
+    languages.push(createLanguageUsage(OTHER_LANGUAGE_NAME, otherBytes, totalBytes));
+  }
 
   return {
     totalBytes,
