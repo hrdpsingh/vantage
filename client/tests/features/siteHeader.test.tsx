@@ -1,12 +1,52 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { repositoryOverviewFixture } from "../fixtures/repositoryOverview";
 import { expectElementBefore } from "../helpers/dom";
 import { mockRepositoryApi } from "../helpers/msw";
-import { openRepositoryDashboard } from "../helpers/navigation";
+import { openRepositoryDashboard, submitRepositoryForm } from "../helpers/navigation";
 import { renderApp } from "../helpers/renderApp";
+
+type Theme = "light" | "dark";
+type PreferredColorScheme = Theme | "no-preference";
+
+function mockPreferredColorScheme(scheme: PreferredColorScheme) {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn().mockImplementation((query: string) => ({
+      matches:
+        (scheme === "dark" && /\(prefers-color-scheme:\s*dark\)/i.test(query)) ||
+        (scheme === "light" && /\(prefers-color-scheme:\s*light\)/i.test(query)),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+}
+
+function expectActiveTheme(theme: Theme) {
+  expect(document.documentElement).toHaveAttribute("data-theme", theme);
+}
+
+function simulateReload(
+  unmount: () => void,
+  options: { clearStorage?: boolean; initialEntries?: string[] } = {},
+) {
+  unmount();
+
+  if (options.clearStorage) {
+    window.localStorage.clear();
+  }
+
+  document.documentElement.removeAttribute("data-theme");
+
+  return renderApp(options.initialEntries);
+}
 
 function getSiteHeader() {
   const topLevelBanners = screen
@@ -111,5 +151,104 @@ describe("Site header", () => {
     renderApp(["/unknown-page"]);
 
     expectThemeToggleButton(getSiteHeader());
+  });
+
+  it("defaults to the light theme when no color scheme preference is set and toggles between light and dark", async () => {
+    mockPreferredColorScheme("no-preference");
+
+    const { user } = renderApp(["/"]);
+
+    expectActiveTheme("light");
+
+    const themeToggleButton = expectThemeToggleButton(getSiteHeader());
+
+    await user.click(themeToggleButton);
+    expectActiveTheme("dark");
+
+    await user.click(themeToggleButton);
+    expectActiveTheme("light");
+  });
+
+  it("uses the dark theme when the system prefers dark color scheme and toggles between dark and light", async () => {
+    mockPreferredColorScheme("dark");
+
+    const { user } = renderApp(["/"]);
+
+    expectActiveTheme("dark");
+
+    const themeToggleButton = expectThemeToggleButton(getSiteHeader());
+
+    await user.click(themeToggleButton);
+    expectActiveTheme("light");
+
+    await user.click(themeToggleButton);
+    expectActiveTheme("dark");
+  });
+
+  it("retains the toggled theme across page navigation and allows toggling on the dashboard page", async () => {
+    mockPreferredColorScheme("light");
+    mockRepositoryApi();
+
+    const { getPathname, user } = renderApp(["/"]);
+
+    expectActiveTheme("light");
+
+    await user.click(expectThemeToggleButton(getSiteHeader()));
+    expectActiveTheme("dark");
+
+    await submitRepositoryForm(user);
+
+    await waitFor(() => {
+      expect(getPathname()).toBe(
+        `/dashboard/${repositoryOverviewFixture.owner}/${repositoryOverviewFixture.name}`,
+      );
+    });
+    await screen.findByRole("heading", { name: repositoryOverviewFixture.fullName });
+
+    expectActiveTheme("dark");
+
+    await user.click(expectThemeToggleButton(getSiteHeader()));
+    expectActiveTheme("light");
+
+    const { homeLink } = expectSiteHeader();
+    await expectNavigationHome(user, homeLink, getPathname);
+
+    expectActiveTheme("light");
+  });
+
+  it("persists the toggled dark theme in localStorage across reloads even when the system prefers light", async () => {
+    mockPreferredColorScheme("light");
+
+    const firstRender = renderApp(["/"]);
+
+    expectActiveTheme("light");
+
+    await firstRender.user.click(expectThemeToggleButton(getSiteHeader()));
+    expectActiveTheme("dark");
+    expect(window.localStorage.length).toBeGreaterThan(0);
+
+    const reloaded = simulateReload(firstRender.unmount);
+    expectActiveTheme("dark");
+
+    simulateReload(reloaded.unmount, { clearStorage: true });
+    expectActiveTheme("light");
+  });
+
+  it("persists the toggled light theme in localStorage across reloads even when the system prefers dark", async () => {
+    mockPreferredColorScheme("dark");
+
+    const firstRender = renderApp(["/"]);
+
+    expectActiveTheme("dark");
+
+    await firstRender.user.click(expectThemeToggleButton(getSiteHeader()));
+    expectActiveTheme("light");
+    expect(window.localStorage.length).toBeGreaterThan(0);
+
+    const reloaded = simulateReload(firstRender.unmount);
+    expectActiveTheme("light");
+
+    simulateReload(reloaded.unmount, { clearStorage: true });
+    expectActiveTheme("dark");
   });
 });
