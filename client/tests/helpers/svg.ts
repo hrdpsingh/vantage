@@ -1,4 +1,6 @@
 const SVG_PATH_TOKEN_PATTERN = /[MmLlHhVvAaZz]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g;
+const SVG_ARC_RADII_PATTERN =
+  /[Aa]\s*([0-9]*\.?[0-9]+(?:[eE][+-]?[0-9]+)?)[\s,]+([0-9]*\.?[0-9]+(?:[eE][+-]?[0-9]+)?)/g;
 
 export interface Box {
   x: number;
@@ -20,8 +22,23 @@ export function hasVisibleFill(element: SVGElement, svg: SVGSVGElement): boolean
   return fill !== "none" && fill !== "transparent";
 }
 
-export function parseSvgNumber(value: string | null): number {
-  return value === null ? Number.NaN : Number.parseFloat(value);
+export function hasMultipleArcRadii(d: string): boolean {
+  const radii = new Set<number>();
+
+  for (const match of d.matchAll(SVG_ARC_RADII_PATTERN)) {
+    const rx = Number(match[1]);
+    const ry = Number(match[2]);
+
+    if (rx > 0 && ry > 0) {
+      radii.add(Number(rx.toFixed(2)));
+    }
+  }
+
+  return radii.size >= 2;
+}
+
+export function parseSvgNumber(value: string | null | undefined): number {
+  return value ? Number.parseFloat(value) : Number.NaN;
 }
 
 export function parsePositiveBox(x: number, y: number, width: number, height: number): Box | null {
@@ -46,7 +63,7 @@ export function parseElementBox(element: SVGElement, defaultOrigin = false): Box
 export function parseClosedPathBounds(d: string): Box | null {
   const tokens = d.match(SVG_PATH_TOKEN_PATTERN);
 
-  if (!tokens || tokens.length === 0) {
+  if (!tokens?.length) {
     return null;
   }
 
@@ -59,20 +76,6 @@ export function parseClosedPathBounds(d: string): Box | null {
   let closed = false;
   const xs: number[] = [];
   const ys: number[] = [];
-
-  const resolveCoord = (current: number, value: number, isAbsolute: boolean) =>
-    isAbsolute ? value : current + value;
-
-  const recordPoint = (x: number, y: number) => {
-    xs.push(x);
-    ys.push(y);
-  };
-
-  const readNumber = (): number => {
-    const value = Number(tokens[index]);
-    index += 1;
-    return value;
-  };
 
   while (index < tokens.length) {
     const token = tokens[index]!;
@@ -92,45 +95,43 @@ export function parseClosedPathBounds(d: string): Box | null {
 
     const isAbsolute = command === command.toUpperCase();
     const upperCommand = command.toUpperCase();
+    const nextCoord = (current: number) => {
+      const value = Number(tokens[index++]);
+      return isAbsolute ? value : current + value;
+    };
 
     switch (upperCommand) {
       case "M":
-      case "L": {
-        currentX = resolveCoord(currentX, readNumber(), isAbsolute);
-        currentY = resolveCoord(currentY, readNumber(), isAbsolute);
+      case "L":
+        currentX = nextCoord(currentX);
+        currentY = nextCoord(currentY);
 
         if (upperCommand === "M") {
           startX = currentX;
           startY = currentY;
           command = isAbsolute ? "L" : "l";
         }
-
-        recordPoint(currentX, currentY);
         break;
-      }
-      case "H": {
-        currentX = resolveCoord(currentX, readNumber(), isAbsolute);
-        recordPoint(currentX, currentY);
+      case "H":
+        currentX = nextCoord(currentX);
         break;
-      }
-      case "V": {
-        currentY = resolveCoord(currentY, readNumber(), isAbsolute);
-        recordPoint(currentX, currentY);
+      case "V":
+        currentY = nextCoord(currentY);
         break;
-      }
-      case "A": {
+      case "A":
         index += 5;
-        currentX = resolveCoord(currentX, readNumber(), isAbsolute);
-        currentY = resolveCoord(currentY, readNumber(), isAbsolute);
-        recordPoint(currentX, currentY);
+        currentX = nextCoord(currentX);
+        currentY = nextCoord(currentY);
         break;
-      }
       default:
         return null;
     }
+
+    xs.push(currentX);
+    ys.push(currentY);
   }
 
-  if (!closed || xs.length < 4 || !xs.every(Number.isFinite) || !ys.every(Number.isFinite)) {
+  if (!closed || xs.length < 4 || ![...xs, ...ys].every(Number.isFinite)) {
     return null;
   }
 

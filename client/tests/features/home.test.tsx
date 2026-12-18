@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { mockRepositoryApi } from "../helpers/msw";
-import { getDashboardPath, submitRepositoryForm, waitForPathname } from "../helpers/navigation";
+import { navigateToDashboard } from "../helpers/navigation";
 import { renderApp } from "../helpers/renderApp";
 
 describe("Home page", () => {
@@ -21,9 +21,7 @@ describe("Home page", () => {
 
     const { getPathname, user } = renderApp();
 
-    await submitRepositoryForm(user);
-
-    await waitForPathname(getPathname, getDashboardPath());
+    await navigateToDashboard(user, getPathname);
     expect(onValidateRepository).toHaveBeenCalled();
   });
 });

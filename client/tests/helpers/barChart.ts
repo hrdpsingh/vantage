@@ -1,8 +1,8 @@
 import { expect } from "vitest";
 
-import { isDonutSectorPath } from "./donutChart";
 import {
   type Box,
+  hasMultipleArcRadii,
   hasVisibleFill,
   parseClosedPathBounds,
   parseElementBox,
@@ -24,25 +24,7 @@ export interface BarChartBar {
   magnitude: number;
 }
 
-function isIconSvg(width: number, height: number): boolean {
-  return (
-    Number.isFinite(width) &&
-    Number.isFinite(height) &&
-    width <= ICON_MAX_SIZE &&
-    height <= ICON_MAX_SIZE
-  );
-}
-
-function isBackgroundRect(rect: Box, svgWidth: number, svgHeight: number): boolean {
-  return (
-    Number.isFinite(svgWidth) &&
-    Number.isFinite(svgHeight) &&
-    rect.width >= svgWidth * BACKGROUND_RECT_RATIO &&
-    rect.height >= svgHeight * BACKGROUND_RECT_RATIO
-  );
-}
-
-function getBarRect(element: SVGElement, svg: SVGSVGElement): BarRect | null {
+function getBarBox(element: SVGElement, svg: SVGSVGElement): Box | null {
   if (element.closest("defs, clipPath, mask, pattern") !== null || !hasVisibleFill(element, svg)) {
     return null;
   }
@@ -50,32 +32,20 @@ function getBarRect(element: SVGElement, svg: SVGSVGElement): BarRect | null {
   const tagName = element.tagName.toLowerCase();
 
   if (tagName === "rect") {
-    const box = parseElementBox(element, true);
-    return box ? { element, ...box } : null;
+    return parseElementBox(element, true);
   }
 
-  if (tagName === "path") {
-    const d = element.getAttribute("d") ?? "";
-
-    if (!/[Zz]\s*$/.test(d)) {
-      return null;
-    }
-
-    const attrBox = parseElementBox(element);
-
-    if (attrBox) {
-      return { element, ...attrBox };
-    }
-
-    if (isDonutSectorPath(element as SVGPathElement, svg)) {
-      return null;
-    }
-
-    const bounds = parseClosedPathBounds(d);
-    return bounds ? { element, ...bounds } : null;
+  if (tagName !== "path") {
+    return null;
   }
 
-  return null;
+  const d = element.getAttribute("d") ?? "";
+
+  if (!/[Zz]\s*$/.test(d)) {
+    return null;
+  }
+
+  return parseElementBox(element) ?? (hasMultipleArcRadii(d) ? null : parseClosedPathBounds(d));
 }
 
 function groupAlignedBars(
@@ -113,16 +83,26 @@ export function getBarChart(section: HTMLElement): {
   for (const svg of section.querySelectorAll("svg")) {
     const svgWidth = parseSvgNumber(svg.getAttribute("width"));
     const svgHeight = parseSvgNumber(svg.getAttribute("height"));
+    const hasSvgSize = Number.isFinite(svgWidth) && Number.isFinite(svgHeight);
 
-    if (isIconSvg(svgWidth, svgHeight)) {
+    if (hasSvgSize && svgWidth <= ICON_MAX_SIZE && svgHeight <= ICON_MAX_SIZE) {
       continue;
     }
 
-    const candidates = Array.from(svg.querySelectorAll<SVGElement>("rect, path"))
-      .map((element) => getBarRect(element, svg))
-      .filter(
-        (rect): rect is BarRect => rect !== null && !isBackgroundRect(rect, svgWidth, svgHeight),
-      );
+    const candidates: BarRect[] = [];
+
+    for (const element of svg.querySelectorAll<SVGElement>("rect, path")) {
+      const box = getBarBox(element, svg);
+
+      if (
+        box &&
+        (!hasSvgSize ||
+          box.width < svgWidth * BACKGROUND_RECT_RATIO ||
+          box.height < svgHeight * BACKGROUND_RECT_RATIO)
+      ) {
+        candidates.push({ element, ...box });
+      }
+    }
 
     if (candidates.length === 0) {
       continue;
@@ -165,25 +145,20 @@ export function expectBarChartMatchesValues(section: HTMLElement, values: readon
   expect(barChart!.bars).toHaveLength(nonZeroValues.length);
 
   const maxValue = Math.max(...nonZeroValues);
-  const maxBar = barChart!.bars[nonZeroValues.indexOf(maxValue)]!;
+  const maxMagnitude = barChart!.bars[nonZeroValues.indexOf(maxValue)]!.magnitude;
 
-  expect(maxBar.magnitude).toBeGreaterThan(0);
+  expect(maxMagnitude).toBeGreaterThan(0);
 
-  for (let index = 0; index < nonZeroValues.length; index += 1) {
-    const currentBar = barChart!.bars[index]!;
-    const currentValue = nonZeroValues[index]!;
-
+  barChart!.bars.forEach((bar, index) => {
     if (index > 0) {
-      expect(currentBar.axisPosition).toBeGreaterThan(barChart!.bars[index - 1]!.axisPosition);
+      expect(bar.axisPosition).toBeGreaterThan(barChart!.bars[index - 1]!.axisPosition);
     }
 
-    expect(currentBar.magnitude).toBeGreaterThan(0);
-
-    const expectedRatio = currentValue / maxValue;
-    const actualRatio = currentBar.magnitude / maxBar.magnitude;
-
-    expect(Math.abs(actualRatio - expectedRatio)).toBeLessThan(RATIO_TOLERANCE);
-  }
+    expect(bar.magnitude).toBeGreaterThan(0);
+    expect(Math.abs(bar.magnitude / maxMagnitude - nonZeroValues[index]! / maxValue)).toBeLessThan(
+      RATIO_TOLERANCE,
+    );
+  });
 
   return barChart!;
 }

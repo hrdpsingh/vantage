@@ -3,7 +3,6 @@ import type { UserEvent } from "@testing-library/user-event";
 import { expect } from "vitest";
 
 import { repositoryOverviewFixture } from "../fixtures/repositoryOverview";
-import { renderApp } from "./renderApp";
 
 export function getDashboardPath(
   owner = repositoryOverviewFixture.owner,
@@ -28,14 +27,12 @@ export async function submitRepositoryForm(
   await user.click(screen.getByRole("button", { name: /submit/i }));
 }
 
-export async function openRepositoryDashboard(
+export async function navigateToDashboard(
+  user: UserEvent,
+  getPathname: () => string,
   owner = repositoryOverviewFixture.owner,
   repository = repositoryOverviewFixture.name,
 ) {
-  const result = renderApp();
-
-  await submitRepositoryForm(result.user, owner, repository);
-  await waitForPathname(result.getPathname, getDashboardPath(owner, repository));
-
-  return result;
+  await submitRepositoryForm(user, owner, repository);
+  await waitForPathname(getPathname, getDashboardPath(owner, repository));
 }

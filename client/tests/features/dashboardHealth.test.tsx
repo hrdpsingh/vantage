@@ -6,39 +6,33 @@ import { repositoryOverviewFixture } from "../fixtures/repositoryOverview";
 import { findDashboardSection, findTitledSection, openDashboard } from "../helpers/dashboard";
 import { expectElementBefore, expectVisibleLink, findListItem } from "../helpers/dom";
 
-type HealthCheckLinkExpectation =
-  | { href: string; hasLink?: never }
-  | { href?: never; hasLink: false }
-  | { href?: never; hasLink?: never };
-
-type PresentHealthCheckOptions = HealthCheckLinkExpectation & {
+interface PresentHealthCheckOptions {
+  href?: string | null;
   details?: Array<string | RegExp>;
-};
+}
 
 function expectPresentHealthCheck(
   healthSection: HTMLElement,
   label: RegExp,
-  options: PresentHealthCheckOptions = {},
+  { href, details = [] }: PresentHealthCheckOptions = {},
 ) {
-  const item = findListItem(healthSection, label);
-  const queries = within(item);
+  const queries = within(findListItem(healthSection, label));
 
   expect(queries.getByText(/\bpresent\b/i)).toBeVisible();
 
-  for (const detail of options.details ?? []) {
+  for (const detail of details) {
     expect(queries.getByText(detail)).toBeVisible();
   }
 
-  if (options.hasLink === false) {
+  if (href === null) {
     expect(queries.queryByRole("link")).not.toBeInTheDocument();
-  } else if (options.href !== undefined) {
-    expectVisibleLink(queries.getByRole("link"), options.href);
+  } else if (href !== undefined) {
+    expectVisibleLink(queries.getByRole("link"), href);
   }
 }
 
 function expectMissingHealthCheck(healthSection: HTMLElement, label: RegExp) {
-  const item = findListItem(healthSection, label);
-  const queries = within(item);
+  const queries = within(findListItem(healthSection, label));
 
   expect(queries.getByText(/\bmissing\b/i)).toBeVisible();
   expect(queries.queryByRole("link")).not.toBeInTheDocument();
@@ -74,30 +68,21 @@ describe("Dashboard page - repository health", () => {
     expect(within(healthSection).getByText(/updated/i)).toBeVisible();
     expect(within(healthSection).getByText(/2025/)).toBeVisible();
 
-    expectPresentHealthCheck(healthSection, /description/i);
-    expectPresentHealthCheck(healthSection, /documentation/i, {
-      href: repositoryHealthFixture.documentation,
-    });
-    expectPresentHealthCheck(healthSection, /readme/i, {
-      href: repositoryHealthFixture.files.readme,
-    });
-    expectPresentHealthCheck(healthSection, /contributing/i, {
-      href: repositoryHealthFixture.files.contributing,
-    });
-    expectPresentHealthCheck(healthSection, /issue template/i, {
-      href: repositoryHealthFixture.files.issueTemplate,
-    });
-    expectPresentHealthCheck(healthSection, /pull request template/i, {
-      href: repositoryHealthFixture.files.pullRequestTemplate,
-    });
-    expectPresentHealthCheck(healthSection, /code of conduct/i, {
-      href: repositoryHealthFixture.files.codeOfConduct.url,
-      details: [repositoryHealthFixture.files.codeOfConduct.name],
-    });
-    expectPresentHealthCheck(healthSection, /license/i, {
-      href: licenseUrl,
-      details: [/Apache License 2\.0/, /Apache-2\.0/],
-    });
+    const { files } = repositoryHealthFixture;
+    const expectedChecks: Array<[RegExp, PresentHealthCheckOptions?]> = [
+      [/description/i],
+      [/documentation/i, { href: repositoryHealthFixture.documentation }],
+      [/readme/i, { href: files.readme }],
+      [/contributing/i, { href: files.contributing }],
+      [/issue template/i, { href: files.issueTemplate }],
+      [/pull request template/i, { href: files.pullRequestTemplate }],
+      [/code of conduct/i, { href: files.codeOfConduct.url, details: [files.codeOfConduct.name] }],
+      [/license/i, { href: licenseUrl, details: [/Apache License 2\.0/, /Apache-2\.0/] }],
+    ];
+
+    for (const [label, options] of expectedChecks) {
+      expectPresentHealthCheck(healthSection, label, options);
+    }
   });
 
   it("indicates missing health checks and omits links when optional health fields are null", async () => {
@@ -160,11 +145,11 @@ describe("Dashboard page - repository health", () => {
     const healthSection = await findDashboardSection(/health/i);
 
     expectPresentHealthCheck(healthSection, /code of conduct/i, {
-      hasLink: false,
+      href: null,
       details: ["Other"],
     });
     expectPresentHealthCheck(healthSection, /license/i, {
-      hasLink: false,
+      href: null,
       details: ["Custom License"],
     });
   });

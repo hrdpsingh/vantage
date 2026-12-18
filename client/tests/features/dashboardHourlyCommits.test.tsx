@@ -1,5 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
-import type { UserEvent } from "@testing-library/user-event";
+import { waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -8,92 +7,43 @@ import {
   createCommitFrequencyDays,
   createHourlyCounts,
   createRepositoryCommitFrequency,
+  type RepositoryCommitFrequency,
   repositoryCommitFrequencyFixture,
 } from "../fixtures/repositoryCommitFrequency";
 import { expectBarChartMatchesValues, getBarChart } from "../helpers/barChart";
-import { findDashboardSection, findTitledSection, openDashboard } from "../helpers/dashboard";
+import {
+  findDashboardSection,
+  findDashboardSections,
+  findTitledSection,
+  openDashboard,
+} from "../helpers/dashboard";
+import {
+  getAvailableDayOptions,
+  getSelectedDayName,
+  selectDayOption,
+} from "../helpers/dayDropdown";
 import { expectDisjointElements, expectElementBefore } from "../helpers/dom";
 
-function parseDayName(text: string | null | undefined): CommitFrequencyDayName | null {
-  const normalized = (text ?? "").trim().toLowerCase();
+async function openHourlyCommits(commitFrequency: RepositoryCommitFrequency) {
+  const { user } = await openDashboard({ commitFrequency });
+  const section = await findDashboardSection(/hourly commits/i);
+  const dayDropdown = within(section).getByRole("combobox", { name: /day/i });
 
-  return (
-    COMMIT_FREQUENCY_DAYS.find((day) => new RegExp(`\\b${day}\\b`, "i").test(normalized)) ?? null
-  );
-}
+  async function selectDay(
+    day: CommitFrequencyDayName,
+    hours: readonly number[],
+    assertChart?: (barChart: ReturnType<typeof expectBarChartMatchesValues>) => void,
+  ) {
+    await selectDayOption(user, dayDropdown, day);
+    expect(getSelectedDayName(dayDropdown)).toBe(day);
 
-function parseOptionDayName(option: HTMLElement): CommitFrequencyDayName | null {
-  return parseDayName(option.textContent) ?? parseDayName(option.getAttribute("value"));
-}
-
-function getSelectedDayName(dayDropdown: HTMLElement): CommitFrequencyDayName | null {
-  if (dayDropdown instanceof HTMLSelectElement) {
-    const selectedOption = dayDropdown.selectedOptions[0];
-    return (
-      (selectedOption ? parseOptionDayName(selectedOption) : null) ??
-      parseDayName(dayDropdown.value)
-    );
+    await waitFor(() => {
+      const barChart = expectBarChartMatchesValues(section, hours);
+      assertChart?.(barChart);
+    });
   }
 
-  return parseDayName(dayDropdown.textContent);
-}
-
-async function getAvailableDayOptions(
-  user: UserEvent,
-  dayDropdown: HTMLElement,
-): Promise<CommitFrequencyDayName[]> {
-  if (dayDropdown instanceof HTMLSelectElement) {
-    return within(dayDropdown)
-      .getAllByRole("option")
-      .map(parseOptionDayName)
-      .filter((day): day is CommitFrequencyDayName => day !== null);
-  }
-
-  await user.click(dayDropdown);
-  const options = await screen.findAllByRole("option");
-  const days = options
-    .map((option) => parseDayName(option.textContent))
-    .filter((day): day is CommitFrequencyDayName => day !== null);
-  await user.keyboard("{Escape}");
-
-  return days;
-}
-
-async function selectDayOption(
-  user: UserEvent,
-  dayDropdown: HTMLElement,
-  day: CommitFrequencyDayName,
-) {
-  if (dayDropdown instanceof HTMLSelectElement) {
-    const targetOption = within(dayDropdown)
-      .getAllByRole("option")
-      .find((option) => parseOptionDayName(option) === day);
-
-    expect(targetOption).toBeDefined();
-    await user.selectOptions(dayDropdown, targetOption!);
-    return;
-  }
-
-  await user.click(dayDropdown);
-  const option = await screen.findByRole("option", { name: new RegExp(`\\b${day}\\b`, "i") });
-  await user.click(option);
-}
-
-async function selectDayAndExpectBarChart(
-  user: UserEvent,
-  section: HTMLElement,
-  dayDropdown: HTMLElement,
-  day: CommitFrequencyDayName,
-  hours: readonly number[],
-  assertChart?: (barChart: ReturnType<typeof expectBarChartMatchesValues>) => void,
-) {
-  await selectDayOption(user, dayDropdown, day);
-  expect(getSelectedDayName(dayDropdown)).toBe(day);
-
-  await waitFor(() => {
-    const barChart = expectBarChartMatchesValues(section, hours);
-    assertChart?.(barChart);
-  });
+  return { section, dayDropdown, selectDay };
 }
 
 describe("Dashboard page - hourly commits", () => {
@@ -102,19 +52,16 @@ describe("Dashboard page - hourly commits", () => {
 
     const { user } = await openDashboard({ commitFrequency });
 
-    const overviewSection = await findDashboardSection(/overview/i);
-    const healthSection = await findDashboardSection(/health/i);
-    const contributorsSection = await findDashboardSection(/contributors/i);
-    const languagesSection = await findDashboardSection(/languages/i);
+    const otherSections = await findDashboardSections([
+      /overview/i,
+      /health/i,
+      /contributors/i,
+      /languages/i,
+    ]);
     const hourlyCommitsSection = await findTitledSection(/hourly commits/i);
 
-    expectDisjointElements(hourlyCommitsSection, [
-      overviewSection,
-      healthSection,
-      contributorsSection,
-      languagesSection,
-    ]);
-    expectElementBefore(overviewSection, hourlyCommitsSection);
+    expectDisjointElements(hourlyCommitsSection, otherSections);
+    expectElementBefore(otherSections[0]!, hourlyCommitsSection);
 
     const dayDropdown = within(hourlyCommitsSection).getByRole("combobox", { name: /day/i });
     expect(dayDropdown).toBeVisible();
@@ -141,93 +88,52 @@ describe("Dashboard page - hourly commits", () => {
     const wednesdayHours = createHourlyCounts({ 1: 10, 9: 5, 14: 2, 22: 8 });
     const fridayHours = createHourlyCounts({ 9: 3, 15: 9, 21: 6 });
 
-    const commitFrequency = createRepositoryCommitFrequency({
-      days: createCommitFrequencyDays({
-        sunday: createHourlyCounts({ 10: 5 }),
-        monday: mondayHours,
-        tuesday: createHourlyCounts({ 12: 4 }),
-        wednesday: wednesdayHours,
-        thursday: createHourlyCounts({ 14: 3 }),
-        friday: fridayHours,
-        saturday: createHourlyCounts({ 16: 6 }),
+    const { selectDay } = await openHourlyCommits(
+      createRepositoryCommitFrequency({
+        days: createCommitFrequencyDays({
+          sunday: { 10: 5 },
+          monday: mondayHours,
+          tuesday: { 12: 4 },
+          wednesday: wednesdayHours,
+          thursday: { 14: 3 },
+          friday: fridayHours,
+          saturday: { 16: 6 },
+        }),
       }),
+    );
+
+    await selectDay("wednesday", wednesdayHours);
+    await selectDay("monday", mondayHours, (barChart) => {
+      const [barAt2, barAt4, barAt20] = barChart!.bars;
+
+      expect(barAt20!.axisPosition - barAt4!.axisPosition).toBeGreaterThan(
+        (barAt4!.axisPosition - barAt2!.axisPosition) * 3,
+      );
     });
-
-    const { user } = await openDashboard({ commitFrequency });
-
-    const hourlyCommitsSection = await findDashboardSection(/hourly commits/i);
-    const dayDropdown = within(hourlyCommitsSection).getByRole("combobox", { name: /day/i });
-
-    await selectDayAndExpectBarChart(
-      user,
-      hourlyCommitsSection,
-      dayDropdown,
-      "wednesday",
-      wednesdayHours,
-    );
-
-    await selectDayAndExpectBarChart(
-      user,
-      hourlyCommitsSection,
-      dayDropdown,
-      "monday",
-      mondayHours,
-      (barChart) => {
-        const [barAt2, barAt4, barAt20] = barChart!.bars;
-
-        expect(barAt20!.axisPosition - barAt4!.axisPosition).toBeGreaterThan(
-          (barAt4!.axisPosition - barAt2!.axisPosition) * 3,
-        );
-      },
-    );
-
-    await selectDayAndExpectBarChart(
-      user,
-      hourlyCommitsSection,
-      dayDropdown,
-      "friday",
-      fridayHours,
-    );
+    await selectDay("friday", fridayHours);
   });
 
   it("handles selecting a day with no commits when other days have commits", async () => {
     const sundayHours = createHourlyCounts();
     const mondayHours = createHourlyCounts({ 9: 4, 15: 12 });
 
-    const commitFrequency = createRepositoryCommitFrequency({
-      days: createCommitFrequencyDays({
-        sunday: sundayHours,
-        monday: mondayHours,
+    const { dayDropdown, selectDay } = await openHourlyCommits(
+      createRepositoryCommitFrequency({
+        days: createCommitFrequencyDays({
+          sunday: sundayHours,
+          monday: mondayHours,
+        }),
       }),
-    });
-
-    const { user } = await openDashboard({ commitFrequency });
-
-    const hourlyCommitsSection = await findDashboardSection(/hourly commits/i);
-    const dayDropdown = within(hourlyCommitsSection).getByRole("combobox", { name: /day/i });
-
-    await selectDayAndExpectBarChart(
-      user,
-      hourlyCommitsSection,
-      dayDropdown,
-      "sunday",
-      sundayHours,
     );
+
+    await selectDay("sunday", sundayHours);
     expect(dayDropdown).toBeVisible();
-
-    await selectDayAndExpectBarChart(
-      user,
-      hourlyCommitsSection,
-      dayDropdown,
-      "monday",
-      mondayHours,
-    );
+    await selectDay("monday", mondayHours);
   });
 
   it("displays an empty state without a bar chart when the repository has no commits", async () => {
     await openDashboard({
       commitFrequency: createRepositoryCommitFrequency({
-        totalCommits: 0,
         days: createCommitFrequencyDays(),
       }),
     });

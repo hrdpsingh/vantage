@@ -6,10 +6,16 @@ import {
   type RepositoryContributor,
   repositoryContributorsFixture,
 } from "../fixtures/repositoryContributors";
-import { findDashboardSection, findTitledSection, openDashboard } from "../helpers/dashboard";
+import {
+  findDashboardSection,
+  findDashboardSections,
+  findTitledSection,
+  openDashboard,
+} from "../helpers/dashboard";
 import {
   expectDisjointElements,
   expectElementsInOrder,
+  expectVisibleImage,
   expectVisibleLink,
   expectVisibleText,
   findListItem,
@@ -29,9 +35,10 @@ function expectContributorDetails(
   if (contributor.avatarUrl === null) {
     expect(queries.queryByRole("img")).not.toBeInTheDocument();
   } else {
-    const avatar = queries.getByRole("img", { name: new RegExp(contributor.username, "i") });
-    expect(avatar).toBeVisible();
-    expect(avatar).toHaveAttribute("src", contributor.avatarUrl);
+    expectVisibleImage(
+      queries.getByRole("img", { name: new RegExp(contributor.username, "i") }),
+      contributor.avatarUrl,
+    );
   }
 
   if (contributor.url === null) {
@@ -48,32 +55,33 @@ function expectContributorDetails(
   return item;
 }
 
+function expectContributorsList(
+  contributorsSection: HTMLElement,
+  contributors: readonly RepositoryContributor[],
+) {
+  expect(within(contributorsSection).getAllByRole("listitem")).toHaveLength(contributors.length);
+  return contributors.map((contributor) =>
+    expectContributorDetails(contributorsSection, contributor),
+  );
+}
+
 describe("Dashboard page - repository contributors", () => {
   it("displays repository contributors on the right of the health check section after submitting a valid owner and repository", async () => {
     const contributors = repositoryContributorsFixture;
 
     await openDashboard({ contributors });
 
-    const overviewSection = await findDashboardSection(/overview/i);
-    const healthSection = await findDashboardSection(/health/i);
+    const [overviewSection, healthSection] = await findDashboardSections([/overview/i, /health/i]);
     const contributorsSection = await findTitledSection(/contributors/i);
 
     expect(overviewSection).toBeVisible();
     expect(healthSection).toBeVisible();
 
-    expectDisjointElements(contributorsSection, [overviewSection, healthSection]);
-    expectElementsInOrder([overviewSection, healthSection, contributorsSection]);
+    expectDisjointElements(contributorsSection, [overviewSection!, healthSection!]);
+    expectElementsInOrder([overviewSection!, healthSection!, contributorsSection]);
 
     expectVisibleText(contributorsSection, /contribution/i);
-    expect(within(contributorsSection).getAllByRole("listitem")).toHaveLength(
-      contributors.contributors.length,
-    );
-
-    const contributorItems = contributors.contributors.map((contributor) =>
-      expectContributorDetails(contributorsSection, contributor),
-    );
-
-    expectElementsInOrder(contributorItems);
+    expectElementsInOrder(expectContributorsList(contributorsSection, contributors.contributors));
   });
 
   it("displays contributor details without an avatar image or profile link when optional fields are null", async () => {
@@ -107,11 +115,7 @@ describe("Dashboard page - repository contributors", () => {
 
     const contributorsSection = await findDashboardSection(/contributors/i);
 
-    expect(within(contributorsSection).getAllByRole("listitem")).toHaveLength(3);
-
-    for (const contributor of contributors.contributors) {
-      expectContributorDetails(contributorsSection, contributor);
-    }
+    expectContributorsList(contributorsSection, contributors.contributors);
   });
 
   it("displays an empty state when the repository has no contributors", async () => {

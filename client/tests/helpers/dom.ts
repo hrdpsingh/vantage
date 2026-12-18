@@ -34,6 +34,11 @@ export function expectVisibleLink(link: HTMLElement, href: string) {
   expect(link).toHaveAttribute("href", href);
 }
 
+export function expectVisibleImage(image: HTMLElement, src: string) {
+  expect(image).toBeVisible();
+  expect(image).toHaveAttribute("src", src);
+}
+
 export function findListItem(container: HTMLElement, matcher: string | RegExp): HTMLElement {
   const items = within(container).getAllByRole("listitem");
   const match = items.find((item) => {
