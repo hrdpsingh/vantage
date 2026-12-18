@@ -1,15 +1,11 @@
-const PERCENTAGE_SCALE = 100;
-const DEFAULT_DECIMAL_PLACES = 2;
+export const PERCENTAGE_SCALE = 100;
+const DECIMAL_PLACES = 2;
+const PRECISION_FACTOR = 10 ** DECIMAL_PLACES;
 
-export function calculatePercentage(
-  part: number,
-  total: number,
-  decimalPlaces = DEFAULT_DECIMAL_PLACES,
-): number {
+export function calculatePercentage(part: number, total: number): number {
   if (total === 0) {
     return 0;
   }
 
-  const precisionFactor = 10 ** decimalPlaces;
-  return Math.round((part / total) * (PERCENTAGE_SCALE * precisionFactor)) / precisionFactor;
+  return Math.round((part / total) * (PERCENTAGE_SCALE * PRECISION_FACTOR)) / PRECISION_FACTOR;
 }
