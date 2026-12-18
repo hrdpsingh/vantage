@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -6,6 +6,7 @@ import {
   type RepositoryContributor,
 } from "../fixtures/repositoryContributors";
 import { createRepositoryHealth, repositoryHealthFixture } from "../fixtures/repositoryHealth";
+import { createRepositoryLanguages } from "../fixtures/repositoryLanguages";
 import {
   createRepositoryOverview,
   repositoryOverviewFixture,
@@ -104,6 +105,118 @@ function expectContributorDetails(
   }
 
   return item;
+}
+
+const SVG_ARC_RADII_PATTERN =
+  /[Aa]\s*([0-9]*\.?[0-9]+(?:[eE][+-]?[0-9]+)?)[\s,]+([0-9]*\.?[0-9]+(?:[eE][+-]?[0-9]+)?)/g;
+
+function isDonutSectorPath(path: SVGPathElement, svg: SVGSVGElement): boolean {
+  const fill = path.getAttribute("fill") ?? svg.getAttribute("fill");
+
+  if (fill === "none" || fill === "transparent") {
+    return false;
+  }
+
+  const d = path.getAttribute("d") ?? "";
+  const radii = new Set<number>();
+
+  for (const match of d.matchAll(SVG_ARC_RADII_PATTERN)) {
+    const rx = Number(match[1]);
+    const ry = Number(match[2]);
+
+    if (rx > 0 && ry > 0) {
+      radii.add(Number(rx.toFixed(2)));
+    }
+  }
+
+  return radii.size >= 2;
+}
+
+function hasStrokeDashArray(circle: SVGCircleElement): boolean {
+  return Boolean(circle.getAttribute("stroke-dasharray")) || Boolean(circle.style.strokeDasharray);
+}
+
+function isDonutRingCircle(circle: SVGCircleElement, svg: SVGSVGElement): boolean {
+  const fill = circle.getAttribute("fill") ?? svg.getAttribute("fill");
+
+  if (fill !== "none" && fill !== "transparent") {
+    return false;
+  }
+
+  const radius = Number(circle.getAttribute("r"));
+
+  if (!Number.isFinite(radius) || radius <= 0) {
+    return false;
+  }
+
+  const stroke = circle.getAttribute("stroke") ?? svg.getAttribute("stroke");
+
+  if (!stroke || stroke === "none" || stroke === "transparent" || stroke === "currentColor") {
+    return false;
+  }
+
+  const strokeWidthAttr =
+    circle.getAttribute("stroke-width") ??
+    circle.style.strokeWidth ??
+    svg.getAttribute("stroke-width");
+  const strokeWidth = strokeWidthAttr ? Number.parseFloat(strokeWidthAttr) : Number.NaN;
+
+  if (Number.isFinite(strokeWidth) && (strokeWidth <= 0 || strokeWidth >= radius * 2)) {
+    return false;
+  }
+
+  return hasStrokeDashArray(circle) || (Number.isFinite(strokeWidth) && strokeWidth > 2);
+}
+
+function getDonutChart(languagesSection: HTMLElement): {
+  svg: SVGSVGElement;
+  segments: SVGElement[];
+} | null {
+  const svgs = Array.from(languagesSection.querySelectorAll("svg"));
+
+  for (const svg of svgs) {
+    const pathSegments = Array.from(svg.querySelectorAll("path")).filter((path) =>
+      isDonutSectorPath(path, svg),
+    );
+
+    if (pathSegments.length > 0) {
+      return { svg, segments: pathSegments };
+    }
+
+    const ringCircles = Array.from(svg.querySelectorAll("circle")).filter((circle) =>
+      isDonutRingCircle(circle, svg),
+    );
+
+    if (ringCircles.length > 0) {
+      const dashedCircles = ringCircles.filter(hasStrokeDashArray);
+
+      return {
+        svg,
+        segments: dashedCircles.length > 0 ? dashedCircles : ringCircles,
+      };
+    }
+  }
+
+  return null;
+}
+
+function expectVisibleText(container: HTMLElement, text: RegExp): HTMLElement {
+  const matches = within(container).getAllByText(text);
+  expect(matches.length).toBeGreaterThan(0);
+
+  for (const match of matches) {
+    expect(match).toBeVisible();
+  }
+
+  return matches[0]!;
+}
+
+function formatPercentagePattern(percentage: number): RegExp {
+  const pattern = Number.isInteger(percentage)
+    ? `${percentage}(?:\\.0)?`
+    : String(percentage).replace(".", "\\.");
+
+  return new RegExp(`\\b${pattern}\\s*%`);
 }
 
 describe("Dashboard page", () => {
@@ -461,6 +574,118 @@ describe("Dashboard page", () => {
       ).toBeVisible();
       expect(within(contributorsSection).queryAllByRole("listitem")).toHaveLength(0);
       expect(within(contributorsSection).getByText(/no contributors?/i)).toBeVisible();
+    });
+  });
+
+  describe("repository languages", () => {
+    it("displays repository languages with a donut chart after submitting a valid owner and repository", async () => {
+      const languages = createRepositoryLanguages({
+        totalBytes: 10000,
+        languages: [
+          {
+            name: "TypeScript",
+            bytes: 6540,
+            percentage: 65.4,
+          },
+          {
+            name: "CSS",
+            bytes: 2460,
+            percentage: 24.6,
+          },
+          {
+            name: "HTML",
+            bytes: 1000,
+            percentage: 10,
+          },
+        ],
+      });
+
+      mockRepositoryApi({ languages });
+      await openRepositoryDashboard();
+
+      const overviewSection = await screen.findByRole("region", { name: /overview/i });
+      const healthSection = await screen.findByRole("region", { name: /health/i });
+      const contributorsSection = await screen.findByRole("region", { name: /contributors/i });
+      const languagesSection = await screen.findByRole("region", { name: /languages/i });
+
+      expect(languagesSection).toBeVisible();
+      expect(within(languagesSection).getByRole("heading", { name: /languages/i })).toBeVisible();
+
+      expect(overviewSection).not.toContainElement(languagesSection);
+      expect(healthSection).not.toContainElement(languagesSection);
+      expect(contributorsSection).not.toContainElement(languagesSection);
+      expect(languagesSection).not.toContainElement(overviewSection);
+      expect(languagesSection).not.toContainElement(healthSection);
+      expect(languagesSection).not.toContainElement(contributorsSection);
+      expectElementBefore(overviewSection, languagesSection);
+
+      await waitFor(() => {
+        const donutChart = getDonutChart(languagesSection);
+        expect(donutChart).not.toBeNull();
+        expect(donutChart!.svg).toBeVisible();
+        expect(donutChart!.segments).toHaveLength(languages.languages.length);
+      });
+
+      const languageElements = languages.languages.map((language) => {
+        const nameElement = expectVisibleText(
+          languagesSection,
+          new RegExp(`\\b${language.name}\\b`),
+        );
+        expectVisibleText(languagesSection, formatPercentagePattern(language.percentage));
+
+        return nameElement;
+      });
+
+      expectElementBefore(languageElements[0]!, languageElements[1]!);
+      expectElementBefore(languageElements[1]!, languageElements[2]!);
+    });
+
+    it("displays a single-language repository with a donut chart", async () => {
+      const languages = createRepositoryLanguages({
+        totalBytes: 4200,
+        languages: [
+          {
+            name: "Rust",
+            bytes: 4200,
+            percentage: 100,
+          },
+        ],
+      });
+
+      mockRepositoryApi({ languages });
+      await openRepositoryDashboard();
+
+      const languagesSection = await screen.findByRole("region", { name: /languages/i });
+
+      expect(languagesSection).toBeVisible();
+      expect(within(languagesSection).getByRole("heading", { name: /languages/i })).toBeVisible();
+
+      await waitFor(() => {
+        const donutChart = getDonutChart(languagesSection);
+        expect(donutChart).not.toBeNull();
+        expect(donutChart!.svg).toBeVisible();
+        expect(donutChart!.segments).toHaveLength(1);
+      });
+
+      expectVisibleText(languagesSection, /\bRust\b/);
+      expectVisibleText(languagesSection, formatPercentagePattern(100));
+    });
+
+    it("displays an empty state without a donut chart when the repository has no languages", async () => {
+      const languages = createRepositoryLanguages({
+        totalBytes: 0,
+        languages: [],
+      });
+
+      mockRepositoryApi({ languages });
+      await openRepositoryDashboard();
+
+      const languagesSection = await screen.findByRole("region", { name: /languages/i });
+
+      expect(languagesSection).toBeVisible();
+      expect(within(languagesSection).getByRole("heading", { name: /languages/i })).toBeVisible();
+      expect(within(languagesSection).getByText(/no languages?/i)).toBeVisible();
+      expect(getDonutChart(languagesSection)).toBeNull();
     });
   });
 });
