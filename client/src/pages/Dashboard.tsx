@@ -2,10 +2,12 @@ import { useParams } from "react-router";
 
 import RepositoryContributors from "../components/RepositoryContributors";
 import RepositoryHealth from "../components/RepositoryHealth";
+import RepositoryHourlyCommits from "../components/RepositoryHourlyCommits";
 import RepositoryLanguages from "../components/RepositoryLanguages";
 import RepositoryOverview from "../components/RepositoryOverview";
 import { useRepositoryResource } from "../hooks/useRepositoryResource";
 import {
+  fetchRepositoryCommitFrequency,
   fetchRepositoryContributors,
   fetchRepositoryHealth,
   fetchRepositoryLanguages,
@@ -18,6 +20,7 @@ export default function Dashboard() {
   const health = useRepositoryResource(owner, repository, fetchRepositoryHealth);
   const contributors = useRepositoryResource(owner, repository, fetchRepositoryContributors);
   const languages = useRepositoryResource(owner, repository, fetchRepositoryLanguages);
+  const commitFrequency = useRepositoryResource(owner, repository, fetchRepositoryCommitFrequency);
 
   return (
     <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8">
@@ -30,6 +33,7 @@ export default function Dashboard() {
           </div>
         )}
         {languages && <RepositoryLanguages languages={languages} />}
+        {commitFrequency && <RepositoryHourlyCommits commitFrequency={commitFrequency} />}
       </div>
     </main>
   );

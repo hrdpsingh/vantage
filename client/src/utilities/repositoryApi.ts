@@ -4,6 +4,7 @@ export type RepositoryOverview = components["schemas"]["RepositoryOverview"];
 export type RepositoryHealth = components["schemas"]["RepositoryHealth"];
 export type RepositoryContributors = components["schemas"]["RepositoryContributors"];
 export type RepositoryLanguages = components["schemas"]["RepositoryLanguages"];
+export type RepositoryCommitFrequency = components["schemas"]["RepositoryCommitFrequency"];
 
 function getApiBaseUrl(): string {
   const apiUrl: unknown = import.meta.env.VITE_API_URL;
@@ -70,4 +71,11 @@ export async function fetchRepositoryLanguages(
   repository: string,
 ): Promise<RepositoryLanguages | null> {
   return fetchRepositoryResource<RepositoryLanguages>(owner, repository, "languages");
+}
+
+export async function fetchRepositoryCommitFrequency(
+  owner: string,
+  repository: string,
+): Promise<RepositoryCommitFrequency | null> {
+  return fetchRepositoryResource<RepositoryCommitFrequency>(owner, repository, "commits/frequency");
 }
