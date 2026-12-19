@@ -48,51 +48,36 @@ A website that generates informative dashboards for public repositories using th
 
 **Note:** `format:check` is for CI only
 
-## Tasks
-
-### Red
-
-- Write failing tests
-- Tests should enforce sensible behaviour
-- Do not make assumptions about the implementation
-
-### Green
-
-- Pass failing tests
-- Write minimal possible code
-
-### Refactor
-
-- Reduce line count
-- Reduce redundancy
-- Reduce coupling
-- Break up large files
-
-### Design
-
-- Modify appearance
-- Follow Material Design 3
-- Aim for a simple and functional look
-- Create light and dark themes
-- Define themes inside `index.css`
-
-### Git
-
-- Stage and commit changes
-- Follow Conventional Commits
-- Group changes by type
-- Declare co-authorship with `--trailer`
-
-### Security
-
-- Find vulnerability that poses highest risk
-- Provide Gherkin scenario to aid test design
-
 ## Coding Conventions
 
 - Make small changes
 - Use descriptive names
 - Keep it simple
+
+## User Interface
+
+- Follow Material Design
+- Aim for a simple and functional look
+- Create light theme and dark theme
+- Define themes in `index.css`
+
+## Testing
+
+- Tests should enforce sensible behaviour
+- Implementation should not influence tests
+
+## Version Control
+
+- Follow Conventional Commits
+- Group changes by type
+- Declare co-authorship with `--trailer`
+
+## Refactoring
+
+- Trim dispensable code
+- Break up large files
+- Reduce redundancy
+- Reduce coupling
 
 ## Forbidden
 
@@ -109,4 +94,4 @@ Stop and inform in following scenarios:
 - Uncertainty
 - Contradiction
 - Package needed
-- Flaw spotted
+- Unrelated flaw spotted
