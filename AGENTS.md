@@ -67,7 +67,6 @@ A website that generates informative dashboards for public repositories using th
 - Reduce redundancy
 - Reduce coupling
 - Break up large files
-- Simplify logic
 
 ### Design
 
@@ -86,33 +85,14 @@ A website that generates informative dashboards for public repositories using th
 
 ### Security
 
-- Find vulnerabilities
-- Isolate 1 that poses highest risk and ignore rest
-- Provide 1 Gherkin scenario to aid test design
+- Find vulnerability that poses highest risk
+- Provide Gherkin scenario to aid test design
 
-## Stack
+## Coding Conventions
 
-### Client
-
-- React
-- React Router
-- Tailwind
-- Lucide
-- Recharts
-- Vitest
-- React Testing Library
-- Mock Service Worker
-
-### Server
-
-- Node.js
-- Express.js
-- Octokit
-- Zod
-- Morgan
-- Vitest
-- Supertest
-- Mock Service Worker
+- Make small changes
+- Use descriptive names
+- Keep it simple
 
 ## Forbidden
 
@@ -120,7 +100,6 @@ A website that generates informative dashboards for public repositories using th
 - Package installation
 - Checking Git history
 - Directory creation
-- Exploration outside scoped directories
 - Interacting with `node_modules`
 
 ## Escalation
@@ -130,5 +109,4 @@ Stop and inform in following scenarios:
 - Uncertainty
 - Contradiction
 - Package needed
-- Issue spotted
-- New directory recommended
+- Flaw spotted
