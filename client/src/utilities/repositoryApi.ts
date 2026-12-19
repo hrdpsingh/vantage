@@ -1,4 +1,5 @@
 import type {
+  RepositoryCommitActivity,
   RepositoryCommitFrequency,
   RepositoryContributors,
   RepositoryHealth,
@@ -12,6 +13,7 @@ export interface RepositoryResourceMap {
   contributors: RepositoryContributors;
   languages: RepositoryLanguages;
   commitFrequency: RepositoryCommitFrequency;
+  commitActivity: RepositoryCommitActivity;
 }
 
 export type RepositoryResourceKey = keyof RepositoryResourceMap;
@@ -22,6 +24,7 @@ const RESOURCE_ENDPOINTS: Record<RepositoryResourceKey, string> = {
   contributors: "contributors",
   languages: "languages",
   commitFrequency: "commits/frequency",
+  commitActivity: "commits/activity",
 };
 
 function getApiBaseUrl(): string {

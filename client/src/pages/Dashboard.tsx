@@ -5,6 +5,7 @@ import RepositoryHealth from "../components/RepositoryHealth";
 import RepositoryHourlyCommits from "../components/RepositoryHourlyCommits";
 import RepositoryLanguages from "../components/RepositoryLanguages";
 import RepositoryOverview from "../components/RepositoryOverview";
+import RepositoryWeeklyCommits from "../components/RepositoryWeeklyCommits";
 import { useRepositoryResource } from "../hooks/useRepositoryResource";
 
 export default function Dashboard() {
@@ -14,6 +15,7 @@ export default function Dashboard() {
   const contributors = useRepositoryResource(owner, repository, "contributors");
   const languages = useRepositoryResource(owner, repository, "languages");
   const commitFrequency = useRepositoryResource(owner, repository, "commitFrequency");
+  const commitActivity = useRepositoryResource(owner, repository, "commitActivity");
 
   return (
     <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8">
@@ -31,6 +33,7 @@ export default function Dashboard() {
             {commitFrequency && <RepositoryHourlyCommits commitFrequency={commitFrequency} />}
           </div>
         )}
+        {commitActivity && <RepositoryWeeklyCommits commitActivity={commitActivity} />}
       </div>
     </main>
   );
