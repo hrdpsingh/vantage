@@ -3,6 +3,7 @@ import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../../src/app.ts";
 import { type RunningServer, startServer } from "../helpers/server.ts";
+import scenarios from "../scenarios.json" with { type: "json" };
 
 const ALLOWED_CORS_ORIGIN = "http://localhost:5173";
 const ANSI_ESCAPE = "\u001b";
@@ -46,7 +47,7 @@ async function withRunningServer(run: (server: RunningServer) => Promise<void>):
   }
 }
 
-describe("Server request logging", () => {
+describe(scenarios["2"], () => {
   it("logs 2xx requests to stdout in Morgan dev format with green status coloring when the server is started", async () => {
     await withRunningServer(async (server) => {
       const path = "/octocat/hello-world/overview";

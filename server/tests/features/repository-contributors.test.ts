@@ -11,8 +11,9 @@ import {
   mockGitHubRepositoryJson,
   mockGitHubRepositoryNoContent,
 } from "../helpers/github.ts";
+import scenarios from "../scenarios.json" with { type: "json" };
 
-describe("GET /:owner/:repository/contributors", () => {
+describe(scenarios["7"], () => {
   it("returns top contributors and their details sorted by contributions descending when a valid owner and repository are provided", async () => {
     mockGitHubRepositoryJson(
       "octocat/hello-world",

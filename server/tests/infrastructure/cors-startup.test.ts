@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runServerStartup } from "../helpers/server.ts";
+import scenarios from "../scenarios.json" with { type: "json" };
 
 interface InvalidCorsOriginCase {
   readonly label: string;
@@ -25,7 +26,7 @@ const INVALID_CORS_ORIGIN_CASES: readonly InvalidCorsOriginCase[] = [
   },
 ];
 
-describe("Server startup CORS configuration", () => {
+describe(scenarios["11"], () => {
   it.each(INVALID_CORS_ORIGIN_CASES)(
     "fails to start with a non-zero exit code and states the reason on stderr when CORS_ORIGIN is $label",
     async ({ value, reasonPattern }) => {

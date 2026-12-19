@@ -10,6 +10,7 @@ import {
   mockGitHubRepositoryJson,
   mockGitHubRepositoryNotFound,
 } from "../helpers/github.ts";
+import scenarios from "../scenarios.json" with { type: "json" };
 
 async function expectLanguagesResponse(
   fullName: string,
@@ -23,7 +24,7 @@ async function expectLanguagesResponse(
   expectOkJsonResponse(response, expected);
 }
 
-describe("GET /:owner/:repository/languages", () => {
+describe(scenarios["3"], () => {
   it("returns a language usage breakdown sorted by bytes descending when a valid owner and repository are provided", async () => {
     await expectLanguagesResponse(
       "octocat/hello-world",

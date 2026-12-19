@@ -9,8 +9,9 @@ import {
   mockGitHubRepositoryJson,
   mockGitHubRepositoryNoContent,
 } from "../helpers/github.ts";
+import scenarios from "../scenarios.json" with { type: "json" };
 
-describe("GET /:owner/:repository/commits/frequency", () => {
+describe(scenarios["4"], () => {
   it("returns hourly commit frequency grouped into seven daily buckets when a valid owner and repository are provided", async () => {
     mockGitHubRepositoryJson(
       "octocat/hello-world",

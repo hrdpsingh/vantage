@@ -13,8 +13,9 @@ import {
   mockGitHubRepositoryJson,
   mockGitHubRepositoryNotFound,
 } from "../helpers/github.ts";
+import scenarios from "../scenarios.json" with { type: "json" };
 
-describe("GET /:owner/:repository/overview", () => {
+describe(scenarios["1"], () => {
   it("returns a high-level overview when a valid owner and repository are provided", async () => {
     const repository = createGitHubRepositoryFixture();
     mockGitHubRepositoryJson(repository.full_name, GITHUB_REPOSITORY_PATHS.overview, repository);

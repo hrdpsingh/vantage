@@ -32,6 +32,7 @@ import {
   mockGitHubRepositoryNoContent,
   mockGitHubRepositoryNotFound,
 } from "../helpers/github.ts";
+import scenarios from "../scenarios.json" with { type: "json" };
 
 const REPOSITORY_FULL_NAME = "octocat/hello-world";
 const ALLOWED_CORS_ORIGIN = "http://localhost:5173";
@@ -156,7 +157,7 @@ function expectExposedRateLimitHeaders(response: Response): void {
   expect(exposedHeaderNames).toContain(RATE_LIMIT_REMAINING_HEADER);
 }
 
-describe("GitHub API rate limit response headers", () => {
+describe(scenarios["10"], () => {
   it.each(GITHUB_BACKED_ENDPOINTS)(
     "forwards X-RateLimit-Limit and X-RateLimit-Remaining on GET /:owner/:repository$endpointPath",
     async ({ endpointPath, githubPath, createGitHubBody, createExpectedBody }) => {

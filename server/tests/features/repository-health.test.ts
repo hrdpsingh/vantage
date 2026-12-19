@@ -7,8 +7,9 @@ import {
 } from "../fixtures/repository-health.ts";
 import { expectOkJsonResponse, getRepositoryEndpoint } from "../helpers/api.ts";
 import { GITHUB_REPOSITORY_PATHS, mockGitHubRepositoryJson } from "../helpers/github.ts";
+import scenarios from "../scenarios.json" with { type: "json" };
 
-describe("GET /:owner/:repository/health", () => {
+describe(scenarios["6"], () => {
   it("returns a repository health check when a valid owner and repository are provided", async () => {
     mockGitHubRepositoryJson(
       "octocat/hello-world",

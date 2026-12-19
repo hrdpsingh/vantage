@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { REPOSITORY_ROUTES } from "../../src/routes/repository.ts";
 import { expectBadRequestJsonResponse, getRepositoryEndpoint } from "../helpers/api.ts";
 import { spyOnGitHubRequests } from "../helpers/github.ts";
+import scenarios from "../scenarios.json" with { type: "json" };
 
 const VALID_OWNER = "octocat";
 const VALID_REPOSITORY = "hello-world";
@@ -63,7 +64,7 @@ async function expectRejectedRepositoryRequest(
   expectBadRequestJsonResponse(response);
 }
 
-describe("Repository endpoint parameter validation", () => {
+describe(scenarios["8"], () => {
   describe.each(REPOSITORY_ENDPOINT_SUFFIXES)("GET /:owner/:repository%s", (suffix) => {
     it.each(ENCODED_DOT_SEGMENT_CASES)(
       "responds with 400 Bad Request JSON and makes no outbound GitHub request for $label",
