@@ -1,5 +1,6 @@
+import { useId } from "react";
 import { Activity } from "lucide-react";
-import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
 
 import { useContainerWidth } from "../hooks/useContainerWidth";
 import type { RepositoryCommitActivity as RepositoryCommitActivityData } from "../types/repository";
@@ -30,16 +31,31 @@ function renderWeeklyTooltip(entry: WeeklyDataPoint) {
 
 function WeeklyCommitsChart({ data }: { data: WeeklyDataPoint[] }) {
   const { containerRef, width } = useContainerWidth(DEFAULT_CHART_WIDTH);
+  const gradientId = useId();
 
   return (
     <div className="mt-6 flex flex-1 flex-col justify-center rounded-md3-md border border-outline-variant/60 bg-surface-container px-3 pt-4 pb-2 sm:px-4">
       <div ref={containerRef} className="w-full overflow-hidden">
-        <LineChart
+        <AreaChart
           width={width}
           height={CHART_HEIGHT}
           data={data}
           margin={{ top: 8, right: 8, bottom: 0, left: -12 }}
         >
+          <defs>
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+              <stop
+                offset="0%"
+                stopColor="var(--md-sys-color-chart-weekly-commits)"
+                stopOpacity={0.32}
+              />
+              <stop
+                offset="100%"
+                stopColor="var(--md-sys-color-chart-weekly-commits)"
+                stopOpacity={0}
+              />
+            </linearGradient>
+          </defs>
           <CartesianGrid
             vertical={false}
             stroke="var(--md-sys-color-outline-variant)"
@@ -60,16 +76,31 @@ function WeeklyCommitsChart({ data }: { data: WeeklyDataPoint[] }) {
             tickLine={false}
             tick={{ fill: "var(--md-sys-color-on-surface-variant)", fontSize: 11 }}
           />
-          <Tooltip content={<ChartTooltip renderContent={renderWeeklyTooltip} />} />
-          <Line
+          <Tooltip
+            cursor={{
+              stroke: "var(--md-sys-color-chart-weekly-commits)",
+              strokeOpacity: 0.35,
+              strokeWidth: 1,
+            }}
+            content={<ChartTooltip renderContent={renderWeeklyTooltip} />}
+          />
+          <Area
             type="monotone"
             dataKey="commits"
-            stroke="var(--md-sys-color-chart-commits)"
+            stroke="var(--md-sys-color-chart-weekly-commits)"
             strokeWidth={2}
+            fill={`url(#${gradientId})`}
+            fillOpacity={1}
             dot={false}
+            activeDot={{
+              r: 4,
+              fill: "var(--md-sys-color-chart-weekly-commits)",
+              stroke: "var(--md-sys-color-surface-container)",
+              strokeWidth: 2,
+            }}
             isAnimationActive={false}
           />
-        </LineChart>
+        </AreaChart>
       </div>
     </div>
   );

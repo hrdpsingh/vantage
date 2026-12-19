@@ -60,6 +60,7 @@
   --md-sys-color-chart-8: #2b5ea7;
   --md-sys-color-chart-commits: #c7600a;
   --md-sys-color-chart-commits-container: #ffdec2;
+  --md-sys-color-chart-weekly-commits: #7845ac;
 
   /* Material Design 3 — Typography */
   --md-sys-typescale-font-plain:
@@ -144,6 +145,7 @@
   --md-sys-color-chart-8: #aac7ff;
   --md-sys-color-chart-commits: #ffb46b;
   --md-sys-color-chart-commits-container: #6e3500;
+  --md-sys-color-chart-weekly-commits: #d8b9ff;
 
   --md-sys-elevation-level1: 0 1px 3px 1px rgb(0 0 0 / 0.28), 0 1px 2px 0 rgb(0 0 0 / 0.42);
   --md-sys-elevation-level2: 0 2px 6px 2px rgb(0 0 0 / 0.32), 0 1px 2px 0 rgb(0 0 0 / 0.45);
