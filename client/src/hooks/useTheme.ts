@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 type ResolvedTheme = "light" | "dark";
-type ThemeOption = ResolvedTheme | "system";
+export type ThemeOption = ResolvedTheme | "system";
 
 const THEME_STORAGE_KEY = "theme";
 const DARK_COLOR_SCHEME_QUERY = "(prefers-color-scheme: dark)";
