@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import {
+  extractGitHubRateLimit,
   type GitHubClient,
   type GitHubReposClient,
   type GitHubReposEndpointData,
@@ -7,6 +8,7 @@ import {
   isGitHubNotFoundError,
 } from "../config/github.ts";
 import {
+  type GitHubRateLimit,
   type RepositoryCommitActivity,
   type RepositoryCommitFrequency,
   type RepositoryContributors,
@@ -30,7 +32,15 @@ import {
   mapRepositoryOverview,
 } from "./repository-mappers.ts";
 
-export type RepositoryQuery<TResult> = (owner: string, repository: string) => Promise<TResult>;
+export interface RepositoryQueryResult<TResult> {
+  readonly data: TResult;
+  readonly rateLimit?: GitHubRateLimit;
+}
+
+export type RepositoryQuery<TResult> = (
+  owner: string,
+  repository: string,
+) => Promise<RepositoryQueryResult<TResult>>;
 
 export interface RepositoryService {
   getOverview: RepositoryQuery<RepositoryOverview>;
@@ -46,13 +56,13 @@ async function fetchRepositoryData<TEndpoint extends GitHubReposEndpointName>(
   endpoint: TEndpoint,
   owner: string,
   repository: string,
-): Promise<GitHubReposEndpointData<TEndpoint>> {
+): Promise<RepositoryQueryResult<GitHubReposEndpointData<TEndpoint>>> {
   try {
-    const { data } = await repos[endpoint]({ owner, repo: repository });
-    return data;
+    const { data, headers } = await repos[endpoint]({ owner, repo: repository });
+    return { data, rateLimit: extractGitHubRateLimit(headers) };
   } catch (error) {
     if (isGitHubNotFoundError(error)) {
-      throw new RepositoryNotFoundError(error);
+      throw new RepositoryNotFoundError(error, extractGitHubRateLimit(error.response?.headers));
     }
 
     throw error;
@@ -69,8 +79,8 @@ export function createRepositoryService(githubClient: GitHubClient): RepositoryS
       schema: z.ZodType<TResult>,
     ): RepositoryQuery<TResult> =>
     async (owner, repository) => {
-      const data = await fetchRepositoryData(repos, endpoint, owner, repository);
-      return schema.parse(mapData(data));
+      const { data, rateLimit } = await fetchRepositoryData(repos, endpoint, owner, repository);
+      return { data: schema.parse(mapData(data)), rateLimit };
     };
 
   return {

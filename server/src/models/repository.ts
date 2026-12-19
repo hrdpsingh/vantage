@@ -158,11 +158,19 @@ export const errorResponseSchema = z.object({
 
 export type ErrorResponse = z.infer<typeof errorResponseSchema>;
 
+export interface GitHubRateLimit {
+  readonly limit: string;
+  readonly remaining: string;
+}
+
 export const REPOSITORY_NOT_FOUND_MESSAGE = "Repository not found";
 
 export class RepositoryNotFoundError extends Error {
-  constructor(cause?: unknown) {
+  readonly rateLimit?: GitHubRateLimit;
+
+  constructor(cause?: unknown, rateLimit?: GitHubRateLimit) {
     super(REPOSITORY_NOT_FOUND_MESSAGE, { cause });
     this.name = "RepositoryNotFoundError";
+    this.rateLimit = rateLimit;
   }
 }

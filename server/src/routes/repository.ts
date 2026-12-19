@@ -11,6 +11,7 @@ import {
   repositoryOverviewSchema,
 } from "../models/repository.ts";
 import type { RepositoryService } from "../services/repository.ts";
+import { setRateLimitHeaders } from "../utilities/rate-limit-headers.ts";
 
 const REPOSITORY_BASE_PATH = "/:owner/:repository";
 
@@ -73,8 +74,9 @@ function createRepositoryHandler(
 ): RequestHandler<RepositoryParams> {
   return async (req, res) => {
     const { owner, repository } = req.params;
-    const resource = await repositoryService[method](owner, repository);
-    res.json(resource);
+    const { data, rateLimit } = await repositoryService[method](owner, repository);
+    setRateLimitHeaders(res, rateLimit);
+    res.json(data);
   };
 }
 
