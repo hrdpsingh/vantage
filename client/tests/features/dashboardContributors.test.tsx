@@ -20,6 +20,7 @@ import {
   expectVisibleText,
   findListItem,
 } from "../helpers/dom";
+import scenarios from "../scenarios.json" with { type: "json" };
 
 function expectContributorDetails(
   contributorsSection: HTMLElement,
@@ -65,7 +66,7 @@ function expectContributorsList(
   );
 }
 
-describe("Dashboard page - repository contributors", () => {
+describe(scenarios["6"], () => {
   it("displays repository contributors on the right of the health check section after submitting a valid owner and repository", async () => {
     const contributors = repositoryContributorsFixture;
 

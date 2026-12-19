@@ -1,13 +1,13 @@
 {
-  "1": "When valid repository details are provided, return high-level overview.",
-  "2": "When Node server is started, developer should see logs provided by Morgan.",
-  "3": "When valid repository details are provided, return language usage breakdown.",
-  "4": "When valid repository details are provided, return hourly commit frequency grouped by day.",
-  "5": "When valid repository details are provided, return weekly commit activity over the previous year.",
-  "6": "When valid repository details are provided, return repository health check.",
-  "7": "When valid repository details are provided, return top contributors and their details.",
-  "8": "When encoded dot-segment repository parameters are provided, return 400 Bad Request without calling GitHub.",
-  "9": "When the request rate limit is exceeded, return 429 Too Many Requests with a Retry-After header.",
-  "10": "When GitHub returns valid rate limit headers, forward and expose them in the response.",
-  "11": "When CORS_ORIGIN is missing or blank on server startup, fail to start and log the reason to stderr."
+  "1": "When valid repository details are provided, return high-level overview",
+  "2": "When Node server is started, developer should see logs provided by Morgan",
+  "3": "When valid repository details are provided, return language usage breakdown",
+  "4": "When valid repository details are provided, return hourly commit frequency grouped by day",
+  "5": "When valid repository details are provided, return weekly commit activity over the previous year",
+  "6": "When valid repository details are provided, return repository health check",
+  "7": "When valid repository details are provided, return top contributors and their details",
+  "8": "When encoded dot-segment repository parameters are provided, return 400 Bad Request without calling GitHub",
+  "9": "When the request rate limit is exceeded, return 429 Too Many Requests with a Retry-After header",
+  "10": "When GitHub returns valid rate limit headers, forward and expose them in the response",
+  "11": "When CORS_ORIGIN is missing or blank on server startup, fail to start and log the reason to stderr"
 }

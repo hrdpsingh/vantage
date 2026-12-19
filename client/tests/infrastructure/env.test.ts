@@ -6,6 +6,8 @@ import path from "node:path";
 import { build, createServer, type InlineConfig } from "vite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import scenarios from "../scenarios.json" with { type: "json" };
+
 const clientRoot = path.resolve(import.meta.dirname, "../..");
 const viteConfigPath = path.resolve(clientRoot, "vite.config.ts");
 const MISSING_API_URL_ERROR =
@@ -50,7 +52,7 @@ async function writeEnvFile(envDir: string, content: string): Promise<void> {
   await writeFile(path.join(envDir, ".env"), content);
 }
 
-describe("VITE_API_URL configuration", () => {
+describe(scenarios["10"], () => {
   let tempEnvDir: string;
   let originalViteApiUrl: string | undefined;
 

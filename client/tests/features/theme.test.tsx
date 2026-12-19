@@ -9,6 +9,7 @@ import { mockRepositoryApi } from "../helpers/msw";
 import { navigateToDashboard } from "../helpers/navigation";
 import { renderApp } from "../helpers/renderApp";
 import { expectNavigationHome, expectSiteHeader, getSiteHeader } from "../helpers/siteHeader";
+import scenarios from "../scenarios.json" with { type: "json" };
 
 type ResolvedTheme = "light" | "dark";
 type ThemeOption = ResolvedTheme | "system";
@@ -145,7 +146,7 @@ function simulateReload(unmount: () => void, { clearStorage = false } = {}) {
   return renderApp();
 }
 
-describe("Site header - theme", () => {
+describe(scenarios["3"], () => {
   it.each<{ label: string; renderPage: () => void | Promise<void> }>([
     {
       label: "the home page",

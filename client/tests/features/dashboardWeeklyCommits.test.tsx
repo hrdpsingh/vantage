@@ -9,11 +9,12 @@ import {
 import { findDashboardSections, findTitledSection, openDashboard } from "../helpers/dashboard";
 import { expectDisjointElements, expectElementBefore } from "../helpers/dom";
 import { expectCurvedLineChartMatchesValues, getLineChart } from "../helpers/lineChart";
+import scenarios from "../scenarios.json" with { type: "json" };
 
 const WEEKLY_COMMITS_SECTION_PATTERN = /weekly commits?|commit activity/i;
 const EMPTY_WEEKLY_COMMITS_PATTERN = /no (?:(?:weekly )?commits?|commit activity)/i;
 
-describe("Dashboard page - weekly commits", () => {
+describe(scenarios["9"], () => {
   it("displays weekly commits over the past year with a curved line chart after submitting a valid owner and repository", async () => {
     const commitActivity = repositoryCommitActivityFixture;
 

@@ -6,6 +6,7 @@ import { openDashboard } from "../helpers/dashboard";
 import { expectElementBefore } from "../helpers/dom";
 import { renderApp } from "../helpers/renderApp";
 import { expectNavigationHome, expectSiteHeader } from "../helpers/siteHeader";
+import scenarios from "../scenarios.json" with { type: "json" };
 
 function expectSiteHeaderAbove(content: HTMLElement) {
   const { header, homeLink } = expectSiteHeader();
@@ -16,7 +17,7 @@ function expectSiteHeaderAbove(content: HTMLElement) {
   return { header, homeLink };
 }
 
-describe("Site header", () => {
+describe(scenarios["2"], () => {
   it("displays the site header with a link to home above the home page content", () => {
     renderApp();
 

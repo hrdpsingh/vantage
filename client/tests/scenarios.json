@@ -1,0 +1,12 @@
+{
+  "1": "When visiting the home page and submitting valid repository details, validate the repository and navigate to the dashboard.",
+  "2": "When viewing any page, display the site header above page content with a link to the home page.",
+  "3": "When toggling the theme in the site header, cycle through light, dark, and system themes and persist the preference.",
+  "4": "When valid repository details are submitted, display the repository overview on the dashboard.",
+  "5": "When valid repository details are submitted, display repository health checks below the overview on the dashboard.",
+  "6": "When valid repository details are submitted, display repository contributors alongside repository health checks on the dashboard.",
+  "7": "When valid repository details are submitted, display repository languages with a donut chart on the dashboard.",
+  "8": "When valid repository details are submitted, display hourly commits with a day selector and bar chart on the dashboard.",
+  "9": "When valid repository details are submitted, display weekly commit activity over the past year with a curved line chart on the dashboard.",
+  "10": "When VITE_API_URL is missing or blank during dev startup or build, fail and report the reason."
+}

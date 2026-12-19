@@ -4,8 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { mockRepositoryApi } from "../helpers/msw";
 import { navigateToDashboard } from "../helpers/navigation";
 import { renderApp } from "../helpers/renderApp";
+import scenarios from "../scenarios.json" with { type: "json" };
 
-describe("Home page", () => {
+describe(scenarios["1"], () => {
   it("displays owner and repository fields and a submit button", () => {
     renderApp();
 

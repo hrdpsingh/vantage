@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { createRepositoryOverview, type RepositoryOverview } from "../fixtures/repositoryOverview";
 import { findDashboardSection, openDashboard } from "../helpers/dashboard";
 import { expectVisibleImage, expectVisibleLink } from "../helpers/dom";
+import scenarios from "../scenarios.json" with { type: "json" };
 
 async function openOverviewSection(overrides?: Partial<RepositoryOverview>) {
   const overview = createRepositoryOverview(overrides);
@@ -17,7 +18,7 @@ async function openOverviewSection(overrides?: Partial<RepositoryOverview>) {
   return { overview, queries };
 }
 
-describe("Dashboard page - repository overview", () => {
+describe(scenarios["4"], () => {
   it("displays the repository overview after submitting a valid owner and repository on the home page", async () => {
     const { overview, queries } = await openOverviewSection({
       watchers: 7,

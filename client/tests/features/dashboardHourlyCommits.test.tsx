@@ -23,6 +23,7 @@ import {
   selectDayOption,
 } from "../helpers/dayDropdown";
 import { expectDisjointElements, expectElementBefore } from "../helpers/dom";
+import scenarios from "../scenarios.json" with { type: "json" };
 
 async function openHourlyCommits(commitFrequency: RepositoryCommitFrequency) {
   const { user } = await openDashboard({ commitFrequency });
@@ -46,7 +47,7 @@ async function openHourlyCommits(commitFrequency: RepositoryCommitFrequency) {
   return { section, dayDropdown, selectDay };
 }
 
-describe("Dashboard page - hourly commits", () => {
+describe(scenarios["8"], () => {
   it("displays hourly commits with a day selector dropdown and a bar chart after submitting a valid owner and repository", async () => {
     const commitFrequency = repositoryCommitFrequencyFixture;
 

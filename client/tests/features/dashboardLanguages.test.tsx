@@ -14,6 +14,7 @@ import {
   expectVisibleText,
 } from "../helpers/dom";
 import { expectDonutChart, getDonutChart } from "../helpers/donutChart";
+import scenarios from "../scenarios.json" with { type: "json" };
 
 function formatPercentagePattern(percentage: number): RegExp {
   const pattern = Number.isInteger(percentage)
@@ -36,7 +37,7 @@ function expectLanguagesDisplayed(
   expectElementsInOrder(elements);
 }
 
-describe("Dashboard page - repository languages", () => {
+describe(scenarios["7"], () => {
   it("displays repository languages with a donut chart after submitting a valid owner and repository", async () => {
     const languages = repositoryLanguagesFixture;
 

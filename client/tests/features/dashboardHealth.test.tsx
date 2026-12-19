@@ -5,6 +5,7 @@ import { createRepositoryHealth, repositoryHealthFixture } from "../fixtures/rep
 import { repositoryOverviewFixture } from "../fixtures/repositoryOverview";
 import { findDashboardSection, findTitledSection, openDashboard } from "../helpers/dashboard";
 import { expectElementBefore, expectVisibleLink, findListItem } from "../helpers/dom";
+import scenarios from "../scenarios.json" with { type: "json" };
 
 interface PresentHealthCheckOptions {
   href?: string | null;
@@ -38,7 +39,7 @@ function expectMissingHealthCheck(healthSection: HTMLElement, label: RegExp) {
   expect(queries.queryByRole("link")).not.toBeInTheDocument();
 }
 
-describe("Dashboard page - repository health", () => {
+describe(scenarios["5"], () => {
   it("displays repository health checks below the overview after submitting a valid owner and repository", async () => {
     const licenseUrl = "https://github.com/octocat/hello-world/blob/main/LICENSE";
     const health = createRepositoryHealth({
