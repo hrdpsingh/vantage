@@ -18,8 +18,41 @@ export function getEffectiveAttribute(
 }
 
 export function hasVisibleFill(element: SVGElement, svg: SVGSVGElement): boolean {
-  const fill = getEffectiveAttribute(element, svg, "fill");
+  const fill = element.getAttribute("fill") || element.style.fill || svg.getAttribute("fill");
   return fill !== "none" && fill !== "transparent";
+}
+
+export function hasVisibleStroke(element: SVGElement, svg: SVGSVGElement): boolean {
+  const stroke =
+    element.getAttribute("stroke") || element.style.stroke || svg.getAttribute("stroke");
+
+  if (!stroke || stroke === "none" || stroke === "transparent") {
+    return false;
+  }
+
+  const strokeWidth = parseSvgNumber(
+    element.getAttribute("stroke-width") ||
+      element.style.strokeWidth ||
+      svg.getAttribute("stroke-width"),
+  );
+
+  if (Number.isFinite(strokeWidth) && strokeWidth <= 0) {
+    return false;
+  }
+
+  const strokeOpacity = parseSvgNumber(
+    element.getAttribute("stroke-opacity") ||
+      element.style.strokeOpacity ||
+      svg.getAttribute("stroke-opacity"),
+  );
+  const opacity = parseSvgNumber(
+    element.getAttribute("opacity") || element.style.opacity || svg.getAttribute("opacity"),
+  );
+
+  return (
+    (!Number.isFinite(strokeOpacity) || strokeOpacity > 0) &&
+    (!Number.isFinite(opacity) || opacity > 0)
+  );
 }
 
 export function hasMultipleArcRadii(d: string): boolean {

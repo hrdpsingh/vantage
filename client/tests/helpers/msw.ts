@@ -2,6 +2,10 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 
 import {
+  type RepositoryCommitActivity,
+  repositoryCommitActivityFixture,
+} from "../fixtures/repositoryCommitActivity";
+import {
   type RepositoryCommitFrequency,
   repositoryCommitFrequencyFixture,
 } from "../fixtures/repositoryCommitFrequency";
@@ -24,6 +28,7 @@ export interface MockRepositoryApiOptions {
   overview?: RepositoryOverview;
   languages?: RepositoryLanguages;
   commitFrequency?: RepositoryCommitFrequency;
+  commitActivity?: RepositoryCommitActivity;
   health?: RepositoryHealth;
   contributors?: RepositoryContributors;
   onOverviewRequest?: () => void;
@@ -35,6 +40,7 @@ export function mockRepositoryApi({
   overview = repositoryOverviewFixture,
   languages = repositoryLanguagesFixture,
   commitFrequency = repositoryCommitFrequencyFixture,
+  commitActivity = repositoryCommitActivityFixture,
   health = repositoryHealthFixture,
   contributors = repositoryContributorsFixture,
   onOverviewRequest,
@@ -48,6 +54,7 @@ export function mockRepositoryApi({
     }),
     http.get(`${basePath}/languages`, () => HttpResponse.json(languages)),
     http.get(`${basePath}/commits/frequency`, () => HttpResponse.json(commitFrequency)),
+    http.get(`${basePath}/commits/activity`, () => HttpResponse.json(commitActivity)),
     http.get(`${basePath}/health`, () => HttpResponse.json(health)),
     http.get(`${basePath}/contributors`, () => HttpResponse.json(contributors)),
   );
