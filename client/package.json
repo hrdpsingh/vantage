@@ -8,7 +8,7 @@
     "format:check": "oxfmt --check",
     "lint": "oxlint",
     "typecheck": "tsc -b",
-    "test": "vitest run",
+    "test": "vitest run --reporter=dot",
     "build": "vite build",
     "dev": "vite",
     "preview": "vite preview",
