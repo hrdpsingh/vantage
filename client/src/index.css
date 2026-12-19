@@ -50,14 +50,16 @@
   --md-sys-color-shadow: #000000;
 
   /* Material Design 3 — Data Visualization Palette (Light) */
-  --md-sys-color-chart-1: #2b5ea7;
-  --md-sys-color-chart-2: #006a6a;
-  --md-sys-color-chart-3: #6f5575;
-  --md-sys-color-chart-4: #9c4421;
-  --md-sys-color-chart-5: #1b6d38;
-  --md-sys-color-chart-6: #7d5700;
-  --md-sys-color-chart-7: #4f5b92;
-  --md-sys-color-chart-8: #8e4a65;
+  --md-sys-color-chart-1: #8e4a65;
+  --md-sys-color-chart-2: #4f5b92;
+  --md-sys-color-chart-3: #7d5700;
+  --md-sys-color-chart-4: #1b6d38;
+  --md-sys-color-chart-5: #9c4421;
+  --md-sys-color-chart-6: #6f5575;
+  --md-sys-color-chart-7: #006a6a;
+  --md-sys-color-chart-8: #2b5ea7;
+  --md-sys-color-chart-commits: #c7600a;
+  --md-sys-color-chart-commits-container: #ffdec2;
 
   /* Material Design 3 — Typography */
   --md-sys-typescale-font-plain:
@@ -132,14 +134,16 @@
   --md-sys-color-inverse-primary: #2b5ea7;
 
   /* Material Design 3 — Data Visualization Palette (Dark) */
-  --md-sys-color-chart-1: #aac7ff;
-  --md-sys-color-chart-2: #6fd9d9;
-  --md-sys-color-chart-3: #dcbce1;
-  --md-sys-color-chart-4: #ffb59a;
-  --md-sys-color-chart-5: #89d899;
-  --md-sys-color-chart-6: #f3c053;
-  --md-sys-color-chart-7: #b9c3ff;
-  --md-sys-color-chart-8: #ffb0cc;
+  --md-sys-color-chart-1: #ffb0cc;
+  --md-sys-color-chart-2: #b9c3ff;
+  --md-sys-color-chart-3: #f3c053;
+  --md-sys-color-chart-4: #89d899;
+  --md-sys-color-chart-5: #ffb59a;
+  --md-sys-color-chart-6: #dcbce1;
+  --md-sys-color-chart-7: #6fd9d9;
+  --md-sys-color-chart-8: #aac7ff;
+  --md-sys-color-chart-commits: #ffb46b;
+  --md-sys-color-chart-commits-container: #6e3500;
 
   --md-sys-elevation-level1: 0 1px 3px 1px rgb(0 0 0 / 0.28), 0 1px 2px 0 rgb(0 0 0 / 0.42);
   --md-sys-elevation-level2: 0 2px 6px 2px rgb(0 0 0 / 0.32), 0 1px 2px 0 rgb(0 0 0 / 0.45);
@@ -247,12 +251,29 @@
   }
 }
 
+@keyframes md3-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .md3-circular-progress {
   animation: md3-circular-rotate 1.8s linear infinite;
 }
 
 .md3-circular-progress-indicator {
   animation: md3-circular-dash 1.4s var(--md-sys-motion-easing-standard) infinite;
+}
+
+.md3-menu-panel {
+  transform-origin: top right;
+  animation: md3-menu-enter var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -264,5 +285,9 @@
     animation: none;
     stroke-dasharray: 28 60;
     stroke-dashoffset: 0;
+  }
+
+  .md3-menu-panel {
+    animation: none;
   }
 }

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { joinClassNames } from "../utilities/classNames";
 
-export type BadgeTone = "secondary" | "tertiary" | "success" | "neutral";
+export type BadgeTone = "secondary" | "tertiary" | "success" | "error" | "neutral";
 
 interface BadgeProps {
   tone: BadgeTone;
@@ -13,6 +13,7 @@ const TONE_CLASSES: Record<BadgeTone, string> = {
   secondary: "bg-secondary-container text-on-secondary-container",
   tertiary: "bg-tertiary-container text-on-tertiary-container",
   success: "bg-success-container text-on-success-container",
+  error: "bg-error-container text-on-error-container",
   neutral: "bg-surface-container-highest text-on-surface-variant",
 };
 

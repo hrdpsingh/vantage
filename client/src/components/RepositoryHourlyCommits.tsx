@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, Clock } from "lucide-react";
+import { Calendar, Clock } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
 
 import { useContainerWidth } from "../hooks/useContainerWidth";
@@ -9,6 +9,7 @@ import type {
 } from "../types/repository";
 import ChartTooltip from "./ChartTooltip";
 import DashboardCard from "./DashboardCard";
+import Dropdown from "./Dropdown";
 import EmptyState from "./EmptyState";
 
 interface RepositoryHourlyCommitsProps {
@@ -52,33 +53,19 @@ function DaySelector({
   selectedDay: CommitDay;
   onSelectDay: (day: CommitDay) => void;
 }) {
+  const options = days.map((day) => ({
+    value: day,
+    label: formatDayLabel(day),
+  }));
+
   return (
-    <div className="group flex items-center gap-2">
-      <label
-        htmlFor="hourly-commits-day"
-        className="text-xs leading-4 font-medium tracking-[0.03em] text-on-surface-variant transition-colors duration-150 group-focus-within:text-primary"
-      >
-        Day
-      </label>
-      <div className="relative flex items-center">
-        <select
-          id="hourly-commits-day"
-          value={selectedDay}
-          onChange={(event) => onSelectDay(event.target.value as CommitDay)}
-          className="h-9 cursor-pointer appearance-none rounded-md3-sm border border-outline bg-surface-container-lowest pr-8 pl-3 text-sm leading-5 font-medium text-on-surface transition-[border-color,outline-color,background-color] duration-150 hover:border-on-surface focus:border-primary focus:outline-2 focus:-outline-offset-2 focus:outline-primary"
-        >
-          {days.map((day) => (
-            <option key={day} value={day}>
-              {formatDayLabel(day)}
-            </option>
-          ))}
-        </select>
-        <ChevronDown
-          aria-hidden="true"
-          className="pointer-events-none absolute right-2.5 h-4 w-4 text-on-surface-variant transition-colors duration-150 group-focus-within:text-primary"
-        />
-      </div>
-    </div>
+    <Dropdown
+      label="Day"
+      options={options}
+      value={selectedDay}
+      icon={<Calendar className="h-4 w-4" />}
+      onChange={onSelectDay}
+    />
   );
 }
 
@@ -114,12 +101,12 @@ function HourlyCommitsChart({ data }: { data: HourlyDataPoint[] }) {
             tick={{ fill: "var(--md-sys-color-on-surface-variant)", fontSize: 11 }}
           />
           <Tooltip
-            cursor={{ fill: "var(--md-sys-color-primary-container)", opacity: 0.35 }}
+            cursor={{ fill: "var(--md-sys-color-chart-commits-container)", opacity: 0.35 }}
             content={<ChartTooltip renderContent={renderHourlyTooltip} />}
           />
           <Bar
             dataKey="commits"
-            fill="var(--md-sys-color-primary)"
+            fill="var(--md-sys-color-chart-commits)"
             radius={[4, 4, 0, 0]}
             maxBarSize={18}
             isAnimationActive={false}

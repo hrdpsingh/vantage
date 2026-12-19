@@ -63,7 +63,7 @@ function HealthCheckRow({ item }: { item: HealthCheckItem }) {
         {item.present ? (
           <CircleCheck aria-hidden="true" className="h-5 w-5 shrink-0 text-success" />
         ) : (
-          <CircleMinus aria-hidden="true" className="h-5 w-5 shrink-0 text-on-surface-variant/60" />
+          <CircleMinus aria-hidden="true" className="h-5 w-5 shrink-0 text-error" />
         )}
 
         <div className="min-w-0">
@@ -94,15 +94,15 @@ function HealthCheckRow({ item }: { item: HealthCheckItem }) {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        <Badge tone={item.present ? "success" : "neutral"}>
-          {item.present ? "Present" : "Missing"}
-        </Badge>
-
         {item.url && (
           <ExternalLinkButton href={item.url} variant="text" size="sm">
             View
           </ExternalLinkButton>
         )}
+
+        <Badge tone={item.present ? "success" : "error"}>
+          {item.present ? "Present" : "Missing"}
+        </Badge>
       </div>
     </li>
   );
