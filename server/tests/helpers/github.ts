@@ -55,11 +55,12 @@ export function mockGitHubRepositoryJson(
 export function mockGitHubRepositoryNoContent(
   fullName: string,
   path: string,
+  headers?: HeadersInit,
 ): Mock<(url: string) => void> {
   return mockGitHubRepositoryEndpoint(
     fullName,
     path,
-    () => new HttpResponse(null, { status: 204 }),
+    () => new HttpResponse(null, { status: 204, headers }),
   );
 }
 
@@ -67,9 +68,11 @@ export function mockGitHubRepositoryNotFound(
   fullName: string,
   path: string = GITHUB_REPOSITORY_PATHS.overview,
   documentationUrl?: string,
+  headers?: HeadersInit,
 ): Mock<(url: string) => void> {
   return mockGitHubRepositoryJson(fullName, path, createGitHubNotFoundBody(documentationUrl), {
     status: 404,
+    headers,
   });
 }
 
