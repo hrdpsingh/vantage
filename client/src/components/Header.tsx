@@ -5,7 +5,7 @@ import { useTheme } from "../hooks/useTheme";
 import { ROUTES } from "../utilities/routes";
 
 export default function Header() {
-  const { toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <header className="sticky top-0 z-10 border-b border-outline-variant bg-surface-container-low/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
@@ -18,7 +18,7 @@ export default function Header() {
         </Link>
         <button
           type="button"
-          aria-label="Toggle theme"
+          aria-label={`Theme: ${theme}`}
           onClick={toggleTheme}
           className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md3-full text-on-surface-variant transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface-variant)_8%,transparent)] hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface-variant)_12%,transparent)]"
         >
