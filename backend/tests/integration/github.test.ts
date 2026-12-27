@@ -7,23 +7,9 @@ import {
   test,
   type Mock,
 } from "bun:test";
+import { githubResponses } from "../fixtures/github";
 
 const originalFetch = globalThis.fetch;
-
-const githubResponses: Record<string, object> = {
-  "/repos/octocat/hello-world": {
-    name: "hello-world",
-    owner: { login: "octocat" },
-    description: "My first repository",
-    stargazers_count: 80,
-    forks_count: 9,
-    open_issues_count: 2,
-  },
-  "/repos/octocat/hello-world/community/profile": {
-    health_percentage: 75,
-    files: { readme: { url: "readme" }, license: null },
-  },
-};
 
 function mockGitHub(input: string | URL | Request): Promise<Response> {
   const url = new URL(input instanceof Request ? input.url : input);
