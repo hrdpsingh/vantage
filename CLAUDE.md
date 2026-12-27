@@ -22,7 +22,7 @@ bun run backend:build
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
-**Note:** Stay on main branch
+**Note:** Stay on the main branch
 
 ### Conventions
 
