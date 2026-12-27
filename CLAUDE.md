@@ -1,0 +1,47 @@
+**Bun.js Documentation:** `./backend/node_modules/bun-types/docs`
+
+## Commands
+
+```
+bun run format
+bun run backend:lint
+bun run backend:typecheck
+bun run backend:test
+bun run backend:build
+```
+
+## Project Guidelines
+
+### Commit Format
+
+```
+<type>: <description>
+
+<body>
+
+Co-authored-by: Claude <noreply@anthropic.com>
+```
+
+### Conventions
+
+- Use kebab-case for `.ts` files
+- Use PascalCase for `.tsx` files
+
+### User Interface
+
+- Base colors should be neutral
+- Use shades of blue for accents
+- Create light theme and dark theme
+- Avoid gradients or glow effects
+
+### Testing
+
+- Convert `test.todo` items into failing tests
+- Do not assert visual appearance
+
+## Special Instructions
+
+- Keep edits minimal
+- Raise queries in case of uncertainty
+- Ask before installing packages or creating directories
+- Do not chain commands
