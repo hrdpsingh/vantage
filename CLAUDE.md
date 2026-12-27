@@ -11,7 +11,7 @@
 ./backend/source/middlewares
 ./backend/source/modules
 ./backend/source/modules/authentication
-./backend/source/modules/github
+./backend/source/modules/repository
 ./backend/source/utilities
 ./backend/tests
 ./backend/tests/fixtures
@@ -66,6 +66,6 @@ Co-authored-by: Claude <noreply@anthropic.com>
 ## Special Instructions
 
 - Keep edits minimal
+- Split logic into appropriate directories
 - Raise queries in case of uncertainty
 - Ask before installing packages
-- Do not chain commands
