@@ -22,6 +22,8 @@ bun run backend:build
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
+**Note:** Stay on main branch
+
 ### Conventions
 
 - Use kebab-case for `.ts` files
