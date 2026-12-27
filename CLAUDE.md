@@ -1,5 +1,27 @@
 **Bun.js Documentation:** `./backend/node_modules/bun-types/docs`
 
+## Structure
+
+```
+./backend
+./backend/source
+./backend/source/configuration
+./backend/source/database
+./backend/source/errors
+./backend/source/middlewares
+./backend/source/modules
+./backend/source/modules/authentication
+./backend/source/modules/github
+./backend/source/utilities
+./backend/tests
+./backend/tests/fixtures
+./backend/tests/integration
+./backend/tests/utilities
+./shared
+./shared/routes
+./shared/types
+```
+
 ## Commands
 
 ```
@@ -44,7 +66,6 @@ Co-authored-by: Claude <noreply@anthropic.com>
 ## Special Instructions
 
 - Keep edits minimal
-- Place code in appropriate files
 - Raise queries in case of uncertainty
 - Ask before installing packages
 - Do not chain commands
