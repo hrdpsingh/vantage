@@ -1,55 +1,7 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  spyOn,
-  test,
-  type Mock,
-} from "bun:test";
-import { githubResponses } from "../fixtures/github";
-
-const originalFetch = globalThis.fetch;
-
-function mockGitHub(input: string | URL | Request): Promise<Response> {
-  const url = new URL(input instanceof Request ? input.url : input);
-  const body =
-    url.origin === "https://api.github.com"
-      ? githubResponses[url.pathname]
-      : undefined;
-
-  return Promise.resolve(
-    body
-      ? Response.json(body)
-      : Response.json({ message: "Not Found" }, { status: 404 }),
-  );
-}
-
-async function request(path: string) {
-  const { default: app } = await import("../../source/app");
-  const server = Bun.serve({ ...app, port: 0 });
-
-  try {
-    const response = await originalFetch(new URL(path, server.url));
-    return { status: response.status, body: await response.json() };
-  } finally {
-    await server.stop(true);
-  }
-}
+import { describe, expect, test } from "bun:test";
+import { request } from "../utilities/request";
 
 describe("owner and repository", () => {
-  let fetchSpy: Mock<typeof fetch>;
-
-  beforeEach(() => {
-    fetchSpy = spyOn(globalThis, "fetch").mockImplementation(
-      Object.assign(mockGitHub, { preconnect: originalFetch.preconnect }),
-    );
-  });
-
-  afterEach(() => {
-    fetchSpy.mockRestore();
-  });
-
   describe("valid", () => {
     test("high-level overview", async () => {
       const { status, body } = await request("/api/octocat/hello-world");
