@@ -34,7 +34,7 @@ Co-authored-by: Claude <noreply@anthropic.com>
 - Base colors should be neutral
 - Use shades of blue for accents
 - Create light theme and dark theme
-- Avoid gradients or glow effects
+- Avoid layer effects
 
 ### Testing
 
@@ -44,6 +44,7 @@ Co-authored-by: Claude <noreply@anthropic.com>
 ## Special Instructions
 
 - Keep edits minimal
+- Place code in appropriate files
 - Raise queries in case of uncertainty
-- Ask before installing packages or creating directories
+- Ask before installing packages
 - Do not chain commands
