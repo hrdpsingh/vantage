@@ -12,7 +12,3 @@ export type RepositoryHealth = {
   hasReadme: boolean;
   hasLicense: boolean;
 };
-
-export type ErrorResponse = {
-  error: string;
-};

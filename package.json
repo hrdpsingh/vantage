@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "format": "bun fmt",
-    "backend:lint": "bun lint --cwd ./backend",
+    "backend:lint": "bun lint --cwd ./backend . ../shared",
     "backend:typecheck": "bun check --cwd ./backend",
     "backend:test": "bun test --cwd ./backend",
     "backend:build": "bun build ./backend/source/server.ts --outdir ./distribution --target bun",
