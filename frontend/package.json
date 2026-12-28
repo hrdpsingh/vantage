@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "bun-plugin-tailwind": "^0.1.2",
+    "lucide-react": "^1.96.0",
     "tailwindcss": "^4.3.5"
   }
 }
