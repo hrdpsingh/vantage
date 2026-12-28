@@ -3,7 +3,17 @@ name: Backend
 on:
   push:
     branches: [main]
+    paths:
+      - "backend/**"
+      - "shared/**"
+      - "package.json"
+      - ".github/workflows/backend.yml"
   pull_request:
+    paths:
+      - "backend/**"
+      - "shared/**"
+      - "package.json"
+      - ".github/workflows/backend.yml"
 
 permissions:
   contents: read
