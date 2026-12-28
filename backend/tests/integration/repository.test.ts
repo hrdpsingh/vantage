@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { REPOSITORY_ROUTES } from "../../../shared/routes/repository";
 import type { ErrorResponse } from "../../../shared/types/error";
 import type {
@@ -9,16 +9,7 @@ import type {
   RepositoryOverview,
   RepositoryWeeklyCommits,
 } from "../../../shared/types/repository";
-import { mockGitHub } from "../utilities/github-mock";
 import { requestRoute } from "../utilities/request";
-
-beforeEach(() => {
-  mockGitHub();
-});
-
-afterEach(() => {
-  mock.restore();
-});
 
 describe("owner and repository", () => {
   describe("valid", () => {
