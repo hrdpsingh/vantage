@@ -1,6 +1,10 @@
 import { describe, test } from "bun:test";
 
-describe("API_URL", () => {
-  test.todo("abort startup if missing");
-  test.todo("route requests through configured address");
+describe("abort startup", () => {
+  test.todo("missing API_URL");
+  test.todo("missing PORT");
+});
+
+describe("requests", () => {
+  test.todo("reference API_URL");
 });
