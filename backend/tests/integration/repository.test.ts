@@ -4,8 +4,10 @@ import type { ErrorResponse } from "../../../shared/types/error";
 import type {
   RepositoryContributor,
   RepositoryHealth,
+  RepositoryHourlyCommits,
   RepositoryLanguage,
   RepositoryOverview,
+  RepositoryWeeklyCommits,
 } from "../../../shared/types/repository";
 import { mockGitHub } from "../utilities/github-mock";
 import { requestRoute } from "../utilities/request";
@@ -90,6 +92,39 @@ describe("owner and repository", () => {
         profileUrl: "https://github.com/contributor-1",
         contributions: 120,
       });
+    });
+
+    test("hour wise commits over past week", async () => {
+      const response = await requestRoute(
+        REPOSITORY_ROUTES.hourlyCommits,
+        "octocat",
+        "hello-world",
+      );
+
+      expect(response.status).toBe(200);
+      expect((await response.json()) as RepositoryHourlyCommits).toEqual(
+        Array.from({ length: 7 }, (_, day) =>
+          Array.from({ length: 24 }, (_, hour) => day * 24 + hour),
+        ),
+      );
+    });
+
+    test("weekly commits over past year", async () => {
+      const response = await requestRoute(
+        REPOSITORY_ROUTES.weeklyCommits,
+        "octocat",
+        "hello-world",
+      );
+
+      expect(response.status).toBe(200);
+
+      const weeks = (await response.json()) as RepositoryWeeklyCommits[];
+
+      expect(weeks.map(({ commits }) => commits)).toEqual(
+        Array.from({ length: 52 }, (_, index) => index),
+      );
+      expect(weeks[0]).toEqual({ weekStart: "2025-01-19", commits: 0 });
+      expect(weeks[51]).toEqual({ weekStart: "2026-01-11", commits: 51 });
     });
   });
 

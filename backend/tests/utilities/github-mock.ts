@@ -1,8 +1,10 @@
 import { spyOn } from "bun:test";
 import {
+  githubCommitActivity,
   githubCommunityProfile,
   githubContributors,
   githubLanguages,
+  githubPunchCard,
   githubRepository,
 } from "../fixtures/github-responses";
 
@@ -11,6 +13,8 @@ const responses: Record<string, object> = {
   "/repos/octocat/hello-world/community/profile": githubCommunityProfile,
   "/repos/octocat/hello-world/languages": githubLanguages,
   "/repos/octocat/hello-world/contributors": githubContributors,
+  "/repos/octocat/hello-world/stats/commit_activity": githubCommitActivity,
+  "/repos/octocat/hello-world/stats/punch_card": githubPunchCard,
 };
 
 export function mockGitHub(): void {
@@ -21,8 +25,9 @@ export function mockGitHub(): void {
         ? responses[url.pathname]
         : undefined;
 
-    // GitHub returns lists in pages, 30 items by default.
-    if (Array.isArray(body)) {
+    // GitHub returns lists in pages, 30 items by default. Statistics are not
+    // paginated.
+    if (Array.isArray(body) && !url.pathname.includes("/stats/")) {
       body = body.slice(0, Number(url.searchParams.get("per_page") ?? 30));
     }
 

@@ -26,3 +26,11 @@ export interface RepositoryContributor {
   profileUrl: string;
   contributions: number;
 }
+
+// Commit counts indexed by UTC weekday (0 is Sunday), then by UTC hour.
+export type RepositoryHourlyCommits = number[][];
+
+export interface RepositoryWeeklyCommits {
+  weekStart: string;
+  commits: number;
+}

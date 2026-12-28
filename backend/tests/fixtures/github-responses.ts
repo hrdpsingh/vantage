@@ -31,3 +31,17 @@ export const githubContributors = Array.from({ length: 12 }, (_, index) => ({
   html_url: `https://github.com/contributor-${index + 1}`,
   contributions: 120 - index * 10,
 }));
+
+// Every UTC weekday and hour as [day, hour, commits], where day 0 is Sunday.
+export const githubPunchCard = Array.from({ length: 7 * 24 }, (_, index) => [
+  Math.floor(index / 24),
+  index % 24,
+  index,
+]);
+
+// 52 weeks, oldest first, each starting on a Sunday.
+export const githubCommitActivity = Array.from({ length: 52 }, (_, index) => ({
+  week: Date.UTC(2025, 0, 19 + index * 7) / 1000,
+  total: index,
+  days: [0, index, 0, 0, 0, 0, 0],
+}));
