@@ -1,0 +1,9 @@
+[test]
+preload = ["./tests/setup.ts"]
+environment = "happy-dom"
+
+[lint]
+typeAware = true
+
+[serve.static]
+plugins = ["bun-plugin-tailwind"]

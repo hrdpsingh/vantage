@@ -4,6 +4,11 @@
   "scripts": {
     "format": "bun fmt",
     "format:check": "bun fmt --check",
+    "frontend:lint": "bun lint --cwd ./frontend . ../shared",
+    "frontend:typecheck": "bun check --cwd ./frontend",
+    "frontend:test": "bun test --cwd ./frontend",
+    "frontend:build": "bun build --cwd ./frontend ./source/index.html --outdir ./distribution",
+    "frontend:development": "bun --cwd ./frontend --hot ./source/index.html",
     "backend:lint": "bun lint --cwd ./backend . ../shared",
     "backend:typecheck": "bun check --cwd ./backend",
     "backend:test": "bun test --cwd ./backend",
