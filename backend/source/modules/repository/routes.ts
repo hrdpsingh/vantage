@@ -1,5 +1,10 @@
 import { REPOSITORY_ROUTES } from "../../../../shared/routes/repository";
-import { getRepositoryHealth, getRepositoryOverview } from "./service";
+import {
+  getRepositoryContributors,
+  getRepositoryHealth,
+  getRepositoryLanguages,
+  getRepositoryOverview,
+} from "./service";
 
 export const repositoryRoutes = [
   {
@@ -9,5 +14,13 @@ export const repositoryRoutes = [
   {
     pattern: new URLPattern({ pathname: REPOSITORY_ROUTES.health }),
     handler: getRepositoryHealth,
+  },
+  {
+    pattern: new URLPattern({ pathname: REPOSITORY_ROUTES.languages }),
+    handler: getRepositoryLanguages,
+  },
+  {
+    pattern: new URLPattern({ pathname: REPOSITORY_ROUTES.contributors }),
+    handler: getRepositoryContributors,
   },
 ];

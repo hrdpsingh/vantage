@@ -1,6 +1,8 @@
 import { Octokit } from "octokit";
 import type {
+  RepositoryContributor,
   RepositoryHealth,
+  RepositoryLanguage,
   RepositoryOverview,
 } from "../../../../shared/types/repository";
 
@@ -39,4 +41,39 @@ export async function getRepositoryHealth(
     hasLicense: Boolean(data.files.license),
     hasContributing: Boolean(data.files.contributing),
   };
+}
+
+export async function getRepositoryLanguages(
+  owner: string,
+  repository: string,
+): Promise<RepositoryLanguage[]> {
+  const { data } = await octokit.rest.repos.listLanguages({
+    owner,
+    repo: repository,
+  });
+  const total = Object.values(data).reduce((sum, bytes) => sum + bytes, 0);
+
+  return Object.entries(data).map(([name, bytes]) => ({
+    name,
+    percentage: Math.round((bytes / total) * 1000) / 10,
+  }));
+}
+
+export async function getRepositoryContributors(
+  owner: string,
+  repository: string,
+): Promise<RepositoryContributor[]> {
+  const { data } = await octokit.rest.repos.listContributors({
+    owner,
+    repo: repository,
+    per_page: 10,
+  });
+
+  // GitHub sends no content, rather than a list, for an empty repository.
+  return (Array.isArray(data) ? data : []).map((contributor) => ({
+    username: contributor.login!,
+    avatarUrl: contributor.avatar_url!,
+    profileUrl: contributor.html_url!,
+    contributions: contributor.contributions,
+  }));
 }
