@@ -14,3 +14,15 @@ export interface RepositoryHealth {
   hasLicense: boolean;
   hasContributing: boolean;
 }
+
+export interface RepositoryLanguage {
+  name: string;
+  percentage: number;
+}
+
+export interface RepositoryContributor {
+  username: string;
+  avatarUrl: string;
+  profileUrl: string;
+  contributions: number;
+}

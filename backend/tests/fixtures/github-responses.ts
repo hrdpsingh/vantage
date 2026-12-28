@@ -18,3 +18,16 @@ export const githubCommunityProfile = {
     contributing: null,
   },
 };
+
+export const githubLanguages = {
+  TypeScript: 7500,
+  CSS: 2000,
+  HTML: 500,
+};
+
+export const githubContributors = Array.from({ length: 12 }, (_, index) => ({
+  login: `contributor-${index + 1}`,
+  avatar_url: `https://avatars.githubusercontent.com/u/${index + 1}`,
+  html_url: `https://github.com/contributor-${index + 1}`,
+  contributions: 120 - index * 10,
+}));

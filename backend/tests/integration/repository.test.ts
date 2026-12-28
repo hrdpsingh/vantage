@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { REPOSITORY_ROUTES } from "../../../shared/routes/repository";
 import type { ErrorResponse } from "../../../shared/types/error";
 import type {
+  RepositoryContributor,
   RepositoryHealth,
+  RepositoryLanguage,
   RepositoryOverview,
 } from "../../../shared/types/repository";
 import { mockGitHub } from "../utilities/github-mock";
@@ -50,6 +52,43 @@ describe("owner and repository", () => {
         hasReadme: true,
         hasLicense: true,
         hasContributing: false,
+      });
+    });
+
+    test("language percentage breakdown", async () => {
+      const response = await requestRoute(
+        REPOSITORY_ROUTES.languages,
+        "octocat",
+        "hello-world",
+      );
+
+      expect(response.status).toBe(200);
+      expect((await response.json()) as RepositoryLanguage[]).toEqual([
+        { name: "TypeScript", percentage: 75 },
+        { name: "CSS", percentage: 20 },
+        { name: "HTML", percentage: 5 },
+      ]);
+    });
+
+    test("top 10 contributor details", async () => {
+      const response = await requestRoute(
+        REPOSITORY_ROUTES.contributors,
+        "octocat",
+        "hello-world",
+      );
+
+      expect(response.status).toBe(200);
+
+      const contributors = (await response.json()) as RepositoryContributor[];
+
+      expect(contributors.map(({ username }) => username)).toEqual(
+        Array.from({ length: 10 }, (_, index) => `contributor-${index + 1}`),
+      );
+      expect(contributors[0]).toEqual({
+        username: "contributor-1",
+        avatarUrl: "https://avatars.githubusercontent.com/u/1",
+        profileUrl: "https://github.com/contributor-1",
+        contributions: 120,
       });
     });
   });
