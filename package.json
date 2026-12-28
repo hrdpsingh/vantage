@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "format": "bun fmt",
+    "format:check": "bun fmt --check",
     "backend:lint": "bun lint --cwd ./backend . ../shared",
     "backend:typecheck": "bun check --cwd ./backend",
     "backend:test": "bun test --cwd ./backend",
