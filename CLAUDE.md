@@ -44,7 +44,7 @@ Co-authored-by: Claude <noreply@anthropic.com>
 ## Special Instructions
 
 - Keep edits minimal
-- Split logic into appropriate directories
 - Raise queries in case of uncertainty
 - Ask before installing packages
 - Check directory structure using local filesystem
+- Split logic into appropriate directories
