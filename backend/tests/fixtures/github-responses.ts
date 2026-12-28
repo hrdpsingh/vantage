@@ -32,7 +32,6 @@ export const githubContributors = Array.from({ length: 12 }, (_, index) => ({
   contributions: 120 - index * 10,
 }));
 
-// Every UTC weekday and hour as [day, hour, commits], where day 0 is Sunday.
 export const githubPunchCard = Array.from({ length: 7 * 24 }, (_, index) => [
   Math.floor(index / 24),
   index % 24,

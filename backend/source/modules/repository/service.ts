@@ -2,8 +2,10 @@ import { Octokit } from "octokit";
 import type {
   RepositoryContributor,
   RepositoryHealth,
+  RepositoryHourlyCommits,
   RepositoryLanguage,
   RepositoryOverview,
+  RepositoryWeeklyCommits,
 } from "../../../../shared/types/repository";
 
 // Without this, a rate-limited request waits for the limit to reset.
@@ -75,5 +77,44 @@ export async function getRepositoryContributors(
     avatarUrl: contributor.avatar_url!,
     profileUrl: contributor.html_url!,
     contributions: contributor.contributions,
+  }));
+}
+
+export async function getRepositoryHourlyCommits(
+  owner: string,
+  repository: string,
+): Promise<RepositoryHourlyCommits> {
+  const { data } = await octokit.rest.repos.getPunchCardStats({
+    owner,
+    repo: repository,
+  });
+
+  // GitHub sends no list while it is still computing statistics.
+  if (!Array.isArray(data)) {
+    return [];
+  }
+
+  const commits = Array.from({ length: 7 }, () => Array<number>(24).fill(0));
+
+  for (const [day, hour, count] of data) {
+    commits[day!]![hour!] = count!;
+  }
+
+  return commits;
+}
+
+export async function getRepositoryWeeklyCommits(
+  owner: string,
+  repository: string,
+): Promise<RepositoryWeeklyCommits[]> {
+  const { data } = await octokit.rest.repos.getCommitActivityStats({
+    owner,
+    repo: repository,
+  });
+
+  // GitHub sends no list while it is still computing statistics.
+  return (Array.isArray(data) ? data : []).map(({ week, total }) => ({
+    weekStart: new Date(week * 1000).toISOString().slice(0, 10),
+    commits: total,
   }));
 }

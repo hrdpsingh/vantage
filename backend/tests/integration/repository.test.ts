@@ -85,7 +85,7 @@ describe("owner and repository", () => {
       });
     });
 
-    test("hour wise commits over past week", async () => {
+    test("hour wise commits over repository history", async () => {
       const response = await requestRoute(
         REPOSITORY_ROUTES.hourlyCommits,
         "octocat",
