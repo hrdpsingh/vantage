@@ -39,6 +39,7 @@ Co-authored-by: Claude <noreply@anthropic.com>
 ### Testing
 
 - Convert `test.todo` items into failing tests
+- Integration and source should not share file names
 - Do not assert visual appearance
 
 ## Special Instructions
