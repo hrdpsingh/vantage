@@ -46,5 +46,5 @@ Co-authored-by: Claude <noreply@anthropic.com>
 - Keep edits minimal
 - Raise queries in case of uncertainty
 - Ask before installing packages
-- Avoid checking Git history
+- Do not check Git history
 - Split logic into appropriate directories
