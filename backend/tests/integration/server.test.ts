@@ -32,13 +32,7 @@ describe("CORS enforcement", () => {
       return response.headers.get("Access-Control-Allow-Origin");
     }
 
-    test("return for allowed domain", async () => {
-      expect(await allowedOriginFor(ALLOWED_ORIGIN)).toBe(ALLOWED_ORIGIN);
-    });
-
-    test("omit for unlisted domain", async () => {
-      // The allowed domain is checked too, so that never sending the header
-      // does not pass.
+    test("return only for allowed domain", async () => {
       expect(await allowedOriginFor(ALLOWED_ORIGIN)).toBe(ALLOWED_ORIGIN);
       expect(await allowedOriginFor("https://unlisted.example")).toBeNull();
     });
