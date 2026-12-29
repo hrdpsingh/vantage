@@ -46,5 +46,5 @@ Co-authored-by: Claude <noreply@anthropic.com>
 - Keep edits minimal
 - Raise queries in case of uncertainty
 - Ask before installing packages
-- Check directory structure using local filesystem
+- Avoid checking Git history
 - Split logic into appropriate directories
