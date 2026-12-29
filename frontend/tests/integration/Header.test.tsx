@@ -1,13 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
+import { renderAt } from "../utilities/Render";
 
 const PAGE_PATHS = ["/", "/authentication", "/oven-sh/bun"];
-
-async function renderAt(path: string) {
-  window.history.pushState({}, "", path);
-  const { App } = await import("../../source/App");
-  render(<App />);
-}
 
 afterEach(cleanup);
 
