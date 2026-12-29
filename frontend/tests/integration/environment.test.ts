@@ -1,15 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import { startServer } from "../utilities/server";
 
-describe("abort startup", () => {
-  test("missing API_URL", async () => {
+describe("abort startup on missing", () => {
+  test("API_URL", async () => {
     const { exitCode, errorOutput } = await startServer({ PORT: "0" });
 
     expect(errorOutput).toContain("API_URL");
     expect(exitCode).toBeGreaterThan(0);
   });
 
-  test("missing PORT", async () => {
+  test("PORT", async () => {
     const { exitCode, errorOutput } = await startServer({
       API_URL: "http://localhost:4000",
     });
