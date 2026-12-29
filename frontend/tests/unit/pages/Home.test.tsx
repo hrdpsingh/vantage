@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { cleanup, screen, within } from "@testing-library/react";
-import { renderAt } from "../utilities/Render";
+import { renderAt } from "../../utilities/Render";
 
 afterEach(cleanup);
 
