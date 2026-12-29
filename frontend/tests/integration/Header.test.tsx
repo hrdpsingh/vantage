@@ -1,12 +1,17 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { cleanup, screen, within } from "@testing-library/react";
-import { renderAt } from "../../utilities/Render";
+import { renderAt } from "../utilities/Render";
 
 const PAGE_PATHS = ["/", "/authentication", "/oven-sh/bun"];
 
 afterEach(cleanup);
 
 describe("website header", () => {
+  describe("display", () => {
+    test.todo("website name");
+    test.todo("change theme button");
+  });
+
   test("visible on every page", async () => {
     for (const path of PAGE_PATHS) {
       await renderAt(path);
@@ -16,7 +21,7 @@ describe("website header", () => {
     }
   });
 
-  test("links to home page", async () => {
+  test("links to home page through website name", async () => {
     await renderAt("/authentication");
 
     const header = within(screen.getByRole("banner"));
