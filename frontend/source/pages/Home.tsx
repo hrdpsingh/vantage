@@ -1,3 +1,4 @@
+import { LoaderCircle } from "lucide-react";
 import { type SubmitEvent, useState } from "react";
 import { getRepositoryDashboard } from "../services/repository";
 import { navigate } from "../utilities/navigation";
@@ -64,6 +65,14 @@ export function Home() {
         >
           Submit
         </button>
+        {isSubmitting && (
+          <div role="status" aria-label="Loading" className="self-center">
+            <LoaderCircle
+              aria-hidden="true"
+              className="animate-spin text-blue-700 dark:text-blue-400"
+            />
+          </div>
+        )}
       </form>
     </main>
   );
