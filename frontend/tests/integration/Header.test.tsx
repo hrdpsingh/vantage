@@ -27,10 +27,13 @@ describe("website header", () => {
     });
   });
 
-  test.todo("visible on every page", async (path) => {
-    await renderAt(path);
+  test("visible on every page", async () => {
+    for (const path of PAGE_PATHS) {
+      await renderAt(path);
 
-    expect(screen.queryByRole("banner")).not.toBeNull();
+      expect(screen.queryByRole("banner"), path).not.toBeNull();
+      cleanup();
+    }
   });
 
   test("links to home page through website logo", async () => {

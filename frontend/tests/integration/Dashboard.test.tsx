@@ -7,6 +7,17 @@ import { readChart } from "../utilities/chart";
 import { mockLayout } from "../utilities/layout-mock";
 import { renderAt } from "../utilities/Render";
 
+// GitHub numbers days from Sunday.
+const DAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
 beforeEach(async () => {
   mockApi();
   mockLayout();
@@ -101,10 +112,12 @@ describe("dashboard page", () => {
       );
     });
 
-    // GitHub numbers days from Sunday.
-    test.todo(
-      "hour wise commits with bar chart and day dropdown",
-      async (name, day) => {
+    test("hour wise commits with bar chart and day dropdown", async () => {
+      for (const [day, name] of DAYS.entries()) {
+        // A chart remembers its last read point, so each day needs a new one.
+        cleanup();
+        await renderAt("/octocat/hello-world");
+
         const section = await findSection(/hour/i);
         const dropdown = section.getByRole("combobox", { name: /day/i });
         const hours = dashboard.hourlyCommits[day];
@@ -112,12 +125,12 @@ describe("dashboard page", () => {
         await userEvent.selectOptions(dropdown, name);
         const points = await readChart(section, hours.length);
 
-        expect(points).toEqual(
+        expect(points, name).toEqual(
           hours.map(
             (commits) => expect.stringContaining(String(commits)) as string,
           ),
         );
-      },
-    );
+      }
+    });
   });
 });
