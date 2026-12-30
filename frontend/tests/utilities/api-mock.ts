@@ -19,7 +19,20 @@ export const dashboard: RepositoryDashboard = {
     hasContributing: false,
   },
   languages: [{ name: "TypeScript", percentage: 100 }],
-  contributors: [],
+  contributors: [
+    {
+      username: "monalisa",
+      avatarUrl: "https://avatars.githubusercontent.com/u/1",
+      profileUrl: "https://github.com/monalisa",
+      contributions: 120,
+    },
+    {
+      username: "hubot",
+      avatarUrl: "https://avatars.githubusercontent.com/u/2",
+      profileUrl: "https://github.com/hubot",
+      contributions: 45,
+    },
+  ],
   hourlyCommits: [],
   weeklyCommits: [],
 };
