@@ -56,6 +56,8 @@ describe("home page", () => {
         mock.restore();
       });
 
+      test.todo("show loading animation while waiting");
+
       describe("valid", () => {
         test("navigate to dashboard page", async () => {
           await renderAt("/");
