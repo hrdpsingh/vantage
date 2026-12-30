@@ -6,7 +6,7 @@
 bun run format
 bun run backend:lint
 bun run backend:typecheck
-bun run backend:test
+bun run backend:test [FILE]
 ```
 
 ## Project Guidelines
@@ -38,7 +38,7 @@ Co-authored-by: Claude <noreply@anthropic.com>
 ### Testing
 
 - Convert `test.todo` items into failing tests
-- Do not read `source` while writing failing tests
+- Do not read `source` during red phase
 - Do not assert visual appearance
 
 ## Special Instructions
