@@ -47,7 +47,7 @@ describe("home page", () => {
       });
     });
 
-    describe("owner and repository input", () => {
+    describe("owner and repository entered", () => {
       beforeEach(() => {
         mockApi();
       });

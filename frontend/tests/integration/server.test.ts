@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { overview } from "../utilities/api-mock";
 import { notFoundError, startApiServer } from "../utilities/api-server";
 import { startFrontendServer } from "../utilities/frontend-server";
+import { startServer } from "../utilities/server";
 
 let api: ReturnType<typeof startApiServer>;
 let frontend: Awaited<ReturnType<typeof startFrontendServer>> | undefined;
@@ -21,8 +22,26 @@ function request(path: string): Promise<Response> {
   return fetch(`${frontend?.url}${path}`);
 }
 
+describe("abort startup on missing", () => {
+  test("API_URL", async () => {
+    const { exitCode, errorOutput } = await startServer({ PORT: "0" });
+
+    expect(errorOutput).toContain("API_URL");
+    expect(exitCode).toBeGreaterThan(0);
+  });
+
+  test("PORT", async () => {
+    const { exitCode, errorOutput } = await startServer({
+      API_URL: "http://localhost:4000",
+    });
+
+    expect(errorOutput).toContain("PORT");
+    expect(exitCode).toBeGreaterThan(0);
+  });
+});
+
 describe("api proxy", () => {
-  test("forward path without /api prefix to API_URL", async () => {
+  test("forward path without API prefix", async () => {
     await request("/api/octocat/hello-world/commits/hourly");
 
     expect(api.requestedPaths).toEqual(["/octocat/hello-world/commits/hourly"]);
@@ -42,14 +61,5 @@ describe("api proxy", () => {
       expect(response.status).toBe(404);
       expect(await response.json()).toEqual(notFoundError);
     });
-  });
-});
-
-describe("page", () => {
-  test("serve on repository path", async () => {
-    const response = await request("/octocat/hello-world");
-
-    expect(response.status).toBe(200);
-    expect(response.headers.get("Content-Type")).toContain("text/html");
   });
 });

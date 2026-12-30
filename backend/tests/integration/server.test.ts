@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { startServer } from "../utilities/server";
 
-describe("abort startup on missing", () => {
-  test("PORT", async () => {
+describe("abort startup", () => {
+  test("missing PORT", async () => {
     const { exitCode, errorOutput } = await startServer({});
 
     expect(errorOutput).toContain("PORT");
