@@ -1,0 +1,34 @@
+import { spyOn } from "bun:test";
+import type { ErrorResponse } from "../../../shared/types/error";
+import type { RepositoryOverview } from "../../../shared/types/repository";
+
+const overview: RepositoryOverview = {
+  fullName: "octocat/hello-world",
+  description: "My first repository",
+  stars: 80,
+  forks: 9,
+  openIssues: 2,
+  language: "TypeScript",
+  pushedAt: "2026-01-15T12:00:00Z",
+};
+
+// Only the overview of octocat/hello-world exists.
+export function mockApi() {
+  const fakeFetch = (input: string | URL | Request): Promise<Response> => {
+    const url = new URL(
+      input instanceof Request ? input.url : input,
+      window.location.href,
+    );
+    const error: ErrorResponse = { message: "Not Found" };
+
+    return Promise.resolve(
+      url.pathname === "/octocat/hello-world"
+        ? Response.json(overview)
+        : Response.json(error, { status: 404 }),
+    );
+  };
+
+  return spyOn(globalThis, "fetch").mockImplementation(
+    Object.assign(fakeFetch, { preconnect() {} }),
+  );
+}
