@@ -18,7 +18,11 @@ export const dashboard: RepositoryDashboard = {
     hasLicense: true,
     hasContributing: false,
   },
-  languages: [{ name: "TypeScript", percentage: 100 }],
+  languages: [
+    { name: "TypeScript", percentage: 75 },
+    { name: "CSS", percentage: 20 },
+    { name: "HTML", percentage: 5 },
+  ],
   contributors: [
     {
       username: "monalisa",
@@ -33,8 +37,15 @@ export const dashboard: RepositoryDashboard = {
       contributions: 45,
     },
   ],
-  hourlyCommits: [],
-  weeklyCommits: [],
+  // Every count is unique, and none can be mistaken for an hour.
+  hourlyCommits: Array.from({ length: 7 }, (_, day) =>
+    Array.from({ length: 24 }, (_, hour) => 100 + day * 24 + hour),
+  ),
+  weeklyCommits: [
+    { weekStart: "2025-12-28", commits: 37 },
+    { weekStart: "2026-01-04", commits: 52 },
+    { weekStart: "2026-01-11", commits: 41 },
+  ],
 };
 
 // Only octocat/hello-world exists. Responses are held until `ready` resolves.

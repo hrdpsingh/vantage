@@ -1,10 +1,14 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { cleanup, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { dashboard, mockApi } from "../utilities/api-mock";
+import { readChart } from "../utilities/chart";
+import { mockLayout } from "../utilities/layout-mock";
 import { renderAt } from "../utilities/Render";
 
 beforeEach(async () => {
   mockApi();
+  mockLayout();
   await renderAt("/octocat/hello-world");
 });
 
@@ -68,8 +72,54 @@ describe("dashboard page", () => {
       }
     });
 
-    test.todo("language breakdown with pie chart");
-    test.todo("past year commits with spline chart");
-    test.todo("hour wise commits with bar chart and day dropdown");
+    test("language breakdown with pie chart", async () => {
+      const section = await findSection(/language/i);
+      const points = await readChart(section, dashboard.languages.length);
+
+      expect(points).toEqual(
+        dashboard.languages.map(
+          ({ name, percentage }) =>
+            expect.stringMatching(
+              new RegExp(`${name}.*\\b${percentage}\\b`),
+            ) as string,
+        ),
+      );
+    });
+
+    test("past year commits with spline chart", async () => {
+      const section = await findSection(/past year/i);
+      const points = await readChart(section, dashboard.weeklyCommits.length);
+
+      expect(points).toEqual(
+        dashboard.weeklyCommits.map(
+          ({ weekStart, commits }) =>
+            expect.stringMatching(
+              new RegExp(`${weekStart}.*${commits}`),
+            ) as string,
+        ),
+      );
+    });
+
+    // GitHub numbers days from Sunday.
+    test.each([
+      ["Sunday", 0],
+      ["Wednesday", 3],
+    ])(
+      "hour wise commits with bar chart and day dropdown on %s",
+      async (name, day) => {
+        const section = await findSection(/hour/i);
+        const dropdown = section.getByRole("combobox", { name: /day/i });
+        const hours = dashboard.hourlyCommits[day];
+
+        await userEvent.selectOptions(dropdown, name);
+        const points = await readChart(section, hours.length);
+
+        expect(points).toEqual(
+          hours.map(
+            (commits) => expect.stringContaining(String(commits)) as string,
+          ),
+        );
+      },
+    );
   });
 });
