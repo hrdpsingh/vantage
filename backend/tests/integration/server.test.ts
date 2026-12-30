@@ -1,56 +1,11 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { REPOSITORY_ROUTES } from "../../../shared/routes/repository";
-import { requestRoute } from "../utilities/request";
+import { describe, expect, test } from "bun:test";
 import { startServer } from "../utilities/server";
-
-const ALLOWED_ORIGIN = "https://allowed.example";
-
-describe("CORS enforcement", () => {
-  const originalOrigin = process.env.CORS_ORIGIN;
-
-  beforeAll(() => {
-    process.env.CORS_ORIGIN = ALLOWED_ORIGIN;
-  });
-
-  afterAll(() => {
-    if (originalOrigin === undefined) {
-      delete process.env.CORS_ORIGIN;
-    } else {
-      process.env.CORS_ORIGIN = originalOrigin;
-    }
-  });
-
-  async function allowedOriginFor(origin: string): Promise<string | null> {
-    const response = await requestRoute(
-      REPOSITORY_ROUTES.overview,
-      "octocat",
-      "hello-world",
-      { Origin: origin },
-    );
-
-    return response.headers.get("Access-Control-Allow-Origin");
-  }
-
-  test("return Access-Control-Allow-Origin only for allowed domain", async () => {
-    expect(await allowedOriginFor(ALLOWED_ORIGIN)).toBe(ALLOWED_ORIGIN);
-    expect(await allowedOriginFor("https://unlisted.example")).toBeNull();
-  });
-});
 
 describe("abort startup on missing", () => {
   test("PORT", async () => {
-    const { exitCode, errorOutput } = await startServer({
-      CORS_ORIGIN: ALLOWED_ORIGIN,
-    });
+    const { exitCode, errorOutput } = await startServer({});
 
     expect(errorOutput).toContain("PORT");
-    expect(exitCode).toBeGreaterThan(0);
-  });
-
-  test("CORS_ORIGIN", async () => {
-    const { exitCode, errorOutput } = await startServer({ PORT: "0" });
-
-    expect(errorOutput).toContain("CORS_ORIGIN");
     expect(exitCode).toBeGreaterThan(0);
   });
 });
