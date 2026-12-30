@@ -56,7 +56,23 @@ describe("home page", () => {
         mock.restore();
       });
 
-      test.todo("show loading animation while waiting");
+      test("show loading animation while waiting", async () => {
+        const { promise, resolve } = Promise.withResolvers<void>();
+        mockApi(promise);
+
+        await renderAt("/");
+        expect(screen.queryByRole("status", { name: /loading/i })).toBeNull();
+
+        await submitRepository("octocat", "hello-world");
+        expect(
+          await screen.findByRole("status", { name: /loading/i }),
+        ).not.toBeNull();
+
+        resolve();
+        await waitFor(() => {
+          expect(screen.queryByRole("status", { name: /loading/i })).toBeNull();
+        });
+      });
 
       describe("valid", () => {
         test("navigate to dashboard page", async () => {

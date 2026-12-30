@@ -37,20 +37,22 @@ export const dashboard: RepositoryDashboard = {
   weeklyCommits: [],
 };
 
-// Only octocat/hello-world exists.
-export function mockApi() {
-  const fakeFetch = (input: string | URL | Request): Promise<Response> => {
+// Only octocat/hello-world exists. Responses are held until `ready` resolves.
+export function mockApi(ready: Promise<void> = Promise.resolve()) {
+  const fakeFetch = async (
+    input: string | URL | Request,
+  ): Promise<Response> => {
     const url = new URL(
       input instanceof Request ? input.url : input,
       window.location.href,
     );
     const error: ErrorResponse = { message: "Not Found" };
 
-    return Promise.resolve(
-      url.pathname === "/api/octocat/hello-world"
-        ? Response.json(dashboard)
-        : Response.json(error, { status: 404 }),
-    );
+    await ready;
+
+    return url.pathname === "/api/octocat/hello-world"
+      ? Response.json(dashboard)
+      : Response.json(error, { status: 404 });
   };
 
   return spyOn(globalThis, "fetch").mockImplementation(
