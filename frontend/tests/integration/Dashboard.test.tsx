@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { dashboard, mockApi } from "../utilities/api-mock";
+import { dashboard } from "../fixtures/api-responses";
+import { mockApi } from "../utilities/api-mock";
 import { readChart } from "../utilities/chart";
 import { mockLayout } from "../utilities/layout-mock";
 import { renderAt } from "../utilities/Render";

@@ -1,4 +1,4 @@
-import { join } from "node:path";
+import { spawnServer } from "./server";
 
 const STARTUP_TIMEOUT = 4000;
 
@@ -27,15 +27,7 @@ export async function startFrontendServer(apiUrl: string) {
   const port = await findFreePort();
   const url = `http://localhost:${port}`;
 
-  const server = Bun.spawn(
-    [process.execPath, "--no-env-file", "source/server.ts"],
-    {
-      cwd: join(import.meta.dir, "../.."),
-      env: { PORT: String(port), API_URL: apiUrl },
-      stdout: "ignore",
-      stderr: "pipe",
-    },
-  );
+  const server = spawnServer({ PORT: String(port), API_URL: apiUrl });
 
   const stop = async () => {
     server.kill();

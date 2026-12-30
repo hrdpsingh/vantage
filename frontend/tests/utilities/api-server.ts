@@ -1,7 +1,4 @@
-import type { ErrorResponse } from "../../../shared/types/error";
-import { dashboard } from "./api-mock";
-
-export const notFoundError: ErrorResponse = { message: "Not Found" };
+import { dashboard, notFoundError } from "../fixtures/api-responses";
 
 // Only octocat/hello-world exists. The path of every request is
 // recorded.

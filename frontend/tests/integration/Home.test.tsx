@@ -4,6 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { mockApi } from "../utilities/api-mock";
 import { renderAt } from "../utilities/Render";
 
+beforeEach(async () => {
+  await renderAt("/");
+});
+
 afterEach(cleanup);
 
 async function submitRepository(owner: string, repository: string) {
@@ -21,26 +25,20 @@ describe("home page", () => {
   describe("repository form", () => {
     describe("display", () => {
       describe("input field", () => {
-        test("owner", async () => {
-          await renderAt("/");
-
+        test("owner", () => {
           expect(
             screen.queryByRole("textbox", { name: /owner/i }),
           ).not.toBeNull();
         });
 
-        test("repository", async () => {
-          await renderAt("/");
-
+        test("repository", () => {
           expect(
             screen.queryByRole("textbox", { name: /repository/i }),
           ).not.toBeNull();
         });
       });
 
-      test("submit button", async () => {
-        await renderAt("/");
-
+      test("submit button", () => {
         expect(
           screen.queryByRole("button", { name: /submit/i }),
         ).not.toBeNull();
@@ -60,7 +58,6 @@ describe("home page", () => {
         const { promise, resolve } = Promise.withResolvers<void>();
         mockApi(promise);
 
-        await renderAt("/");
         expect(screen.queryByRole("status", { name: /loading/i })).toBeNull();
 
         await submitRepository("octocat", "hello-world");
@@ -76,7 +73,6 @@ describe("home page", () => {
 
       describe("valid", () => {
         test("navigate to dashboard page", async () => {
-          await renderAt("/");
           await submitRepository("octocat", "hello-world");
 
           await waitFor(() => {
@@ -87,7 +83,6 @@ describe("home page", () => {
 
       describe("invalid", () => {
         test("show not found error", async () => {
-          await renderAt("/");
           await submitRepository("octocat", "missing");
 
           expect(await screen.findByText(/not found/i)).not.toBeNull();

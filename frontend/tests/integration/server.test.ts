@@ -1,26 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { dashboard } from "../utilities/api-mock";
-import { notFoundError, startApiServer } from "../utilities/api-server";
+import { dashboard, notFoundError } from "../fixtures/api-responses";
+import { startApiServer } from "../utilities/api-server";
 import { startFrontendServer } from "../utilities/frontend-server";
 import { startServer } from "../utilities/server";
-
-let api: ReturnType<typeof startApiServer>;
-let frontend: Awaited<ReturnType<typeof startFrontendServer>> | undefined;
-
-beforeEach(async () => {
-  api = startApiServer();
-  frontend = await startFrontendServer(api.url);
-});
-
-afterEach(async () => {
-  await frontend?.stop();
-  frontend = undefined;
-  await api.stop();
-});
-
-function request(path: string): Promise<Response> {
-  return fetch(`${frontend?.url}${path}`);
-}
 
 describe("abort startup on missing", () => {
   test("API_URL", async () => {
@@ -41,6 +23,24 @@ describe("abort startup on missing", () => {
 });
 
 describe("api proxy", () => {
+  let api: ReturnType<typeof startApiServer>;
+  let frontend: Awaited<ReturnType<typeof startFrontendServer>> | undefined;
+
+  beforeEach(async () => {
+    api = startApiServer();
+    frontend = await startFrontendServer(api.url);
+  });
+
+  afterEach(async () => {
+    await frontend?.stop();
+    frontend = undefined;
+    await api.stop();
+  });
+
+  function request(path: string): Promise<Response> {
+    return fetch(`${frontend?.url}${path}`);
+  }
+
   test("forward path without API prefix", async () => {
     await request("/api/octocat/hello-world");
 
