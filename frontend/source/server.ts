@@ -1,3 +1,4 @@
+import "./configuration/environment";
 import index from "./index.html";
 import { forwardToApi } from "./routes/api";
 

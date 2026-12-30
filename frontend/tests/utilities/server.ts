@@ -6,7 +6,7 @@ export async function startServer(
   // Only the given variables are set, so none leak in from .env files or the
   // shell. A server that does not abort is killed after the timeout.
   const server = Bun.spawn(
-    [process.execPath, "--no-env-file", "source/index.html"],
+    [process.execPath, "--no-env-file", "source/server.ts"],
     {
       cwd: join(import.meta.dir, "../.."),
       env,

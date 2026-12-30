@@ -1,7 +1,4 @@
-preload = ["./source/configuration/environment.ts"]
-
 [test]
-preload = ["./tests/setup.ts"]
 environment = "jsdom"
 
 [lint]
