@@ -12,7 +12,7 @@
     "backend:lint": "bun lint --cwd ./backend . ../shared",
     "backend:typecheck": "bun check --cwd ./backend",
     "backend:test": "bun test --cwd ./backend",
-    "backend:build": "bun build --cwd ./backend ./source/server.ts --outdir ./distribution --target bun",
-    "backend:development": "bun --cwd ./backend --hot ./source/server.ts"
+    "backend:development": "bun --cwd ./backend --hot ./source/server.ts",
+    "backend:start": "bun --cwd ./backend ./source/server.ts"
   }
 }

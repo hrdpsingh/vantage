@@ -7,7 +7,6 @@ bun run format
 bun run backend:lint
 bun run backend:typecheck
 bun run backend:test
-bun run backend:build
 ```
 
 ## Project Guidelines

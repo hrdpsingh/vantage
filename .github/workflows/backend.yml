@@ -35,4 +35,3 @@ jobs:
       - run: bun run backend:lint
       - run: bun run backend:typecheck
       - run: bun run backend:test
-      - run: bun run backend:build
