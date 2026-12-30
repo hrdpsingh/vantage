@@ -1,6 +1,7 @@
 import { Octokit } from "octokit";
 import type {
   RepositoryContributor,
+  RepositoryDashboard,
   RepositoryHealth,
   RepositoryHourlyCommits,
   RepositoryLanguage,
@@ -11,7 +12,38 @@ import type {
 // Without this, a rate-limited request waits for the limit to reset.
 const octokit = new Octokit({ throttle: { enabled: false } });
 
-export async function getRepositoryOverview(
+// Fails as a whole if any request fails, so a dashboard is never partial.
+export async function getRepositoryDashboard(
+  owner: string,
+  repository: string,
+): Promise<RepositoryDashboard> {
+  const [
+    overview,
+    health,
+    languages,
+    contributors,
+    hourlyCommits,
+    weeklyCommits,
+  ] = await Promise.all([
+    getRepositoryOverview(owner, repository),
+    getRepositoryHealth(owner, repository),
+    getRepositoryLanguages(owner, repository),
+    getRepositoryContributors(owner, repository),
+    getRepositoryHourlyCommits(owner, repository),
+    getRepositoryWeeklyCommits(owner, repository),
+  ]);
+
+  return {
+    overview,
+    health,
+    languages,
+    contributors,
+    hourlyCommits,
+    weeklyCommits,
+  };
+}
+
+async function getRepositoryOverview(
   owner: string,
   repository: string,
 ): Promise<RepositoryOverview> {
@@ -28,7 +60,7 @@ export async function getRepositoryOverview(
   };
 }
 
-export async function getRepositoryHealth(
+async function getRepositoryHealth(
   owner: string,
   repository: string,
 ): Promise<RepositoryHealth> {
@@ -45,7 +77,7 @@ export async function getRepositoryHealth(
   };
 }
 
-export async function getRepositoryLanguages(
+async function getRepositoryLanguages(
   owner: string,
   repository: string,
 ): Promise<RepositoryLanguage[]> {
@@ -61,7 +93,7 @@ export async function getRepositoryLanguages(
   }));
 }
 
-export async function getRepositoryContributors(
+async function getRepositoryContributors(
   owner: string,
   repository: string,
 ): Promise<RepositoryContributor[]> {
@@ -80,7 +112,7 @@ export async function getRepositoryContributors(
   }));
 }
 
-export async function getRepositoryHourlyCommits(
+async function getRepositoryHourlyCommits(
   owner: string,
   repository: string,
 ): Promise<RepositoryHourlyCommits> {
@@ -103,7 +135,7 @@ export async function getRepositoryHourlyCommits(
   return commits;
 }
 
-export async function getRepositoryWeeklyCommits(
+async function getRepositoryWeeklyCommits(
   owner: string,
   repository: string,
 ): Promise<RepositoryWeeklyCommits[]> {

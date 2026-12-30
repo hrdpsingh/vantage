@@ -1,9 +1,9 @@
 import type { ErrorResponse } from "../../../shared/types/error";
-import { overview } from "./api-mock";
+import { dashboard } from "./api-mock";
 
 export const notFoundError: ErrorResponse = { message: "Not Found" };
 
-// Only the overview of octocat/hello-world exists. The path of every request is
+// Only octocat/hello-world exists. The path of every request is
 // recorded.
 export function startApiServer() {
   const requestedPaths: string[] = [];
@@ -15,7 +15,7 @@ export function startApiServer() {
       requestedPaths.push(pathname);
 
       return pathname === "/octocat/hello-world"
-        ? Response.json(overview)
+        ? Response.json(dashboard)
         : Response.json(notFoundError, { status: 404 });
     },
   });

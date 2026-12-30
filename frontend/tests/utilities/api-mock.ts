@@ -1,18 +1,30 @@
 import { spyOn } from "bun:test";
 import type { ErrorResponse } from "../../../shared/types/error";
-import type { RepositoryOverview } from "../../../shared/types/repository";
+import type { RepositoryDashboard } from "../../../shared/types/repository";
 
-export const overview: RepositoryOverview = {
-  fullName: "octocat/hello-world",
-  description: "My first repository",
-  stars: 80,
-  forks: 9,
-  openIssues: 2,
-  language: "TypeScript",
-  pushedAt: "2026-01-15T12:00:00Z",
+export const dashboard: RepositoryDashboard = {
+  overview: {
+    fullName: "octocat/hello-world",
+    description: "My first repository",
+    stars: 80,
+    forks: 9,
+    openIssues: 2,
+    language: "TypeScript",
+    pushedAt: "2026-01-15T12:00:00Z",
+  },
+  health: {
+    healthPercentage: 66,
+    hasReadme: true,
+    hasLicense: true,
+    hasContributing: false,
+  },
+  languages: [{ name: "TypeScript", percentage: 100 }],
+  contributors: [],
+  hourlyCommits: [],
+  weeklyCommits: [],
 };
 
-// Only the overview of octocat/hello-world exists.
+// Only octocat/hello-world exists.
 export function mockApi() {
   const fakeFetch = (input: string | URL | Request): Promise<Response> => {
     const url = new URL(
@@ -23,7 +35,7 @@ export function mockApi() {
 
     return Promise.resolve(
       url.pathname === "/api/octocat/hello-world"
-        ? Response.json(overview)
+        ? Response.json(dashboard)
         : Response.json(error, { status: 404 }),
     );
   };

@@ -1,10 +1,10 @@
 import type { ErrorResponse } from "../../../shared/types/error";
-import type { RepositoryOverview } from "../../../shared/types/repository";
+import type { RepositoryDashboard } from "../../../shared/types/repository";
 
-export async function getRepositoryOverview(
+export async function getRepositoryDashboard(
   owner: string,
   repository: string,
-): Promise<RepositoryOverview> {
+): Promise<RepositoryDashboard> {
   const response = await fetch(
     `/api/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}`,
   );
@@ -14,5 +14,5 @@ export async function getRepositoryOverview(
     throw new Error(message);
   }
 
-  return (await response.json()) as RepositoryOverview;
+  return (await response.json()) as RepositoryDashboard;
 }

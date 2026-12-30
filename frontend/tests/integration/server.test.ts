@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { overview } from "../utilities/api-mock";
+import { dashboard } from "../utilities/api-mock";
 import { notFoundError, startApiServer } from "../utilities/api-server";
 import { startFrontendServer } from "../utilities/frontend-server";
 import { startServer } from "../utilities/server";
@@ -42,9 +42,9 @@ describe("abort startup on missing", () => {
 
 describe("api proxy", () => {
   test("forward path without API prefix", async () => {
-    await request("/api/octocat/hello-world/commits/hourly");
+    await request("/api/octocat/hello-world");
 
-    expect(api.requestedPaths).toEqual(["/octocat/hello-world/commits/hourly"]);
+    expect(api.requestedPaths).toEqual(["/octocat/hello-world"]);
   });
 
   describe("return from API", () => {
@@ -52,7 +52,7 @@ describe("api proxy", () => {
       const response = await request("/api/octocat/hello-world");
 
       expect(response.status).toBe(200);
-      expect(await response.json()).toEqual(overview);
+      expect(await response.json()).toEqual(dashboard);
     });
 
     test("error status and body", async () => {

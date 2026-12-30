@@ -33,3 +33,12 @@ export interface RepositoryWeeklyCommits {
   weekStart: string;
   commits: number;
 }
+
+export interface RepositoryDashboard {
+  overview: RepositoryOverview;
+  health: RepositoryHealth;
+  languages: RepositoryLanguage[];
+  contributors: RepositoryContributor[];
+  hourlyCommits: RepositoryHourlyCommits;
+  weeklyCommits: RepositoryWeeklyCommits[];
+}

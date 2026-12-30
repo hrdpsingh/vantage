@@ -1,5 +1,5 @@
 import { type SubmitEvent, useState } from "react";
-import { getRepositoryOverview } from "../services/repository";
+import { getRepositoryDashboard } from "../services/repository";
 import { navigate } from "../utilities/navigation";
 
 const LABEL_CLASSES =
@@ -22,7 +22,7 @@ export function Home() {
     setIsSubmitting(true);
 
     try {
-      await getRepositoryOverview(owner, repository);
+      await getRepositoryDashboard(owner, repository);
       navigate(
         `/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}`,
       );
