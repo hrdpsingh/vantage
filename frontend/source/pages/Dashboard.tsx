@@ -1,6 +1,9 @@
 import { Contributors } from "../components/Contributors";
 import { Health } from "../components/Health";
+import { HourlyCommits } from "../components/HourlyCommits";
+import { Languages } from "../components/Languages";
 import { Overview } from "../components/Overview";
+import { WeeklyCommits } from "../components/WeeklyCommits";
 import { useRepositoryDashboard } from "../hooks/use-repository-dashboard";
 
 interface DashboardProps {
@@ -20,6 +23,9 @@ export function Dashboard({ owner, repository }: DashboardProps) {
           <Overview overview={dashboard.overview} />
           <Health health={dashboard.health} />
           <Contributors contributors={dashboard.contributors} />
+          <Languages languages={dashboard.languages} />
+          <WeeklyCommits weeklyCommits={dashboard.weeklyCommits} />
+          <HourlyCommits hourlyCommits={dashboard.hourlyCommits} />
         </>
       )}
     </main>

@@ -20,3 +20,15 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 }
+
+:root {
+  --chart-surface: light-dark(#ffffff, #171717);
+  --chart-text: light-dark(#525252, #a3a3a3);
+  --chart-grid: light-dark(#e5e5e5, #262626);
+  --chart-accent: light-dark(#1d4ed8, #60a5fa);
+  --chart-share-1: light-dark(#1e3a8a, #cce3fd);
+  --chart-share-2: light-dark(#1d4ed8, #84b9f3);
+  --chart-share-3: light-dark(#3b82f6, #3b82f6);
+  --chart-share-4: light-dark(#84b9f3, #1d4ed8);
+  --chart-share-other: light-dark(#a3a3a3, #525252);
+}
