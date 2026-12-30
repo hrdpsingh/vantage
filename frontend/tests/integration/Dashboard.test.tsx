@@ -67,5 +67,9 @@ describe("dashboard page", () => {
         ).not.toBeNull();
       }
     });
+
+    test.todo("language breakdown with pie chart");
+    test.todo("past year commits with spline chart");
+    test.todo("hour wise commits with bar chart and day dropdown");
   });
 });
