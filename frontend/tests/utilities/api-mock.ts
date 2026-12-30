@@ -2,7 +2,7 @@ import { spyOn } from "bun:test";
 import type { ErrorResponse } from "../../../shared/types/error";
 import type { RepositoryOverview } from "../../../shared/types/repository";
 
-const overview: RepositoryOverview = {
+export const overview: RepositoryOverview = {
   fullName: "octocat/hello-world",
   description: "My first repository",
   stars: 80,
