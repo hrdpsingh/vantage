@@ -40,6 +40,7 @@ Co-authored-by: Claude <noreply@anthropic.com>
 ### Testing
 
 - Convert `test.todo` items into failing tests
+- Remove `test.skip` items
 - Do not read `source` during red phase
 - Do not assert visual appearance
 
