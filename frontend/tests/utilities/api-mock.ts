@@ -22,7 +22,7 @@ export function mockApi() {
     const error: ErrorResponse = { message: "Not Found" };
 
     return Promise.resolve(
-      url.pathname === "/octocat/hello-world"
+      url.pathname === "/api/octocat/hello-world"
         ? Response.json(overview)
         : Response.json(error, { status: 404 }),
     );

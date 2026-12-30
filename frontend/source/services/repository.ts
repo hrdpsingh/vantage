@@ -6,7 +6,7 @@ export async function getRepositoryOverview(
   repository: string,
 ): Promise<RepositoryOverview> {
   const response = await fetch(
-    `${process.env.API_URL}/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}`,
+    `/api/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}`,
   );
 
   if (!response.ok) {
