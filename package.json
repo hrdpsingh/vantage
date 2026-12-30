@@ -8,11 +8,11 @@
     "frontend:typecheck": "bun check --cwd ./frontend",
     "frontend:test": "bun test --cwd ./frontend",
     "frontend:development": "bun --cwd ./frontend --hot ./source/server.ts",
-    "frontend:start": "bun --cwd ./frontend ./source/server.ts",
+    "frontend:production": "bun --cwd ./frontend ./source/server.ts",
     "backend:lint": "bun lint --cwd ./backend . ../shared",
     "backend:typecheck": "bun check --cwd ./backend",
     "backend:test": "bun test --cwd ./backend",
     "backend:development": "bun --cwd ./backend --hot ./source/server.ts",
-    "backend:start": "bun --cwd ./backend ./source/server.ts"
+    "backend:production": "bun --cwd ./backend ./source/server.ts"
   }
 }
