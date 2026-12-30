@@ -8,8 +8,21 @@ afterEach(cleanup);
 
 describe("website header", () => {
   describe("display", () => {
-    test.todo("website name");
-    test.todo("change theme button");
+    test("website name", async () => {
+      await renderAt("/");
+
+      const header = within(screen.getByRole("banner"));
+
+      expect(header.queryByText(/vantage/i)).not.toBeNull();
+    });
+
+    test("change theme button", async () => {
+      await renderAt("/");
+
+      const header = within(screen.getByRole("banner"));
+
+      expect(header.queryByRole("button", { name: /theme/i })).not.toBeNull();
+    });
   });
 
   test("visible on every page", async () => {
