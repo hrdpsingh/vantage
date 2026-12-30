@@ -1,7 +1,16 @@
-import { beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import type { ErrorResponse } from "../../../shared/types/error";
 import type { RepositoryDashboard } from "../../../shared/types/repository";
+import { mockGitHub } from "../utilities/github-mock";
 import { requestRepository } from "../utilities/request";
+
+beforeEach(() => {
+  mockGitHub();
+});
+
+afterEach(() => {
+  mock.restore();
+});
 
 describe("owner and repository", () => {
   describe("valid", () => {
