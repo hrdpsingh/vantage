@@ -32,6 +32,7 @@ Co-authored-by: Claude <noreply@anthropic.com>
 
 - Base colors should be neutral
 - Use shades of blue for accents
+- Apply subtle rounding to corners
 - Create light theme and dark theme
 - Avoid layer effects
 
