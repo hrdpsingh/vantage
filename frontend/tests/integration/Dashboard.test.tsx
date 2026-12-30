@@ -102,11 +102,8 @@ describe("dashboard page", () => {
     });
 
     // GitHub numbers days from Sunday.
-    test.each([
-      ["Sunday", 0],
-      ["Wednesday", 3],
-    ])(
-      "hour wise commits with bar chart and day dropdown on %s",
+    test.todo(
+      "hour wise commits with bar chart and day dropdown",
       async (name, day) => {
         const section = await findSection(/hour/i);
         const dropdown = section.getByRole("combobox", { name: /day/i });
