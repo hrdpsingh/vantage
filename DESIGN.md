@@ -7,15 +7,15 @@
 - **Accent:** #2563EB
 - **Accent Hover:** #1D4ED8
 - **Accent Disabled:** #BFDBFE
-- **Background:** #efefef
-- **Surface:** #FAFAFA
-- **Elevated:** #FFFFFF
-- **Border:** #cdcdcd
-- **Primary Text:** #171717
-- **Muted Text:** #646464
+- **Background:** #EBF0F7
+- **Surface:** #F3F7FD
+- **Elevated:** #F9FBFF
+- **Border:** #C6D0DE
+- **Primary Text:** #131A26
+- **Muted Text:** #566173
 - **Red:** #C62A2F
 - **Orange:** #B54708
-- **Yellow:** #856000
+- **Yellow:** #b38000
 - **Green:** #1B7A43
 - **Blue:** #2563EB
 - **Purple:** #7C3AED
@@ -26,12 +26,12 @@
 - **Accent:** #60A5FA
 - **Accent Hover:** #93C5FD
 - **Accent Disabled:** #1E3A5F
-- **Background:** #0F0F0F
-- **Surface:** #181818
-- **Elevated:** #242424
-- **Border:** #383838
-- **Primary Text:** #EDEDED
-- **Muted Text:** #A3A3A3
+- **Background:** #0C0F15
+- **Surface:** #151921
+- **Elevated:** #1F252F
+- **Border:** #323A48
+- **Primary Text:** #EAEDF2
+- **Muted Text:** #9FA7B4
 - **Red:** #FF6B70
 - **Orange:** #FB923C
 - **Yellow:** #FACC15

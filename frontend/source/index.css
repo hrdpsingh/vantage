@@ -27,16 +27,16 @@
   --font-mono: "JetBrains Mono", monospace;
 
   --color-accent: light-dark(#2563eb, #60a5fa);
-  --color-background: light-dark(#efefef, #0f0f0f);
-  --color-surface: light-dark(#fafafa, #181818);
-  --color-elevated: light-dark(#ffffff, #242424);
-  --color-border: light-dark(#cdcdcd, #383838);
-  --color-primary: light-dark(#171717, #ededed);
-  --color-muted: light-dark(#646464, #a3a3a3);
+  --color-background: light-dark(#ebf0f7, #0c0f15);
+  --color-surface: light-dark(#f3f7fd, #151921);
+  --color-elevated: light-dark(#f9fbff, #1f252f);
+  --color-border: light-dark(#c6d0de, #323a48);
+  --color-primary: light-dark(#131a26, #eaedf2);
+  --color-muted: light-dark(#566173, #9fa7b4);
 
   --color-red: light-dark(#c62a2f, #ff6b70);
   --color-orange: light-dark(#b54708, #fb923c);
-  --color-yellow: light-dark(#856000, #facc15);
+  --color-yellow: light-dark(#b38000, #facc15);
   --color-green: light-dark(#1b7a43, #4ade80);
   --color-blue: light-dark(#2563eb, #60a5fa);
   --color-purple: light-dark(#7c3aed, #a78bfa);
