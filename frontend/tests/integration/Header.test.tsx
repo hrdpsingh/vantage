@@ -11,10 +11,18 @@ function getHeader() {
 }
 
 describe("website logo", () => {
-  test.todo("link to home page");
+  test("link to home page", async () => {
+    await renderAt("/authentication");
+
+    const link = getHeader().getByRole("link", { name: /vantage/i });
+
+    expect(link.getAttribute("href")).toBe("/");
+  });
 });
 
-test.todo("change theme button", () => {
+test("change theme button", async () => {
+  await renderAt("/");
+
   expect(getHeader().queryByRole("button", { name: /theme/i })).not.toBeNull();
 });
 
