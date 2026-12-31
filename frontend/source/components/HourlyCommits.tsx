@@ -70,7 +70,7 @@ export function HourlyCommits({ hourlyCommits }: HourlyCommitsProps) {
             <Bar
               dataKey="commits"
               name="Commits"
-              fill="var(--color-accent)"
+              fill="var(--color-orange)"
               maxBarSize={24}
               radius={[4, 4, 0, 0]}
               animationEasing={hasChosenDay ? "ease-out" : "linear"}

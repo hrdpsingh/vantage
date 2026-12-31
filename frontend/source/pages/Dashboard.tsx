@@ -51,10 +51,10 @@ export function Dashboard({ owner, repository }: DashboardProps) {
           <div className="grid grid-cols-1 lg:col-span-3">
             <HourlyCommits hourlyCommits={dashboard.hourlyCommits} />
           </div>
-          <div className="grid grid-cols-1 lg:col-span-2">
+          <div className="grid grid-cols-1 gap-6 lg:col-span-3 lg:grid-cols-2">
             <Contributors contributors={dashboard.contributors} />
+            <Languages languages={dashboard.languages} />
           </div>
-          <Languages languages={dashboard.languages} />
         </div>
       )}
     </main>

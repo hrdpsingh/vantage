@@ -36,9 +36,11 @@
 
   --color-red: #e5484d;
   --color-orange: #d9660f;
+  --color-yellow: #b58900;
   --color-green: #2e9e5b;
   --color-blue: #3b82f6;
   --color-purple: #8b5cf6;
+  --color-pink: #db4c94;
 }
 
 @layer base {

@@ -5,12 +5,13 @@ import { tooltipStyle } from "../utilities/chart";
 import { Section } from "./Section";
 
 const COLORS = [
-  "var(--color-blue)",
-  "var(--color-orange)",
-  "var(--color-purple)",
+  "var(--color-pink)",
   "var(--color-green)",
+  "var(--color-blue)",
+  "var(--color-purple)",
+  "var(--color-yellow)",
+  "var(--color-orange)",
 ];
-const OTHER_COLOR = "var(--color-muted)";
 
 interface LanguagesProps {
   languages: RepositoryLanguage[];
@@ -19,7 +20,7 @@ interface LanguagesProps {
 export function Languages({ languages }: LanguagesProps) {
   const slices = languages.map((language, index) => ({
     ...language,
-    fill: COLORS[index] ?? OTHER_COLOR,
+    fill: COLORS[index],
   }));
 
   return (
@@ -27,12 +28,14 @@ export function Languages({ languages }: LanguagesProps) {
       {slices.length === 0 ? (
         <p className="text-muted">No languages detected.</p>
       ) : (
-        <>
-          <PieChart responsive className="h-56 w-full">
+        <div className="flex flex-wrap items-center gap-4">
+          <PieChart responsive className="h-56 min-w-36 grow-4 basis-0">
             <Pie
               data={slices}
               dataKey="percentage"
               nameKey="name"
+              innerRadius="75%"
+              outerRadius="100%"
               stroke="var(--color-surface)"
               strokeWidth={2}
               animationEasing="linear"
@@ -42,7 +45,7 @@ export function Languages({ languages }: LanguagesProps) {
               formatter={(value) => `${String(value)}%`}
             />
           </PieChart>
-          <ul className="flex flex-col gap-2 text-sm">
+          <ul className="flex grow flex-col gap-2 text-sm">
             {slices.map(({ name, percentage, fill }) => (
               <li key={name} className="flex items-center gap-2">
                 <span
@@ -57,7 +60,7 @@ export function Languages({ languages }: LanguagesProps) {
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
     </Section>
   );

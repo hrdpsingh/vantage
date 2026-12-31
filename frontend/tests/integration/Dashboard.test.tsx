@@ -84,7 +84,7 @@ describe("dashboard page", () => {
       }
     });
 
-    test("language breakdown with pie chart", async () => {
+    test("language breakdown with donut chart", async () => {
       const section = await findSection(/language/i);
       const points = await readChart(section, dashboard.languages.length);
 

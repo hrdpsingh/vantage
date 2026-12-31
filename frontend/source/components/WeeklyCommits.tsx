@@ -1,8 +1,9 @@
 import { ChartSpline } from "lucide-react";
+import { useId } from "react";
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   Tooltip,
   XAxis,
   YAxis,
@@ -16,26 +17,43 @@ interface WeeklyCommitsProps {
 }
 
 export function WeeklyCommits({ weeklyCommits }: WeeklyCommitsProps) {
+  const gradientId = useId();
+
   return (
     <Section title="Past year commits" icon={ChartSpline}>
       {weeklyCommits.length === 0 ? (
         <p className="text-muted">Commit statistics are not available yet.</p>
       ) : (
-        <LineChart responsive data={weeklyCommits} className="h-64 w-full">
+        <AreaChart responsive data={weeklyCommits} className="h-64 w-full">
+          <defs>
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+              <stop
+                offset="0%"
+                stopColor="var(--color-purple)"
+                stopOpacity={0.4}
+              />
+              <stop
+                offset="100%"
+                stopColor="var(--color-purple)"
+                stopOpacity={0}
+              />
+            </linearGradient>
+          </defs>
           <CartesianGrid vertical={false} stroke="var(--color-border)" />
           <XAxis dataKey="weekStart" minTickGap={24} {...axisStyle} />
           <YAxis allowDecimals={false} width="auto" {...axisStyle} />
           <Tooltip {...tooltipStyle} />
-          <Line
+          <Area
             type="monotone"
             dataKey="commits"
             name="Commits"
-            stroke="var(--color-accent)"
+            stroke="var(--color-purple)"
             strokeWidth={2}
-            dot={false}
+            fill={`url(#${gradientId})`}
+            fillOpacity={1}
             animationEasing="linear"
           />
-        </LineChart>
+        </AreaChart>
       )}
     </Section>
   );
