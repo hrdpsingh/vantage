@@ -1,4 +1,4 @@
-import { ArrowRight, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { type ReactNode, type SubmitEvent, useId } from "react";
 
 interface AuthenticationFormProps {
@@ -35,10 +35,9 @@ export function AuthenticationForm({
       {children}
       <button
         type="submit"
-        className="flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 font-medium text-elevated transition-colors ease-out hover:bg-accent-hover"
+        className="cursor-pointer rounded-full bg-accent px-4 py-2 font-medium text-elevated transition-colors ease-out hover:bg-accent-hover"
       >
         Submit
-        <ArrowRight aria-hidden="true" size={20} />
       </button>
     </form>
   );

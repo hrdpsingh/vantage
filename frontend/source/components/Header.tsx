@@ -27,7 +27,7 @@ export function Header() {
           type="button"
           aria-label="Change theme"
           onClick={toggleTheme}
-          className="rounded-full p-2 text-muted transition-colors ease-out hover:bg-border hover:text-primary"
+          className="cursor-pointer rounded-full p-2 text-muted transition-colors ease-out hover:bg-border hover:text-primary"
         >
           <SunMoon aria-hidden="true" size={20} />
         </button>

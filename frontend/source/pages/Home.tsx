@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   AtSign,
   BookMarked,
   CircleAlert,
@@ -100,18 +99,18 @@ export function Home() {
         <button
           type="submit"
           disabled={isSubmitting}
+          aria-label="Submit"
           aria-busy={isSubmitting}
-          className="flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 font-medium text-elevated transition-colors ease-out enabled:hover:bg-accent-hover disabled:bg-accent-disabled disabled:text-muted"
+          className="flex items-center justify-center rounded-full bg-accent px-4 py-2 font-medium text-elevated transition-colors ease-out enabled:cursor-pointer enabled:hover:bg-accent-hover disabled:bg-accent-disabled disabled:text-muted"
         >
-          Submit
           {isSubmitting ? (
             <LoaderCircle
               aria-hidden="true"
-              size={20}
+              size={24}
               className="animate-spin"
             />
           ) : (
-            <ArrowRight aria-hidden="true" size={20} />
+            "Submit"
           )}
         </button>
       </form>
