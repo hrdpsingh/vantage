@@ -4,12 +4,13 @@ import type { RepositoryLanguage } from "../../../shared/types/repository";
 import { tooltipStyle } from "../utilities/chart";
 import { Section } from "./Section";
 
+// Ordered so that neighboring slices stay distinct for color-blind users.
 const COLORS = [
   "var(--color-pink)",
-  "var(--color-green)",
-  "var(--color-blue)",
-  "var(--color-purple)",
   "var(--color-yellow)",
+  "var(--color-blue)",
+  "var(--color-green)",
+  "var(--color-purple)",
   "var(--color-orange)",
 ];
 
