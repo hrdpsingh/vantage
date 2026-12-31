@@ -44,12 +44,26 @@ describe("owner and repository", () => {
       });
     });
 
-    test("language percentage breakdown", () => {
-      expect(dashboard.languages).toEqual([
-        { name: "TypeScript", percentage: 75 },
-        { name: "CSS", percentage: 20 },
-        { name: "HTML", percentage: 5 },
-      ]);
+    describe("language percentage breakdown", () => {
+      test("top 5 languages", () => {
+        const languages = dashboard.languages.filter(
+          ({ name }) => name !== "Other",
+        );
+
+        expect(languages).toEqual([
+          { name: "TypeScript", percentage: 50 },
+          { name: "CSS", percentage: 20 },
+          { name: "HTML", percentage: 10 },
+          { name: "JavaScript", percentage: 9 },
+          { name: "Shell", percentage: 5 },
+        ]);
+      });
+
+      test("remaining grouped into common bucket", () => {
+        expect(dashboard.languages.slice(5)).toEqual([
+          { name: "Other", percentage: 6 },
+        ]);
+      });
     });
 
     test("top 10 contributor details", () => {

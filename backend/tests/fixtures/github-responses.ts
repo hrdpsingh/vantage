@@ -20,9 +20,13 @@ export const githubCommunityProfile = {
 };
 
 export const githubLanguages = {
-  TypeScript: 7500,
+  TypeScript: 5000,
   CSS: 2000,
-  HTML: 500,
+  HTML: 1000,
+  JavaScript: 900,
+  Shell: 500,
+  Dockerfile: 400,
+  Makefile: 200,
 };
 
 export const githubContributors = Array.from({ length: 12 }, (_, index) => ({
