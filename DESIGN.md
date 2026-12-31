@@ -65,10 +65,10 @@
 - Image
 - Input field
 
-## Miscellaneous
+## Animations
 
-- **Layout:** Bento grid
-- **Animation:** Ease out
+- **User-triggered:** Ease out
+- **System-driven:** Linear
 
 ## Avoid
 
