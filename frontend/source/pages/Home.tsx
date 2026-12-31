@@ -100,19 +100,20 @@ export function Home() {
         <button
           type="submit"
           disabled={isSubmitting}
+          aria-busy={isSubmitting}
           className="flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 font-medium text-elevated transition-colors ease-out enabled:hover:bg-accent-hover disabled:bg-accent-disabled disabled:text-muted"
         >
           Submit
-          <ArrowRight aria-hidden="true" size={20} />
-        </button>
-        {isSubmitting && (
-          <div role="status" aria-label="Loading" className="self-center">
+          {isSubmitting ? (
             <LoaderCircle
               aria-hidden="true"
-              className="animate-spin text-accent"
+              size={20}
+              className="animate-spin"
             />
-          </div>
-        )}
+          ) : (
+            <ArrowRight aria-hidden="true" size={20} />
+          )}
+        </button>
       </form>
     </main>
   );

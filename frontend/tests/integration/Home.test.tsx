@@ -34,7 +34,22 @@ describe("input field", () => {
 });
 
 describe("submit button", () => {
-  test.todo("loading animation during wait");
+  afterEach(() => {
+    mock.restore();
+  });
+
+  test("loading animation during wait", async () => {
+    const { promise, resolve } = Promise.withResolvers<void>();
+    const findButton = (busy: boolean) =>
+      screen.findByRole("button", { name: /submit/i, busy });
+
+    mockApi(promise);
+    await submitRepository("octocat", "missing");
+    expect(await findButton(true)).not.toBeNull();
+
+    resolve();
+    expect(await findButton(false)).not.toBeNull();
+  });
 });
 
 describe("details submitted", () => {
