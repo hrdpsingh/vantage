@@ -1,3 +1,4 @@
+import { CircleAlert, LoaderCircle } from "lucide-react";
 import { Contributors } from "../components/Contributors";
 import { Health } from "../components/Health";
 import { HourlyCommits } from "../components/HourlyCommits";
@@ -15,18 +16,46 @@ export function Dashboard({ owner, repository }: DashboardProps) {
   const { dashboard, error } = useRepositoryDashboard(owner, repository);
 
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-8 text-neutral-900 dark:text-neutral-100">
-      {error && <p role="alert">{error}</p>}
-      {!dashboard && !error && <p role="status">Loading…</p>}
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      {error && (
+        <p
+          role="alert"
+          className="flex items-center justify-center gap-2 py-16"
+        >
+          <CircleAlert aria-hidden="true" size={20} className="text-red" />
+          {error}
+        </p>
+      )}
+      {!dashboard && !error && (
+        <p
+          role="status"
+          className="flex items-center justify-center gap-2 py-16 text-muted"
+        >
+          <LoaderCircle
+            aria-hidden="true"
+            size={20}
+            className="animate-spin text-accent"
+          />
+          Loading…
+        </p>
+      )}
       {dashboard && (
-        <>
-          <Overview overview={dashboard.overview} />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 lg:col-span-3">
+            <Overview overview={dashboard.overview} />
+          </div>
+          <div className="grid grid-cols-1 lg:col-span-2">
+            <WeeklyCommits weeklyCommits={dashboard.weeklyCommits} />
+          </div>
           <Health health={dashboard.health} />
-          <Contributors contributors={dashboard.contributors} />
+          <div className="grid grid-cols-1 lg:col-span-3">
+            <HourlyCommits hourlyCommits={dashboard.hourlyCommits} />
+          </div>
+          <div className="grid grid-cols-1 lg:col-span-2">
+            <Contributors contributors={dashboard.contributors} />
+          </div>
           <Languages languages={dashboard.languages} />
-          <WeeklyCommits weeklyCommits={dashboard.weeklyCommits} />
-          <HourlyCommits hourlyCommits={dashboard.hourlyCommits} />
-        </>
+        </div>
       )}
     </main>
   );

@@ -21,14 +21,28 @@
   color-scheme: dark;
 }
 
-:root {
-  --chart-surface: light-dark(#ffffff, #171717);
-  --chart-text: light-dark(#525252, #a3a3a3);
-  --chart-grid: light-dark(#e5e5e5, #262626);
-  --chart-accent: light-dark(#1d4ed8, #60a5fa);
-  --chart-share-1: light-dark(#1e3a8a, #cce3fd);
-  --chart-share-2: light-dark(#1d4ed8, #84b9f3);
-  --chart-share-3: light-dark(#3b82f6, #3b82f6);
-  --chart-share-4: light-dark(#84b9f3, #1d4ed8);
-  --chart-share-other: light-dark(#a3a3a3, #525252);
+@theme {
+  --font-serif: "Roboto Serif", serif;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-accent: light-dark(#2563eb, #60a5fa);
+  --color-background: light-dark(#f5f5f5, #0f0f0f);
+  --color-surface: light-dark(#fafafa, #181818);
+  --color-elevated: light-dark(#ffffff, #242424);
+  --color-border: light-dark(#e0e0e0, #383838);
+  --color-primary: light-dark(#171717, #ededed);
+  --color-muted: light-dark(#646464, #a3a3a3);
+
+  --color-red: #e5484d;
+  --color-orange: #d9660f;
+  --color-green: #2e9e5b;
+  --color-blue: #3b82f6;
+  --color-purple: #8b5cf6;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-primary;
+  }
 }

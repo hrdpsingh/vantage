@@ -1,3 +1,4 @@
+import { Users } from "lucide-react";
 import type { RepositoryContributor } from "../../../shared/types/repository";
 import { Section } from "./Section";
 
@@ -7,8 +8,8 @@ interface ContributorsProps {
 
 export function Contributors({ contributors }: ContributorsProps) {
   return (
-    <Section title="Contributors">
-      <ul className="flex flex-col gap-3">
+    <Section title="Contributors" icon={Users}>
+      <ul className="grid gap-x-12 gap-y-3 sm:grid-cols-2">
         {contributors.map((contributor) => (
           <li
             key={contributor.username}
@@ -16,18 +17,20 @@ export function Contributors({ contributors }: ContributorsProps) {
           >
             <a
               href={contributor.profileUrl}
-              className="flex items-center gap-3 text-blue-700 hover:underline dark:text-blue-400"
+              className="flex min-w-0 items-center gap-3 font-medium text-accent hover:underline"
             >
               <img
                 src={contributor.avatarUrl}
                 alt=""
                 width={32}
                 height={32}
-                className="rounded-full"
+                className="size-8 shrink-0 rounded-full bg-border"
               />
-              {contributor.username}
+              <span className="truncate">{contributor.username}</span>
             </a>
-            <span>Contributions: {contributor.contributions}</span>
+            <span className="shrink-0 text-sm text-muted">
+              Contributions: {contributor.contributions.toLocaleString("en")}
+            </span>
           </li>
         ))}
       </ul>

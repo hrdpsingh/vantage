@@ -1,14 +1,15 @@
 export const axisStyle = {
-  stroke: "var(--chart-grid)",
-  tick: { fill: "var(--chart-text)", fontSize: 12 },
+  stroke: "var(--color-border)",
+  tick: { fill: "var(--color-muted)", fontSize: 12 },
   tickLine: false,
 };
 
 export const tooltipStyle = {
+  animationEasing: "ease-out",
   contentStyle: {
-    backgroundColor: "var(--chart-surface)",
-    border: "1px solid var(--chart-grid)",
-    borderRadius: 4,
+    backgroundColor: "var(--color-elevated)",
+    border: "1px solid var(--color-border)",
+    borderRadius: 6,
   },
   itemStyle: { color: "inherit" },
-};
+} as const;

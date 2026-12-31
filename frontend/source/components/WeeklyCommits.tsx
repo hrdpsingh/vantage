@@ -1,3 +1,4 @@
+import { ChartSpline } from "lucide-react";
 import {
   CartesianGrid,
   Line,
@@ -16,12 +17,12 @@ interface WeeklyCommitsProps {
 
 export function WeeklyCommits({ weeklyCommits }: WeeklyCommitsProps) {
   return (
-    <Section title="Past year commits">
+    <Section title="Past year commits" icon={ChartSpline}>
       {weeklyCommits.length === 0 ? (
-        <p>Commit statistics are not available yet.</p>
+        <p className="text-muted">Commit statistics are not available yet.</p>
       ) : (
         <LineChart responsive data={weeklyCommits} className="h-64 w-full">
-          <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
+          <CartesianGrid vertical={false} stroke="var(--color-border)" />
           <XAxis dataKey="weekStart" minTickGap={24} {...axisStyle} />
           <YAxis allowDecimals={false} width="auto" {...axisStyle} />
           <Tooltip {...tooltipStyle} />
@@ -29,9 +30,10 @@ export function WeeklyCommits({ weeklyCommits }: WeeklyCommitsProps) {
             type="monotone"
             dataKey="commits"
             name="Commits"
-            stroke="var(--chart-accent)"
+            stroke="var(--color-accent)"
             strokeWidth={2}
             dot={false}
+            animationEasing="linear"
           />
         </LineChart>
       )}
