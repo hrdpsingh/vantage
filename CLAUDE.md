@@ -1,6 +1,6 @@
 # Project Guidelines
 
-**Bun.js Documentation:** `./backend/node_modules/bun-types/docs`
+**Bun.js Documentation:** `./backend/node_modules/bun-types/docs` 
 
 ## Commands
 

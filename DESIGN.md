@@ -40,12 +40,15 @@
 
 ## Typography
 
+Load them from Google Fonts.
+
 - **Serif:** Roboto Serif
 - **Sans-Serif:** Inter
 - **Monospace:** JetBrains Mono
 
 ## Icon Locations
 
+- Title
 - Label
 - Input field
 - Button
@@ -69,9 +72,3 @@
 
 - **User-triggered:** Ease out
 - **System-driven:** Linear
-
-## Avoid
-
-- Glow effect
-- Shadow
-- Gradient
