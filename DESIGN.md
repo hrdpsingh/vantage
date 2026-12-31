@@ -31,8 +31,9 @@
 
 ## Button
 
-- **Hover:** Pointer
-- **Content:** Icon or text
+- Show icon or text
+- Pointer on hover
+- Width determined by content
 
 ## Corner Radius
 

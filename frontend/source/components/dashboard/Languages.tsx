@@ -1,8 +1,8 @@
 import { CodeXml } from "lucide-react";
 import { Pie, PieChart, Tooltip } from "recharts";
-import type { RepositoryLanguage } from "../../../shared/types/repository";
-import { tooltipStyle } from "../utilities/chart";
-import { Section } from "./Section";
+import type { RepositoryLanguage } from "../../../../shared/types/repository";
+import { tooltipStyle } from "../../utilities/chart";
+import { Section } from "../Section";
 
 // Ordered so that neighboring slices stay distinct for color-blind users.
 const COLORS = [

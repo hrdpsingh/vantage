@@ -1,6 +1,6 @@
 import { Lock, LockKeyhole, Mail, User, UserPlus } from "lucide-react";
+import { InputField } from "../InputField";
 import { AuthenticationForm } from "./AuthenticationForm";
-import { InputField } from "./InputField";
 
 export function RegistrationForm() {
   return (

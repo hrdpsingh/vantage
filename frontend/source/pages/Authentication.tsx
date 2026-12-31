@@ -1,5 +1,5 @@
-import { LoginForm } from "../components/LoginForm";
-import { RegistrationForm } from "../components/RegistrationForm";
+import { LoginForm } from "../components/authentication/LoginForm";
+import { RegistrationForm } from "../components/authentication/RegistrationForm";
 import { useHash } from "../hooks/use-hash";
 
 const LINK_CLASSES =

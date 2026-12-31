@@ -1,9 +1,9 @@
 import { CalendarDays, ChevronDown, Clock } from "lucide-react";
 import { useId, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
-import type { RepositoryHourlyCommits } from "../../../shared/types/repository";
-import { axisStyle, tooltipStyle } from "../utilities/chart";
-import { Section } from "./Section";
+import type { RepositoryHourlyCommits } from "../../../../shared/types/repository";
+import { axisStyle, tooltipStyle } from "../../utilities/chart";
+import { Section } from "../Section";
 
 // GitHub numbers days from Sunday.
 const DAYS = [

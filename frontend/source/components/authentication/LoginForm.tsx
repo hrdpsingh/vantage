@@ -1,6 +1,6 @@
 import { Lock, LogIn, User } from "lucide-react";
+import { InputField } from "../InputField";
 import { AuthenticationForm } from "./AuthenticationForm";
-import { InputField } from "./InputField";
 
 export function LoginForm() {
   return (

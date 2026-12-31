@@ -1,6 +1,6 @@
 import { Users } from "lucide-react";
-import type { RepositoryContributor } from "../../../shared/types/repository";
-import { Section } from "./Section";
+import type { RepositoryContributor } from "../../../../shared/types/repository";
+import { Section } from "../Section";
 
 interface ContributorsProps {
   contributors: RepositoryContributor[];

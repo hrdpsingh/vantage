@@ -6,8 +6,8 @@ import {
   Star,
   Upload,
 } from "lucide-react";
-import type { RepositoryOverview } from "../../../shared/types/repository";
-import { Section } from "./Section";
+import type { RepositoryOverview } from "../../../../shared/types/repository";
+import { Section } from "../Section";
 
 interface OverviewProps {
   overview: RepositoryOverview;

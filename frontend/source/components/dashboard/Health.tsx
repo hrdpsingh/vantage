@@ -1,6 +1,6 @@
 import { CircleCheck, CircleX, HeartPulse } from "lucide-react";
-import type { RepositoryHealth } from "../../../shared/types/repository";
-import { Section } from "./Section";
+import type { RepositoryHealth } from "../../../../shared/types/repository";
+import { Section } from "../Section";
 
 interface HealthProps {
   health: RepositoryHealth;

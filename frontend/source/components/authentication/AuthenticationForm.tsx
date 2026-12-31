@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { type ReactNode, type SubmitEvent, useId } from "react";
+import { SubmitButton } from "../SubmitButton";
 
 interface AuthenticationFormProps {
   title: string;
@@ -33,12 +34,7 @@ export function AuthenticationForm({
         {title}
       </h1>
       {children}
-      <button
-        type="submit"
-        className="cursor-pointer rounded-full bg-accent px-4 py-2 font-medium text-elevated transition-colors ease-out hover:bg-accent-hover"
-      >
-        Submit
-      </button>
+      <SubmitButton />
     </form>
   );
 }

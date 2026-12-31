@@ -1,10 +1,10 @@
 import { CircleAlert, LoaderCircle } from "lucide-react";
-import { Contributors } from "../components/Contributors";
-import { Health } from "../components/Health";
-import { HourlyCommits } from "../components/HourlyCommits";
-import { Languages } from "../components/Languages";
-import { Overview } from "../components/Overview";
-import { WeeklyCommits } from "../components/WeeklyCommits";
+import { Contributors } from "../components/dashboard/Contributors";
+import { Health } from "../components/dashboard/Health";
+import { HourlyCommits } from "../components/dashboard/HourlyCommits";
+import { Languages } from "../components/dashboard/Languages";
+import { Overview } from "../components/dashboard/Overview";
+import { WeeklyCommits } from "../components/dashboard/WeeklyCommits";
 import { useRepositoryDashboard } from "../hooks/use-repository-dashboard";
 
 interface DashboardProps {

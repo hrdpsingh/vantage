@@ -8,9 +8,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { RepositoryWeeklyCommits } from "../../../shared/types/repository";
-import { axisStyle, tooltipStyle } from "../utilities/chart";
-import { Section } from "./Section";
+import type { RepositoryWeeklyCommits } from "../../../../shared/types/repository";
+import { axisStyle, tooltipStyle } from "../../utilities/chart";
+import { Section } from "../Section";
 
 interface WeeklyCommitsProps {
   weeklyCommits: RepositoryWeeklyCommits[];

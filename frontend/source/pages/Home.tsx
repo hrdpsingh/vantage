@@ -1,20 +1,11 @@
-import {
-  AtSign,
-  BookMarked,
-  CircleAlert,
-  LoaderCircle,
-  Slash,
-  User,
-} from "lucide-react";
+import { AtSign, BookMarked, CircleAlert, Slash, User } from "lucide-react";
 import { type SubmitEvent, useState } from "react";
+import { InputField } from "../components/InputField";
+import { SubmitButton } from "../components/SubmitButton";
 import { getRepositoryDashboard } from "../services/repository";
+import { getErrorMessage } from "../utilities/error";
 import { navigate } from "../utilities/navigation";
-
-const LABEL_CLASSES = "flex flex-col gap-1 text-sm text-muted";
-const INPUT_CLASSES =
-  "w-full rounded-md border border-border bg-elevated py-2 pr-3 pl-9 text-base text-primary transition-colors ease-out hover:border-muted focus-visible:outline-2 focus-visible:outline-accent";
-const INPUT_ICON_CLASSES =
-  "pointer-events-none absolute top-1/2 left-3 -translate-y-1/2";
+import { formatRepositoryPath } from "../utilities/repository-path";
 
 export function Home() {
   const [error, setError] = useState<string | null>(null);
@@ -32,11 +23,9 @@ export function Home() {
 
     try {
       await getRepositoryDashboard(owner, repository);
-      navigate(
-        `/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}`,
-      );
+      navigate(formatRepositoryPath(owner, repository));
     } catch (error) {
-      setError(error instanceof Error ? error.message : String(error));
+      setError(getErrorMessage(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -48,44 +37,22 @@ export function Home() {
         onSubmit={handleSubmit}
         className="mx-auto flex max-w-md flex-col gap-4"
       >
-        <label className={LABEL_CLASSES}>
-          <span className="flex items-center gap-1.5">
-            <User aria-hidden="true" size={16} />
-            Owner
-          </span>
-          <span className="relative">
-            <AtSign
-              aria-hidden="true"
-              size={16}
-              className={INPUT_ICON_CLASSES}
-            />
-            <input
-              type="text"
-              name="owner"
-              required
-              className={INPUT_CLASSES}
-            />
-          </span>
-        </label>
-        <label className={LABEL_CLASSES}>
-          <span className="flex items-center gap-1.5">
-            <BookMarked aria-hidden="true" size={16} />
-            Repository
-          </span>
-          <span className="relative">
-            <Slash
-              aria-hidden="true"
-              size={16}
-              className={INPUT_ICON_CLASSES}
-            />
-            <input
-              type="text"
-              name="repository"
-              required
-              className={INPUT_CLASSES}
-            />
-          </span>
-        </label>
+        <InputField
+          label="Owner"
+          icon={User}
+          prefixIcon={AtSign}
+          type="text"
+          name="owner"
+          required
+        />
+        <InputField
+          label="Repository"
+          icon={BookMarked}
+          prefixIcon={Slash}
+          type="text"
+          name="repository"
+          required
+        />
         {error && (
           <p role="alert" className="flex items-center gap-2">
             <CircleAlert
@@ -96,23 +63,7 @@ export function Home() {
             {error}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          aria-label="Submit"
-          aria-busy={isSubmitting}
-          className="flex items-center justify-center rounded-full bg-accent px-4 py-2 font-medium text-elevated transition-colors ease-out enabled:cursor-pointer enabled:hover:bg-accent-hover disabled:bg-accent-disabled disabled:text-muted"
-        >
-          {isSubmitting ? (
-            <LoaderCircle
-              aria-hidden="true"
-              size={24}
-              className="animate-spin"
-            />
-          ) : (
-            "Submit"
-          )}
-        </button>
+        <SubmitButton isSubmitting={isSubmitting} />
       </form>
     </main>
   );

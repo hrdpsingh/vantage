@@ -3,6 +3,13 @@ interface RepositoryPath {
   repository: string;
 }
 
+export function formatRepositoryPath(
+  owner: string,
+  repository: string,
+): string {
+  return `/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}`;
+}
+
 export function parseRepositoryPath(pathname: string): RepositoryPath | null {
   const match = /^\/([^/]+)\/([^/]+)\/?$/.exec(pathname);
 

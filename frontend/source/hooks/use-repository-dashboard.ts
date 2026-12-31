@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { RepositoryDashboard } from "../../../shared/types/repository";
 import { getRepositoryDashboard } from "../services/repository";
+import { getErrorMessage } from "../utilities/error";
 
 interface DashboardState {
   dashboard: RepositoryDashboard | null;
@@ -26,8 +27,7 @@ export function useRepositoryDashboard(
         const dashboard = await getRepositoryDashboard(owner, repository);
         next = { dashboard, error: null };
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        next = { dashboard: null, error: message };
+        next = { dashboard: null, error: getErrorMessage(error) };
       }
 
       // A response for a previous repository must not replace the current one.
