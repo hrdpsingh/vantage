@@ -1,10 +1,14 @@
-import { SunMoon } from "lucide-react";
+import { SunMoon, Telescope } from "lucide-react";
 import { toggleTheme } from "../utilities/theme";
 
 export function Header() {
   return (
     <header className="flex items-center justify-between border-b border-border bg-surface px-6 py-4">
-      <a href="/" className="font-serif text-lg font-semibold text-accent">
+      <a
+        href="/"
+        className="flex items-center gap-2 font-serif text-lg font-semibold text-accent"
+      >
+        <Telescope aria-hidden="true" size={20} />
         Vantage
       </a>
       <button
