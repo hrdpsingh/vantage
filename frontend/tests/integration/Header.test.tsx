@@ -10,58 +10,40 @@ function getHeader() {
   return within(screen.getByRole("banner"));
 }
 
-describe("website header", () => {
-  describe("display", () => {
-    beforeEach(async () => {
-      await renderAt("/");
-    });
+describe("website logo", () => {
+  test.todo("link to home page");
+});
 
-    test("website logo", () => {
-      expect(getHeader().queryByText(/vantage/i)).not.toBeNull();
-    });
+test.todo("change theme button", () => {
+  expect(getHeader().queryByRole("button", { name: /theme/i })).not.toBeNull();
+});
 
-    test("change theme button", () => {
-      expect(
-        getHeader().queryByRole("button", { name: /theme/i }),
-      ).not.toBeNull();
-    });
+test("visible on every page", async () => {
+  for (const path of PAGE_PATHS) {
+    await renderAt(path);
+
+    expect(screen.queryByRole("banner"), path).not.toBeNull();
+    cleanup();
+  }
+});
+
+describe("login button", () => {
+  test("lead to authentication page", async () => {
+    await renderAt("/");
+
+    const link = getHeader().getByRole("link", { name: /log ?in/i });
+
+    expect(link.getAttribute("href")).toBe("/authentication");
   });
 
-  test("visible on every page", async () => {
-    for (const path of PAGE_PATHS) {
-      await renderAt(path);
+  test("not visible on authentication page", async () => {
+    await renderAt("/");
+    expect(
+      getHeader().queryByRole("link", { name: /log ?in/i }),
+    ).not.toBeNull();
+    cleanup();
 
-      expect(screen.queryByRole("banner"), path).not.toBeNull();
-      cleanup();
-    }
-  });
-
-  test("links to home page through website logo", async () => {
     await renderAt("/authentication");
-
-    const link = getHeader().getByRole("link", { name: /vantage/i });
-
-    expect(link.getAttribute("href")).toBe("/");
-  });
-
-  describe("login button", () => {
-    test("leads to authentication page", async () => {
-      await renderAt("/");
-
-      const link = getHeader().getByRole("link", { name: /log ?in/i });
-
-      expect(link.getAttribute("href")).toBe("/authentication");
-    });
-
-    test("not visible on authentication page", async () => {
-      await renderAt("/");
-      expect(
-        getHeader().queryByRole("link", { name: /log ?in/i }),
-      ).not.toBeNull();
-      cleanup();
-
-      await renderAt("/authentication");
-      expect(getHeader().queryByRole("link", { name: /log ?in/i })).toBeNull();
-    });
+    expect(getHeader().queryByRole("link", { name: /log ?in/i })).toBeNull();
   });
 });

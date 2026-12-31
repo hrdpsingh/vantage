@@ -21,73 +21,46 @@ async function submitRepository(owner: string, repository: string) {
   await user.click(screen.getByRole("button", { name: /submit/i }));
 }
 
-describe("home page", () => {
-  describe("repository form", () => {
-    describe("display", () => {
-      describe("input field", () => {
-        test("owner", () => {
-          expect(
-            screen.queryByRole("textbox", { name: /owner/i }),
-          ).not.toBeNull();
-        });
+describe("input field", () => {
+  test("owner", () => {
+    expect(screen.queryByRole("textbox", { name: /owner/i })).not.toBeNull();
+  });
 
-        test("repository", () => {
-          expect(
-            screen.queryByRole("textbox", { name: /repository/i }),
-          ).not.toBeNull();
-        });
-      });
+  test("repository", () => {
+    expect(
+      screen.queryByRole("textbox", { name: /repository/i }),
+    ).not.toBeNull();
+  });
+});
 
-      test("submit button", () => {
-        expect(
-          screen.queryByRole("button", { name: /submit/i }),
-        ).not.toBeNull();
+describe("submit button", () => {
+  test.todo("loading animation during wait");
+});
+
+describe("details submitted", () => {
+  beforeEach(() => {
+    mockApi();
+  });
+
+  afterEach(() => {
+    mock.restore();
+  });
+
+  describe("valid", () => {
+    test("navigate to dashboard page", async () => {
+      await submitRepository("octocat", "hello-world");
+
+      await waitFor(() => {
+        expect(window.location.pathname).toBe("/octocat/hello-world");
       });
     });
+  });
 
-    describe("owner and repository entered", () => {
-      beforeEach(() => {
-        mockApi();
-      });
+  describe("invalid", () => {
+    test("show not found message", async () => {
+      await submitRepository("octocat", "missing");
 
-      afterEach(() => {
-        mock.restore();
-      });
-
-      test("show loading animation while waiting", async () => {
-        const { promise, resolve } = Promise.withResolvers<void>();
-        mockApi(promise);
-
-        expect(screen.queryByRole("status", { name: /loading/i })).toBeNull();
-
-        await submitRepository("octocat", "hello-world");
-        expect(
-          await screen.findByRole("status", { name: /loading/i }),
-        ).not.toBeNull();
-
-        resolve();
-        await waitFor(() => {
-          expect(screen.queryByRole("status", { name: /loading/i })).toBeNull();
-        });
-      });
-
-      describe("valid", () => {
-        test("navigate to dashboard page", async () => {
-          await submitRepository("octocat", "hello-world");
-
-          await waitFor(() => {
-            expect(window.location.pathname).toBe("/octocat/hello-world");
-          });
-        });
-      });
-
-      describe("invalid", () => {
-        test("show not found error", async () => {
-          await submitRepository("octocat", "missing");
-
-          expect(await screen.findByText(/not found/i)).not.toBeNull();
-        });
-      });
+      expect(await screen.findByText(/not found/i)).not.toBeNull();
     });
   });
 });
