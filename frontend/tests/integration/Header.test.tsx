@@ -43,4 +43,25 @@ describe("website header", () => {
 
     expect(link.getAttribute("href")).toBe("/");
   });
+
+  describe("login button", () => {
+    test("leads to authentication page", async () => {
+      await renderAt("/");
+
+      const link = getHeader().getByRole("link", { name: /log ?in/i });
+
+      expect(link.getAttribute("href")).toBe("/authentication");
+    });
+
+    test("not visible on authentication page", async () => {
+      await renderAt("/");
+      expect(
+        getHeader().queryByRole("link", { name: /log ?in/i }),
+      ).not.toBeNull();
+      cleanup();
+
+      await renderAt("/authentication");
+      expect(getHeader().queryByRole("link", { name: /log ?in/i })).toBeNull();
+    });
+  });
 });
