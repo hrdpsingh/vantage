@@ -13,6 +13,13 @@
 - **Border:** #cdcdcd
 - **Primary Text:** #171717
 - **Muted Text:** #646464
+- **Red:** #C62A2F
+- **Orange:** #B54708
+- **Yellow:** #856000
+- **Green:** #1B7A43
+- **Blue:** #2563EB
+- **Purple:** #7C3AED
+- **Pink:** #BE2F7A
 
 ### Dark Theme
 
@@ -25,18 +32,13 @@
 - **Border:** #383838
 - **Primary Text:** #EDEDED
 - **Muted Text:** #A3A3A3
-
-### Shared
-
-- **Red:** #E5484D
-- **Orange:** #D9660F
-- **Yellow:** #B58900
-- **Green:** #2E9E5B
-- **Blue:** #3B82F6
-- **Purple:** #8B5CF6
-- **Pink:** #DB4C94
-- **White:** #ffffff
-- **Black:** #000000
+- **Red:** #FF6B70
+- **Orange:** #FB923C
+- **Yellow:** #FACC15
+- **Green:** #4ADE80
+- **Blue:** #60A5FA
+- **Purple:** #A78BFA
+- **Pink:** #F472B6
 
 ## Typography
 

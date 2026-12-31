@@ -34,13 +34,13 @@
   --color-primary: light-dark(#171717, #ededed);
   --color-muted: light-dark(#646464, #a3a3a3);
 
-  --color-red: #e5484d;
-  --color-orange: #d9660f;
-  --color-yellow: #b58900;
-  --color-green: #2e9e5b;
-  --color-blue: #3b82f6;
-  --color-purple: #8b5cf6;
-  --color-pink: #db4c94;
+  --color-red: light-dark(#c62a2f, #ff6b70);
+  --color-orange: light-dark(#b54708, #fb923c);
+  --color-yellow: light-dark(#856000, #facc15);
+  --color-green: light-dark(#1b7a43, #4ade80);
+  --color-blue: light-dark(#2563eb, #60a5fa);
+  --color-purple: light-dark(#7c3aed, #a78bfa);
+  --color-pink: light-dark(#be2f7a, #f472b6);
 }
 
 @layer base {
