@@ -7,10 +7,10 @@
 - **Accent:** #2563EB
 - **Accent Hover:** #1D4ED8
 - **Accent Disabled:** #BFDBFE
-- **Background:** #F5F5F5
+- **Background:** #efefef
 - **Surface:** #FAFAFA
 - **Elevated:** #FFFFFF
-- **Border:** #E0E0E0
+- **Border:** #cdcdcd
 - **Primary Text:** #171717
 - **Muted Text:** #646464
 
