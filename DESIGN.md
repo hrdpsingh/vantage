@@ -44,6 +44,12 @@
 - **Sans-Serif:** Inter
 - **Monospace:** JetBrains Mono
 
+## Icon Locations
+
+- Label
+- Input field
+- Button
+
 ## Corner Radius
 
 ### Full
@@ -58,6 +64,11 @@
 - Menu
 - Image
 - Input field
+
+## Miscellaneous
+
+- **Layout:** Bento grid
+- **Animation:** Ease out
 
 ## Avoid
 
