@@ -13,6 +13,8 @@ type GitHubData<Method extends keyof Repos> = Awaited<
   ReturnType<Repos[Method]>
 >["data"];
 
+const TOP_LANGUAGES = 5;
+
 export function toOverview(data: GitHubData<"get">): RepositoryOverview {
   return {
     fullName: data.full_name,
@@ -36,12 +38,23 @@ export function toHealth(
   };
 }
 
+function sumBytes(languages: [string, number][]): number {
+  return languages.reduce((sum, [, bytes]) => sum + bytes, 0);
+}
+
 export function toLanguages(
   data: GitHubData<"listLanguages">,
 ): RepositoryLanguage[] {
-  const total = Object.values(data).reduce((sum, bytes) => sum + bytes, 0);
+  const sorted = Object.entries(data).sort(([, a], [, b]) => b - a);
+  const languages = sorted.slice(0, TOP_LANGUAGES);
+  const total = sumBytes(sorted);
+  const remaining = sumBytes(sorted.slice(TOP_LANGUAGES));
 
-  return Object.entries(data).map(([name, bytes]) => ({
+  if (remaining > 0) {
+    languages.push(["Other", remaining]);
+  }
+
+  return languages.map(([name, bytes]) => ({
     name,
     percentage: Math.round((bytes / total) * 1000) / 10,
   }));
