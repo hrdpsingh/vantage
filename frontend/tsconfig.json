@@ -12,5 +12,9 @@
     "skipLibCheck": true,
     "types": ["bun"]
   },
-  "include": ["./source", "./tests", "../shared"]
+  "include": [
+    "./source",
+    "./tests",
+    "../shared"
+  ]
 }

@@ -14,5 +14,11 @@
     "backend:test": "bun test --cwd ./backend",
     "backend:development": "bun --cwd ./backend --hot ./source/server.ts",
     "backend:production": "bun --cwd ./backend ./source/server.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31.11"
   }
 }

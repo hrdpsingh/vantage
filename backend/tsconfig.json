@@ -12,5 +12,10 @@
     "skipLibCheck": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["./source", "./tests", "../shared"]
+  "include": [
+    "./source",
+    "./tests",
+    "../shared",
+    "./drizzle.config.ts"
+  ]
 }
