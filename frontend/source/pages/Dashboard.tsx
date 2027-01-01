@@ -27,17 +27,14 @@ export function Dashboard({ owner, repository }: DashboardProps) {
         </p>
       )}
       {!dashboard && !error && (
-        <p
-          role="status"
-          className="flex items-center justify-center gap-2 py-16 text-muted"
-        >
+        <output className="flex items-center justify-center gap-2 py-16 text-muted">
           <LoaderCircle
             aria-hidden="true"
             size={20}
             className="animate-spin text-accent"
           />
           Loading…
-        </p>
+        </output>
       )}
       {dashboard && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

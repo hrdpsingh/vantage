@@ -11,16 +11,16 @@ export function formatRepositoryPath(
 }
 
 export function parseRepositoryPath(pathname: string): RepositoryPath | null {
-  const match = /^\/([^/]+)\/([^/]+)\/?$/.exec(pathname);
+  const [, owner, repository] = /^\/([^/]+)\/([^/]+)\/?$/.exec(pathname) ?? [];
 
-  if (!match) {
+  if (!owner || !repository) {
     return null;
   }
 
   try {
     return {
-      owner: decodeURIComponent(match[1]),
-      repository: decodeURIComponent(match[2]),
+      owner: decodeURIComponent(owner),
+      repository: decodeURIComponent(repository),
     };
   } catch {
     // The path contains malformed percent-encoding.

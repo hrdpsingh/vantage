@@ -14,7 +14,7 @@ export function App() {
       <Header />
       {pathname === "/" && <Home />}
       {pathname === "/authentication" && <Authentication />}
-      {repositoryPath && <Dashboard {...repositoryPath} />}
+      {repositoryPath && <Dashboard key={pathname} {...repositoryPath} />}
     </>
   );
 }

@@ -36,7 +36,6 @@ export function useRepositoryDashboard(
       }
     }
 
-    setState({ dashboard: null, error: null });
     void load();
 
     return () => {

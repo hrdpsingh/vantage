@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
+import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { dashboard } from "../fixtures/api-responses";
@@ -70,7 +70,7 @@ test("contributors", async () => {
   expect(items).toHaveLength(dashboard.contributors.length);
 
   for (const [index, contributor] of dashboard.contributors.entries()) {
-    const item = within(items[index]);
+    const item = within(items[index]!);
     const link = item.getByRole("link", {
       name: new RegExp(contributor.username),
     });
@@ -116,7 +116,7 @@ test("hour wise commits with bar chart and day dropdown", async () => {
 
     const section = await findSection(/hour/i);
     const dropdown = section.getByRole("combobox", { name: /day/i });
-    const hours = dashboard.hourlyCommits[day];
+    const hours = dashboard.hourlyCommits[day]!;
 
     await userEvent.selectOptions(dropdown, name);
     const points = await readChart(section, hours.length);
