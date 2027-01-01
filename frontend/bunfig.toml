@@ -3,6 +3,10 @@ environment = "jsdom"
 
 [lint]
 typeAware = true
+maxWarnings = 0
+
+[lint.categories]
+correctness = "error"
 
 [serve.static]
 plugins = ["bun-plugin-tailwind"]

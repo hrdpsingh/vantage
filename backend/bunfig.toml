@@ -1,2 +1,6 @@
 [lint]
 typeAware = true
+maxWarnings = 0
+
+[lint.categories]
+correctness = "error"
