@@ -8,7 +8,7 @@ import { Section } from "../Section";
 const COLORS = [
   "var(--color-pink)",
   "var(--color-yellow)",
-  "var(--color-blue)",
+  "var(--color-accent)",
   "var(--color-green)",
   "var(--color-purple)",
   "var(--color-orange)",

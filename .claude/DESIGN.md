@@ -17,7 +17,6 @@
 | **Orange**          | `#B54708`   | `#FB923C`  |
 | **Yellow**          | `#B38000`   | `#FACC15`  |
 | **Green**           | `#1B7A43`   | `#4ADE80`  |
-| **Blue**            | `#2563EB`   | `#60A5FA`  |
 | **Purple**          | `#7C3AED`   | `#A78BFA`  |
 | **Pink**            | `#BE2F7A`   | `#F472B6`  |
 
