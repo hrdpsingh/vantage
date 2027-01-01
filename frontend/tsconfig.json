@@ -13,9 +13,5 @@
     "types": ["bun"],
     "noUncheckedIndexedAccess": true
   },
-  "include": [
-    "./source",
-    "./tests",
-    "../shared"
-  ]
+  "include": ["./source", "./tests", "../shared"]
 }
