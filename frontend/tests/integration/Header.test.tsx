@@ -35,11 +35,11 @@ test("visible on every page", async () => {
   }
 });
 
-describe("login button", () => {
+describe("sign in button", () => {
   test("lead to authentication page", async () => {
     await renderAt("/");
 
-    const link = getHeader().getByRole("link", { name: /log ?in/i });
+    const link = getHeader().getByRole("link", { name: /sign ?in/i });
 
     expect(link.getAttribute("href")).toBe("/authentication");
   });
@@ -47,11 +47,11 @@ describe("login button", () => {
   test("not visible on authentication page", async () => {
     await renderAt("/");
     expect(
-      getHeader().queryByRole("link", { name: /log ?in/i }),
+      getHeader().queryByRole("link", { name: /sign ?in/i }),
     ).not.toBeNull();
     cleanup();
 
     await renderAt("/authentication");
-    expect(getHeader().queryByRole("link", { name: /log ?in/i })).toBeNull();
+    expect(getHeader().queryByRole("link", { name: /sign ?in/i })).toBeNull();
   });
 });

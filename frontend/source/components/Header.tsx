@@ -20,7 +20,7 @@ export function Header() {
             href="/authentication"
             className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-elevated transition-colors ease-out hover:bg-accent-hover"
           >
-            Log in
+            Sign in
           </a>
         )}
         <button
