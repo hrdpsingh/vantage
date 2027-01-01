@@ -1,5 +1,5 @@
 import type { RepositoryDashboard } from "../../../../shared/types/repository";
-import { octokit } from "../../clients/github";
+import { octokit } from "../../configuration/github";
 import {
   toContributors,
   toHealth,
