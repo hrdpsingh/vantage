@@ -1,28 +1,17 @@
-# Project Guidelines
-
-**Bun.js Documentation:** `./backend/node_modules/bun-types/docs`
-
-## Commands
+## Bun.js Documentation
 
 ```
-bun run format
-bun run <frontend|backend>:lint
-bun run <frontend|backend>:typecheck
-bun run <frontend|backend>:test [FILE]
+./backend/node_modules/bun-types/docs
 ```
 
-## Conventions
+## Naming Conventions
 
-- Use kebab-case for `.ts` files
-- Use PascalCase for `.tsx` files
+*Avoid abbreviations*
 
-## Testing
+- **PascalCase:** React component files
+- **kebab-case:** TypeScript files, directories
 
-- Convert `test.todo` items into failing tests
-- Do not read `source` during red phase
-- Do not assert visual appearance
-
-## Special Instructions
+## Instructions
 
 - Keep edits minimal
 - Ask before installing packages
