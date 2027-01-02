@@ -15,7 +15,11 @@ interface OverviewProps {
 
 export function Overview({ overview }: OverviewProps) {
   const details = [
-    { label: "Stars", icon: Star, value: overview.stars.toLocaleString("en") },
+    {
+      label: "Stars",
+      icon: Star,
+      value: overview.stars.toLocaleString("en"),
+    },
     {
       label: "Forks",
       icon: GitFork,

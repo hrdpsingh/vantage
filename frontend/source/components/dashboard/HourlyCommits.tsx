@@ -72,7 +72,10 @@ export function HourlyCommits({ hourlyCommits }: HourlyCommitsProps) {
             <YAxis allowDecimals={false} width="auto" {...axisStyle} />
             <Tooltip
               {...tooltipStyle}
-              cursor={{ fill: "var(--color-border)", opacity: 0.5 }}
+              cursor={{
+                fill: "var(--color-border)",
+                opacity: 0.5,
+              }}
             />
             <Bar
               dataKey="commits"
