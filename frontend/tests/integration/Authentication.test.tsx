@@ -14,12 +14,18 @@ describe("OAuth", () => {
   });
 
   describe("continue with Google button", () => {
-    test("Google logo", () => {
-      const link = screen.getByRole("link", { name: /continue with google/i });
+    function getButton() {
+      return within(screen.getByRole("link", { name: /google/i }));
+    }
 
+    test("Google logo", () => {
       expect(
-        within(link).queryByRole("img", { name: /google/i }),
+        getButton().queryByRole("img", { name: /google/i }),
       ).not.toBeNull();
+    });
+
+    test("Continue with Google message", () => {
+      expect(getButton().queryByText(/continue with google/i)).not.toBeNull();
     });
   });
 });
