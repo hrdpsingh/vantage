@@ -1,6 +1,6 @@
 ---
 name: test
-description: Instructions for writing and running tests
+description: Guide for writing and running tests
 ---
 
 **Command:**
