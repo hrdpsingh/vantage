@@ -1,4 +1,4 @@
-import { AtSign, BookMarked, CircleAlert, Slash, User } from "lucide-react";
+import { BookMarked, CircleAlert, User } from "lucide-react";
 import { type SubmitEvent, useState } from "react";
 import { InputField } from "../components/InputField";
 import { SubmitButton } from "../components/SubmitButton";
@@ -40,7 +40,6 @@ export function Home() {
         <InputField
           label="Owner"
           icon={User}
-          prefixIcon={AtSign}
           type="text"
           name="owner"
           required
@@ -48,7 +47,6 @@ export function Home() {
         <InputField
           label="Repository"
           icon={BookMarked}
-          prefixIcon={Slash}
           type="text"
           name="repository"
           required
