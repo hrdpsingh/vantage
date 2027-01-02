@@ -11,18 +11,6 @@ bun run <frontend|backend>:typecheck
 bun run <frontend|backend>:test [FILE]
 ```
 
-## Commit Format
-
-```
-<type>: <description>
-
-<body>
-
-Co-authored-by: Claude <noreply@anthropic.com>
-```
-
-**Note:** Stay on the main branch
-
 ## Conventions
 
 - Use kebab-case for `.ts` files
@@ -38,5 +26,6 @@ Co-authored-by: Claude <noreply@anthropic.com>
 
 - Keep edits minimal
 - Ask before installing packages
-- Do not check Git history
 - Split logic into appropriate directories
+- Do not check Git history
+- Do not use escape hatches
