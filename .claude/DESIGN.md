@@ -14,8 +14,8 @@
 | **Primary Text**    | `#131A26`   | `#EAEDF2`  |
 | **Muted Text**      | `#566173`   | `#9FA7B4`  |
 | **Red**             | `#C62A2F`   | `#FF6B70`  |
-| **Orange**          | `#B54708`   | `#FB923C`  |
-| **Yellow**          | `#B38000`   | `#FACC15`  |
+| **Orange**          | `#CC5209`   | `#FB923C`  |
+| **Yellow**          | `#C28B00`   | `#FACC15`  |
 | **Green**           | `#1B7A43`   | `#4ADE80`  |
 | **Purple**          | `#7C3AED`   | `#A78BFA`  |
 | **Pink**            | `#BE2F7A`   | `#F472B6`  |

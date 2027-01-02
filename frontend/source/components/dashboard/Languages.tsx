@@ -37,6 +37,7 @@ export function Languages({ languages }: LanguagesProps) {
               nameKey="name"
               innerRadius="75%"
               outerRadius="100%"
+              cornerRadius={4}
               stroke="var(--color-surface)"
               strokeWidth={2}
               animationEasing="linear"
