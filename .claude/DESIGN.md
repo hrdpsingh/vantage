@@ -24,13 +24,13 @@
 
 **Source:** https://fonts.google.com
 
-- **Serif:** Roboto Serif
-- **Sans-Serif:** Inter
-- **Monospace:** JetBrains Mono
+- **Serif:** IBM Plex Serif
+- **Sans-Serif:** IBM Plex Sans
+- **Monospace:** IBM Plex Mono
 
 ## Button
 
-- Show icon or text
+- Display icon or text
 - Pointer on hover
 - Width determined by content
 
@@ -43,3 +43,9 @@
 
 - **System-Driven:** Linear
 - **User-Triggered:** Ease out
+
+## Avoid
+
+- Gradient
+- Shadow
+- Glow effect
