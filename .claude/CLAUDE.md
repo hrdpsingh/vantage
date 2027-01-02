@@ -6,9 +6,9 @@
 
 ```
 bun run format
-bun run backend:lint
-bun run backend:typecheck
-bun run backend:test [FILE]
+bun run <frontend|backend>:lint
+bun run <frontend|backend>:typecheck
+bun run <frontend|backend>:test [FILE]
 ```
 
 ## Commit Format
@@ -37,7 +37,6 @@ Co-authored-by: Claude <noreply@anthropic.com>
 ## Special Instructions
 
 - Keep edits minimal
-- Raise queries in case of uncertainty
 - Ask before installing packages
 - Do not check Git history
 - Split logic into appropriate directories
