@@ -28,12 +28,6 @@
 - **Sans-Serif:** IBM Plex Sans
 - **Monospace:** IBM Plex Mono
 
-## Button
-
-- Display icon or text
-- Pointer on hover
-- Width determined by content
-
 ## Corner Radius
 
 - **Default:** Medium
