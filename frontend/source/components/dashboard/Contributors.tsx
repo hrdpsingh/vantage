@@ -22,6 +22,8 @@ export function Contributors({ contributors }: ContributorsProps) {
             <div className="flex min-w-0 flex-col">
               <a
                 href={contributor.profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="truncate font-medium text-accent hover:underline"
               >
                 {contributor.username}
