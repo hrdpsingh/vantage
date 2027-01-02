@@ -9,7 +9,7 @@ description: Instructions for writing and running tests
 bun run <frontend|backend>:test [FILE]
 ```
 
-- Implement `todo.skip` items
+- Implement `test.todo` items
 - Do not read or modify `source`
 - Do not assert visual appearance
 - Do not alter descriptions
