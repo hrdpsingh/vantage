@@ -1,6 +1,7 @@
 ---
 name: commit
 description: Stage and commit changes
+disable-model-invocation: true
 ---
 
 ### Commit Format
@@ -13,4 +14,5 @@ description: Stage and commit changes
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
-**Note:** Inform in case of tracked sensitive files
+- Inform in case of tracked sensitive files
+- Stay on the main branch

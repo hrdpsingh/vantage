@@ -1,4 +1,7 @@
-# User Interface Guidelines
+---
+name: design
+description: User interface guidelines
+---
 
 ## Palette
 
